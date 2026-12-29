@@ -16,7 +16,7 @@ export function makeLetter(world, crossing, { lang = current(), senderName = '',
   const body = [
     [city && w('helloCity', { city: clean(city) }), w('hello')],
     [w('intro')],
-    [road && w('road', { road }), corner && w('corner', { corner }), w('spot', { lat, lon }), w('link', { url: `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=18/${lat}/${lon}` })],
+    [road && w('road', { road }), corner && w('corner', { corner }), w('spot', { lat, lon }), w('link', { url: `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=18/${lat}/${lon}` })],      // check-ok: the crossing, not the home
     [w(`there.${s.control}`, { speed: num(s.speed) })],
     rows.length ? [w('opens', { n: rows.length, metres }), ...shown.map(line), rest > 0 && '- ' + w('more', { n: rest })] : [w('opensNone')],
     gain?.km >= 0.1 && [w('gain', { km: num(gain.km) })],

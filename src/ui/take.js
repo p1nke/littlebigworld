@@ -42,7 +42,7 @@ export function takeView({ env, getMap }) {
       const file = new File([blob], 'my-little-world.png', { type: blob.type || 'image/png' });
       const send = env.sendsFiles() && h('button', { class: 'sign', type: 'button', onclick: () => navigator.share({ files: [file] }).catch(() => {}) }, t('app.take.send'));
       const save = env.save && h('a', { class: send ? 'plate' : 'sign', href: address, download: file.name }, t('app.take.save'));
-      open(h('img', { src: address, alt: t('app.take.pictureAlt', { n: num(answerOf(state.world).now) }) }), h('p', { class: 'desk-do' }, send, save), !save && h('p', { class: 'fine' }, t(env.touch ? 'app.take.hold' : 'app.take.rightClick')));
+      open(h('img', { src: address, alt: made.words?.alt || t('app.take.pictureAlt', { n: num(answerOf(state.world).now) }) }), made.words?.private && h('p', { class: 'fine' }, made.words.private), h('p', { class: 'fine' }, t('app.take.screenshot')), h('p', { class: 'desk-do' }, send, save), !save && h('p', { class: 'fine' }, t(env.touch ? 'app.take.hold' : 'app.take.rightClick')));
     } catch (e) { if (mine === turn) failed(e); }
   }
 

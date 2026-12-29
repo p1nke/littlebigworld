@@ -6,7 +6,7 @@ const png = (canvas) => new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) 
 const framed = () => { try { return window.self !== window.top; } catch { return true; } };
 
 export async function shareCard(canvas, { name = 'my-little-world.png', blocked = framed() || !!globalThis.MLW_PREVIEW } = {}) {
-  const blob = await png(canvas);
+  const blob = (await canvas.png) || (await png(canvas));
   if (!blocked) {
     const file = new File([blob], name, { type: 'image/png' });
     if (navigator.canShare?.({ files: [file] })) {

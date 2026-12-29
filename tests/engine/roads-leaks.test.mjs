@@ -45,12 +45,12 @@ for (const name of fs.readdirSync(new URL('../../demo/', import.meta.url)).filte
     for (const e of osm.elements) if (e.type === 'way') { const c = classifyWay(e.tags || {}, DEFAULTS, { id: e.id, builtUp: true }); if (c && c.cls !== 'slow') for (let i = 1; i < e.nodes.length; i++) { const a = at.get(e.nodes[i - 1]), b = at.get(e.nodes[i]); if (a && b) fast.push([...a, ...b, !!split(e.tags)]); } }
     const byRow = new Map(); fast.forEach((f) => { for (let j = Math.floor(Math.min(f[1], f[3]) / 50); j <= Math.floor(Math.max(f[1], f[3]) / 50); j++) (byRow.get(j) || byRow.set(j, []).get(j)).push(f); });
     const off = (p, f) => { const dx = f[2] - f[0], dy = f[3] - f[1], t = Math.max(0, Math.min(1, ((net.x[p] - f[0]) * dx + (net.y[p] - f[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(net.x[p] - f[0] - t * dx, net.y[p] - f[1] - t * dy); };
-    // 1. no stretch of the network, reached or not, runs over a fast road on the ground. Pavements are looked at 0.3 m to their side,
+    // 1. no stretch of the network, reached or not, runs over a fast road on the ground. Pavements are looked at 0.1 m to their side,
     //    and only against other roads: at a bend of their own road or a junction the paint below is the judge.
     const over = new Uint8Array(s.a.length); let bad = 0;
     for (let i = 0; i < s.a.length; i++) {
       const a = s.a[i], b = s.b[i], L = Math.hypot(net.x[b] - net.x[a], net.y[b] - net.y[a]); if (L < 0.1) continue;
-      const cut = Math.min(0.4, 0.5 / L) * (s.side[i] ? 1 : 0.05), ox = (-(net.y[b] - net.y[a]) / L) * 0.3 * s.side[i], oy = ((net.x[b] - net.x[a]) / L) * 0.3 * s.side[i], mix = (f) => [net.x[a] + (net.x[b] - net.x[a]) * f + ox, net.y[a] + (net.y[b] - net.y[a]) * f + oy], [ax, ay] = mix(cut), [bx, by] = mix(1 - cut);
+      const cut = Math.min(0.4, 0.5 / L) * (s.side[i] ? 1 : 0.05), ox = (-(net.y[b] - net.y[a]) / L) * 0.1 * s.side[i], oy = ((net.x[b] - net.x[a]) / L) * 0.1 * s.side[i], mix = (f) => [net.x[a] + (net.x[b] - net.x[a]) * f + ox, net.y[a] + (net.y[b] - net.y[a]) * f + oy], [ax, ay] = mix(cut), [bx, by] = mix(1 - cut);
       const own = split(tagsOf.get(net.ways[s.way[i]].id) || {});
       for (let j = Math.floor(Math.min(ay, by) / 50); j <= Math.floor(Math.max(ay, by) / 50); j++) for (const f of byRow.get(j) || []) if (proper(ax, ay, bx, by, f[0], f[1], f[2], f[3]) && !(s.kind[i] && (off(a, f) < 0.3 || off(b, f) < 0.3))) { over[i] = 1; if (!own && !f[4]) bad++; }
     }

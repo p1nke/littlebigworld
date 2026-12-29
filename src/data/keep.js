@@ -14,7 +14,7 @@ export const LISTS = {
     "waterway": "river canal stream riverbank dock",
     "place": "square"
   },
-  "tags": "name ref highway railway maxspeed maxspeed:forward maxspeed:backward maxspeed:lanes maxspeed:conditional maxspeed:variable zone:maxspeed maxspeed:type source:maxspeed zone:traffic motorroad foot access area indoor sidewalk sidewalk:left sidewalk:right sidewalk:both crossing crossing_ref crossing:signals crossing:markings traffic_signals footway path cycleway tunnel bridge covered location layer level barrier entrance leisure amenity shop landuse natural waterway place type sport",
+  "tags": "name ref highway railway oneway junction noexit maxspeed maxspeed:forward maxspeed:backward maxspeed:lanes maxspeed:conditional maxspeed:variable zone:maxspeed maxspeed:type source:maxspeed zone:traffic motorroad foot access area indoor sidewalk sidewalk:left sidewalk:right sidewalk:both crossing crossing_ref crossing:signals crossing:markings traffic_signals footway path cycleway tunnel bridge covered location layer level barrier entrance leisure amenity shop landuse natural waterway place type sport",
   "schoolTags": "official_name alt_name short_name website contact:website url isced:level school school:type school:de school:FR school_type education grades min_age max_age"
 };
 

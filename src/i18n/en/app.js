@@ -169,6 +169,7 @@ export default {
   // what to do with it
   'take.title': 'Take it with you',
   'take.picture': 'Make a picture',
+  'take.screenshot': 'A screenshot of the map shows your home. This picture does not.',
   'take.pictureHint': 'To show or send. Your home and street names are left out.',
   'take.letter': 'Write to the council',
   'take.letterHint': 'A letter about the crossing, ready to change and send.',

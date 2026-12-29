@@ -61,7 +61,10 @@ test('holes and separate pieces survive the export, with the right directions', 
       if (i) assert.ok(geometry.coordinates[0].length >= 5);
     });
   }
-  assert.ok(holes > 10 && pieces > worlds.length, `${holes} holes, ${pieces} pieces`);
+  assert.ok(holes > 10 && pieces >= worlds.length, `${holes} holes, ${pieces} pieces`);
+  // no sample falls into two pieces today, so two made-up squares stand in for one that does
+  const box = (x) => [[x, 0], [x + 50, 0], [x + 50, 50], [x, 50]], two = toGeoJSON(worlds[0].w, { rings: [box(0), box(200)] });
+  assert.equal(two.features.length, 2);
 });
 
 test('a place inside has a walk without forbidden crossings', () => {

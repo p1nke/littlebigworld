@@ -38,7 +38,7 @@ function readWays(osm, pts, opts) {
   for (const e of osm.elements) {
     if (e.type !== 'way' || !e.nodes || seen.has(e.id)) continue;
     seen.add(e.id);
-    const t = e.tags || {}, guess = /^(unclassified|road)$/.test(t.highway), c = classifyWay(t, opts, { id: e.id, builtUp: guess && builtUp(e) });
+    const t = e.tags || {}, guess = /^(unclassified|road)$/.test(t.highway), c = classifyWay(t, opts, { id: e.id, get builtUp() { return guess && builtUp(e); } });
     if (!c) continue;
     // A point missing from the data: a fast road still goes on across the gap, a path is not trusted to.
     const runs = []; let run = [];
@@ -180,17 +180,21 @@ export function controlsOf({ pts, ways }, opts) {
   return control;
 }
 
-// Is this road inside a town? Yes if at least 6 other streets have a point within 150 m of its middle.
-function townFinder(osm, pts) {
-  let grid, owner;
+// Is this road inside a town? Yes if there are at least 400 m of the small ways people live along (house streets, lanes, footpaths)
+// within 150 m of its middle. Checked against 1,654 Leipzig roads whose signs say town or countryside, see docs/METHOD.md.
+const LIVED_IN = /^(residential|living_street|service|footway|pedestrian|path|steps)$/, NEARBY = 150, ENOUGH = 400;
+function townFinder(osm, { x, y, index }) {
+  let grid, owner, metres;
+  const pieces = (nodes, see) => { let a; for (const id of nodes) { const b = index.get(id); if (b === undefined) continue; if (a !== undefined) see(x[a], y[a], x[b], y[b], Math.hypot(x[b] - x[a], y[b] - y[a])); a = b; } };
+  const middle = (nodes) => { let all = 0, at = null; pieces(nodes, (ax, ay, bx, by, m) => { all += m; }); let left = all / 2; pieces(nodes, (ax, ay, bx, by, m) => { if (!at && m && left <= m) at = [ax + ((bx - ax) * left) / m, ay + ((by - ay) * left) / m]; left -= m; }); return at; };
   return (way) => {
     if (!grid) {
-      const xs = [], ys = []; owner = [];
-      for (const e of osm.elements) if (e.type === 'way' && e.nodes && /^(residential|living_street|unclassified|tertiary|secondary|primary|pedestrian)$/.test(e.tags?.highway || '')) for (const id of e.nodes) { const p = pts.index.get(id); if (p !== undefined) { xs.push(pts.x[p]); ys.push(pts.y[p]); owner.push(e.id); } }
-      grid = pointGrid(xs, ys, 150);
+      const xs = [], ys = []; owner = []; metres = [];
+      for (const e of osm.elements) if (e.type === 'way' && e.nodes && LIVED_IN.test(e.tags?.highway || '')) pieces(e.nodes, (ax, ay, bx, by, m) => { const n = Math.ceil(m / 25); for (let k = 0.5; k < n; k++) { xs.push(ax + ((bx - ax) * k) / n); ys.push(ay + ((by - ay) * k) / n); owner.push(e.id); metres.push(m / n); } });
+      grid = pointGrid(xs, ys, NEARBY);
     }
-    const mid = pts.index.get(way.nodes[way.nodes.length >> 1]); if (mid === undefined) return false;
-    const others = new Set(); for (const [, i] of grid.near(pts.x[mid], pts.y[mid], 150)) if (owner[i] !== way.id) others.add(owner[i]);
-    return others.size >= 6;
+    const at = middle(way.nodes); if (!at) return false;
+    let sum = 0; for (const [, i] of grid.near(at[0], at[1], NEARBY)) if (owner[i] !== way.id) sum += metres[i];
+    return sum >= ENOUGH;
   };
 }

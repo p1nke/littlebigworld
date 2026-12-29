@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { town, walk } from '../fixtures/tiny.mjs';
 import { parseSpeed, classifyWay, DEFAULTS } from '../../src/engine/rules.js';
 
 const SPEEDS = [
@@ -26,4 +27,9 @@ test('unclassified without a speed follows the surroundings, and always says so'
   const t = { highway: 'unclassified' };
   assert.equal(cls(t, {}, { builtUp: true }), 'slow'); assert.equal(cls(t, {}, { builtUp: false }), 'fast'); assert.equal(cls(t, { unsureIs: 'fast' }, { builtUp: true }), 'fast'); assert.equal(cls(t, { unsureIs: 'slow' }, {}), 'slow');
   assert.equal(classifyWay(t).unsure, true);
+});
+
+test('a road without a speed is slow between houses and fast between fields', () => {
+  const pts = { w: [-1500, 0], m: [0, 0], e: [1500, 0], s: [0, -200], n: [0, 200], a: [-140, 60], b: [140, 60], c: [-140, -60], d: [140, -60] }, road = [['w m e', { highway: 'unclassified', name: 'Lane' }], ['s m', { highway: 'track' }], ['m n', { highway: 'track' }]], houses = [['a b', { highway: 'residential' }], ['c d', { highway: 'residential' }]];
+  assert.equal(walk(town(pts, road), [0, -60], { cross: 'none' }).got(0, 200), false); assert.equal(walk(town(pts, [...road, ...houses]), [0, -60], { cross: 'none' }).got(0, 200), true);
 });

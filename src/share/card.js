@@ -30,6 +30,7 @@ export async function makeCard(world, { map = null, lang = current(), theme = 'l
   text(g, say(`share.card.rule.${f.rule}`, { metres: num(f.limitM) }), 60, y + 4, 960, { size: square ? 24 : 27, colour: c.ink, most: 2 });
   foot(g, c, el.height, say('share.name'), say(f.note), say('map.credit'));
   el.words = { alt: [about, body[0], held, say(f.note)].filter(Boolean).join(' '), note: say(f.note), private: say(f.warn), kind: f.kind };
+  el.png = new Promise((ok) => el.toBlob(ok, 'image/png'));      // ready before the tap: phones allow sending only right after one
   return el;
 }
 
@@ -59,6 +60,7 @@ export async function makeChangeCard(world, crossing, { lang = current(), theme 
   if (!square) text(g, say('share.change.rule', { metres: num(world.options.limitM) }), 60, y + 2, 960, { size: 25, colour: c.ink, most: 1 });
   foot(g, c, H, say('share.name'), '', say('map.credit'));
   el.words = { alt: `${say('share.change.title')}. ${s.name}. ${say('share.change.now')}: ${say('share.change.pitches', { n: Math.round(s.before.hectares / PITCH_HA) })}. ${say('share.change.then')}: ${say('share.change.pitches', { n: Math.round(s.after.hectares / PITCH_HA) })}.` };
+  el.png = new Promise((ok) => el.toBlob(ok, 'image/png'));      // ready before the tap: phones allow sending only right after one
   return el;
 }
 

@@ -55,15 +55,16 @@ export function parseSpeed(tags) {
   for (const key of ['maxspeed', 'maxspeed:forward', 'maxspeed:backward', 'maxspeed:lanes']) if (tags[key]) { const n = highest(tags[key], country); if (n !== null && (top === null || n > top)) top = n; }
   // at some hours it may be faster than the plain sign says; slower hours change nothing
   if (top !== null && tags['maxspeed:conditional']) { top = Math.max(top, highest(String(tags['maxspeed:conditional']).replace(/\([^)]*\)/g, '').replace(/@[^;|]*/g, ''), country)); }
-  if (top !== null) return top;
+  if (top !== null || !(tags['zone:maxspeed'] || tags['maxspeed:type'] || tags['source:maxspeed'] || tags['zone:traffic'])) return top;
   for (const key of ['zone:maxspeed', 'maxspeed:type', 'source:maxspeed', 'zone:traffic']) if (tags[key]) { const n = highest(tags[key]); if (n !== null) return n; }
   return null;
 }
 const changingSigns = (t) => /signals|variable/.test(t.maxspeed || '') || (t['maxspeed:variable'] && t['maxspeed:variable'] !== 'no');
 
 // At what height does a way run? Two ways that cross on the drawing without sharing a point really meet, unless this says otherwise.
-const LEVELS = new Map();
+const LEVELS = new Map(), GROUND = { kind: '', z: 0, floor: 0 }; LEVELS.set('0/0', GROUND);
 export function levelOf(t) {
+  if (!t.bridge && !t.tunnel && !t.layer && !t.covered && !t.level && !t.location) return GROUND;
   const under = /^(underground|underwater)$/.test(t.location || ''), over = /^(roof|overhead|elevated|bridge)$/.test(t.location || '');
   const kind = (t.bridge && !/^(no|boardwalk|low_water_crossing)$/.test(t.bridge)) || over ? 'bridge' : (t.tunnel && !/^(no|building_passage|passage|culvert|avalanche_protector)$/.test(t.tunnel)) || under ? 'tunnel'
     : /passage/.test(t.tunnel || '') ? 'passage' : (t.covered && t.covered !== 'no') || t.tunnel === 'avalanche_protector' ? 'covered' : '';
@@ -85,10 +86,11 @@ export function classifyWay(tags, opts = DEFAULTS, ctx = {}) {
   const h = tags.highway, r = tags.railway, none = [false, false];
   if (!h) return RAIL.has(r) && levelOf(tags).kind !== 'tunnel' ? { cls: 'rail', wall: true, speed: null, speedKnown: false, unsure: false, pave: none } : null;
   if (tags.area === 'yes' && !PATH.has(h)) return null;
+  const footOk = /^(yes|designated|permissive|destination)$/.test(tags.foot || ''), shut = /^(no|private)$/.test(tags.foot || '') || (/^(no|private|military|permit)$/.test(tags.access || '') && !footOk);
+  if (PATH.has(h) && tags.motorroad !== 'yes') return shut || tags.indoor === 'yes' ? null : { cls: 'slow', wall: false, speed: null, speedKnown: true, unsure: false, path: true, pave: [true, true] };
   const speed = parseSpeed(tags), known = speed !== null, said = opts.overrides?.ways?.[ctx.id];
   if (h === 'motorway' || h === 'raceway') return { cls: 'motorway', wall: true, speed, speedKnown: known, unsure: false, pave: none };
   if (h === 'motorway_link' || tags.motorroad === 'yes') return { cls: 'motorway', wall: false, speed: speed ?? 80, speedKnown: known, unsure: false, pave: none };
-  const footOk = /^(yes|designated|permissive|destination)$/.test(tags.foot || ''), shut = /^(no|private)$/.test(tags.foot || '') || (/^(no|private|military|permit)$/.test(tags.access || '') && !footOk);
   if (h in MAIN || STREET.has(h) || h in BUS_ONLY) {
     const bus = h in BUS_ONLY, main = h in MAIN || bus, unsure = !known && !changingSigns(tags) && (h === 'unclassified' || h === 'road');
     const v = known ? speed : changingSigns(tags) ? 80 : bus ? BUS_ONLY[h] : main ? MAIN[h] : unsure ? (ctx.builtUp ? 30 : 80) : 30;
@@ -100,7 +102,6 @@ export function classifyWay(tags, opts = DEFAULTS, ctx = {}) {
     if (h === 'service' && levelOf(tags).kind === 'tunnel' && !footOk) return null;    // the way down to a garage, not a walk under the road
     return { cls: 'slow', wall: false, speed: v, speedKnown: known, unsure: unsure && !said, pave: [true, true] };
   }
-  if (PATH.has(h)) return shut || tags.indoor === 'yes' ? null : { cls: 'slow', wall: false, speed: null, speedKnown: true, unsure: false, path: true, pave: [true, true] };
   return null;
 }
 

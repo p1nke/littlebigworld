@@ -13,7 +13,8 @@ export async function parseUpload(file) {
   if (!Array.isArray(raw?.elements)) throw new DataError('bad-file', 'neither Overpass JSON nor an .osm file');
   const elements = tidy(raw.elements); if (!hasStreets(elements)) throw new DataError('empty', 'no streets in this file');
   const b = raw.bounds || spread(elements), centre = raw.centre || { lat: (b[0] + b[2]) / 2, lon: (b[1] + b[3]) / 2 };
-  const radius = Math.round(raw.radius || Math.min((b[2] - b[0]) * 55287, (b[3] - b[1]) * 55660 * Math.cos((centre.lat * Math.PI) / 180)));
+  // without stated bounds nobody knows where the map was cut, so no radius: a wrong one would hide cut-off roads
+  const radius = !raw.radius && !raw.bounds ? undefined : Math.round(raw.radius || Math.min((b[2] - b[0]) * 55287, (b[3] - b[1]) * 55660 * Math.cos((centre.lat * Math.PI) / 180)));
   return { elements, centre, radius, home: raw.home || centre, name: raw.name || '', mapDate: raw.mapDate || String(raw.osm3s?.timestamp_osm_base || '').slice(0, 10), fetchedAt: null, source: 'file', attribution: '© OpenStreetMap contributors, ODbL' };
 }
 

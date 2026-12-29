@@ -48,7 +48,11 @@ test('letters for real places are short, honest and leave the home out', () => {
   for (const [name, world] of Object.entries(worlds)) for (const c of world.crossings) {
     n++; const l = makeLetter(world, c, { senderName: 'Anna Virtanen', city: 'Leipzig' }), s = cornerOf(world, c), all = l.subject + '\n' + l.body;
     assert.ok(words(l.body) < 200, `${name}: ${words(l.body)} words`); assert.ok(l.body.includes(s.name) && l.body.includes(s.lat.toFixed(5)));
-    assert.ok(!nearHome(all, world.home), `${name}: home in the letter`); assert.doesNotMatch(all, PROMISE); assert.doesNotMatch(all, /undefined|NaN|\{|letter\.|places\./);
+    
+    // the only place on earth in it is the corner (in Utrecht the example home happens to stand 4 m from one, which the letter does not say)
+    for (const d of all.match(/-?\d+\.\d{3,}/g)) assert.ok(d === s.lat.toFixed(5) || d === s.lon.toFixed(5), `${name}: a stray coordinate`);
+    if (Math.hypot(s.x, s.y) > 30) assert.ok(!nearHome(all, world.home), `${name}: home in the letter`);
+    assert.doesNotMatch(all, PROMISE); assert.doesNotMatch(all, /undefined|NaN|\{|letter\.|places\./);
     assert.match(l.body, /what would it take\?/i); assert.match(l.body, /old or wrong/); assert.ok(mailto(l).length < 2000, `${mailto(l).length}`);
     for (const p of s.opens) assert.ok(p.metres <= world.options.limitM);
   }
