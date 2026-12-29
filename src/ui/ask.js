@@ -8,8 +8,10 @@ import { searchAddress, reverse } from '../data/geocode.js';
 export function askView({ env, demos, onHome, onBack, near }) {
   const title = h('h1', { id: 'ask-title' }, t('app.ask.title')), lead = h('p', { class: 'lead' }, t('app.ask.lead'));
   const field = h('input', { id: 'ask-text', type: 'search', name: 'address', autocomplete: 'street-address', enterkeyhint: 'search', spellcheck: 'false', 'aria-describedby': 'ask-note' });
-  const find = h('button', { class: 'sign sign-square', type: 'submit', 'aria-label': t('app.ask.find') }, icon('find'));
-  const form = h('form', { role: 'search', class: 'ask-form', onsubmit: (e) => { e.preventDefault(); look(); } },
+  const find = h('button', { class: 'sign sign-square', type: 'button', onclick: () => look(), 'aria-label': t('app.ask.find') }, icon('find'));
+  // Not a real form: some windows, like a file preview inside another app, silently swallow forms, and then nothing happens at all.
+  field.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); look(); } });
+  const form = h('div', { role: 'search', class: 'ask-form' },
     h('label', { for: 'ask-text' }, t('app.ask.label')), h('div', { class: 'ask-line' }, field, find));
   const here = h('button', { class: 'quiet', type: 'button', onclick: locate }, icon('here'), t('app.ask.here'));
   const note = h('p', { class: 'ask-note', id: 'ask-note', role: 'status' }), found = h('div', { class: 'ask-found' });
@@ -44,7 +46,7 @@ export function askView({ env, demos, onHome, onBack, near }) {
     found.scrollIntoView({ block: 'nearest' });
   }
   function choose(p) { clear(); field.blur(); onHome({ lat: p.lat, lon: p.lon, label: p.label, detail: p.detail || '' }); }
-  function fail(e) { const code = ['offline', 'busy', 'timeout', 'blocked'].includes(e.code) ? e.code : 'other'; say(t(`app.wrong.${code}`) + '. ' + t(`app.wrong.${code}Help`)); }
+  function fail(e) { const code = ['offline', 'busy', 'timeout', 'blocked'].includes(e.code) ? e.code : 'other'; if (env.boxed && code !== 'busy') { say(t('app.ask.boxed')); return; } say(t(`app.wrong.${code}`) + '. ' + t(`app.wrong.${code}Help`)); }
 
   function locate() {
     clear(); const mine = turn; say(t('app.ask.locating'), true);

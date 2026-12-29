@@ -6,6 +6,7 @@ export function lookAround(w = globalThis) {
     preview,                                           // only the example places, no outside requests, no links away
     locate: !preview && !!w.isSecureContext && !!nav.geolocation && allowed('geolocation'),
     save: !preview,                                    // downloads
+    boxed: !preview && inside(w),                      // shown inside another app or page, which often blocks the internet
     print: !preview && typeof w.print === 'function',
     mail: !preview,                                    // mailto: links
     links: !preview,
@@ -14,3 +15,4 @@ export function lookAround(w = globalThis) {
     sendsFiles: () => { try { return !preview && !!nav.canShare?.({ files: [new w.File([''], 'a.png', { type: 'image/png' })] }); } catch { return false; } },
   };
 }
+const inside = (w) => { try { return w.self !== w.top || w.origin === 'null' && w.location?.protocol !== 'file:' && w.location?.protocol !== 'content:'; } catch { return true; } };

@@ -15,6 +15,7 @@ export default {
   'ask.which': { one: 'One place found', other: 'Which one is it?' },
   'ask.found': { one: 'One place found.', other: '{n} places found. Choose one.' },
   'ask.none': 'Nothing found for “{text}”. Try only the street and the town.',
+  'ask.boxed': 'This window does not let the page use the internet, so it cannot look up an address. Open the page in your browser, such as Chrome. The examples work here.',
   'ask.empty': 'Type a street and a town first.',
   'ask.locating': 'Asking your device where you are',
   'ask.refused': 'Your browser did not share your location. Type your address instead.',

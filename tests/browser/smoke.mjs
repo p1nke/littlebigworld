@@ -3,7 +3,7 @@
 // Three forms are tried: the website, the single file opened from disk, and the claude.ai preview.
 //   node tests/browser/smoke.mjs [website|file|preview] …      only these
 // Pictures of failures go to tests/browser/out/.
-import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -121,7 +121,12 @@ const forms = {
   },
   async file(chrome) {
     const context = await chrome.newContext({ ...PHONE }), at = pathToFileURL(join(work, 'dist/my-little-world.html')).href, seen = await open(context, (u) => u.startsWith(at));
-    await step('opens from disk', async () => { await page.goto(at); await size(); }); await useIt(seen); await context.close();
+    await step('opens from disk', async () => { await page.goto(at); await size(); }); await useIt(seen);
+    await step('inside another app that blocks forms and the internet, an address gets an answer', async () => {
+      writeFileSync(join(work, 'dist/box.html'), '<!doctype html><iframe sandbox="allow-scripts" src="my-little-world.html" style="width:380px;height:800px;border:0"></iframe>'); const other = await chrome.newContext({ viewport: { width: 400, height: 820 } }), boxed = await other.newPage(); await boxed.goto(pathToFileURL(join(work, 'dist/box.html')).href); await boxed.waitForTimeout(6000);
+      const f = boxed.frameLocator('iframe'), note = f.locator('.ask-note').filter({ hasText: 'Open the page in your browser' }); await f.locator('#ask-text').fill('Testweg 1, Testdorf'); await f.locator('.sign-square').click(); await note.waitFor({ timeout: 30000 });
+      await f.locator('#ask-text').fill('Testweg 2, Testdorf'); await f.locator('#ask-text').press('Enter'); await note.waitFor({ timeout: 30000 }); await other.close(); });
+    await context.close();
   },
   async preview(chrome) {
     const site = await serve({ root: join(work, 'dist/preview'), port: 0 }), context = await chrome.newContext({ ...PHONE }), seen = await open(context, (u) => u.startsWith(site.url));
