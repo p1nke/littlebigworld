@@ -71,6 +71,9 @@ async function useIt(seen) {
   await step('trying a crossing makes the world bigger', async () => {
     const before = await size(); await page.waitForSelector(ui.try, { timeout: 60000 }); await click(ui.try); await page.waitForSelector(ui.painted, { timeout: 15000 }); const after = await size(); must(after > before, `${after} with the crossing, ${before} without`);
     await click(ui.try); must((await size()) === before, 'taking it away does not give the old size back'); return `${before} → ${after}`; });
+  await step('a map to print and colour in', async () => {
+    await click('#take-play'); await page.waitForSelector('.desk .sheet', { timeout: 20000 }); const [w, h, dark] = await page.evaluate(() => { const i = document.querySelector('.desk .sheet'), c = document.createElement('canvas'); c.width = 200; c.height = Math.round((200 * i.naturalHeight) / i.naturalWidth); const g = c.getContext('2d'); g.drawImage(i, 0, 0, c.width, c.height); const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (d[k] < 160) n++; return [i.naturalWidth, i.naturalHeight, n / (d.length / 4)]; });
+    must(Math.abs(Math.max(w, h) / Math.min(w, h) - 1.414) < 0.01, `${w} by ${h} is not an A4 shape`); must(dark > 0.02 && dark < 0.4, `${Math.round(dark * 100)}% of the sheet is dark`); await click('.desk > .round'); return `${w} by ${h}`; });
   await step('day and night look different', async () => {
     const colour = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor), day = await colour(), map = await picture();
     await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(700); must((await colour()) !== day, 'the page keeps its colour'); must((await picture()) !== map, 'the map keeps its colours');

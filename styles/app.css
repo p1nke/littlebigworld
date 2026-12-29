@@ -235,3 +235,11 @@ body:not(.is-home) .home-name { font-weight: 700; }
 @media (max-width: 899px) and (min-height: 501px) { body:has(#ask-text:focus) .map { position: relative; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (forced-colors: active) { .choice:has(:checked), .answer-pick.is-on { outline: 3px solid Highlight; outline-offset: -4px; } }
+
+/* one drawing on paper, and nothing of the page around it */
+.desk .sheet { border: 1px solid var(--line); background: #fff; }
+.print-picture { display: none; }
+@media print {
+  body:has(> .print-picture) > :not(.print-picture) { display: none !important; }
+  .print-picture { display: block; } .print-picture img { display: block; width: 100vw; height: 99.5vh; object-fit: contain; }
+}
