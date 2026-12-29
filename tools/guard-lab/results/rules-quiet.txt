@@ -1,0 +1,151 @@
+tuned to at most 0.25 false alarms a week; tuning 41 weeks, 200 crossings; reported on test: 65 weeks, 320 crossings, 240 quick ones
+
+error 5 m, every 5 s
+  covering circle             0,0       false/week   0.52 (34)  noticed  19%  delay never / 9 of 10 never  walked 251 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 0
+  circle without a fast road            false/week  12.23 (804)  noticed 100%  delay  150s / 9 of 10  282s  walked 117 m  within 10 s 50%  quick noticed 100% (before back 80% in 25 s)  already on 314
+  plain shape                           false/week  25.58 (1682)  noticed 100%  delay    8s / 9 of 10   23s  walked 10 m  within 10 s 71%  quick noticed 88% (before back 86% in 25 s)  already on 64
+  shape + buffer              80,0      false/week   0.30 (20)  noticed  53%  delay  524s / 9 of 10 never  walked 250 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 0
+  shape + buffer + wait       0,180     false/week   0.41 (27)  noticed  94%  delay  192s / 9 of 10  496s  walked 217 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 0
+  buffer by accuracy + wait   0.75,60   false/week   0.47 (31)  noticed  96%  delay   97s / 9 of 10  342s  walked 103 m  within 10 s 0%  quick noticed 8% (before back 0% in 25 s)  already on 0
+  evidence counter            12,2      false/week   0.61 (40)  noticed  96%  delay  122s / 9 of 10  328s  walked 128 m  within 10 s 1%  quick noticed 8% (before back 0% in 25 s)  already on 1
+  street network filter       8,20      false/week   0.70 (46)  noticed  95%  delay  194s / 9 of 10  513s  walked 192 m  within 10 s 0%  quick noticed 5% (before back 0% in 25 s)  already on 0
+
+error 5 m, every 15 s
+  covering circle             0,0       false/week   0.47 (31)  noticed  19%  delay never / 9 of 10 never  walked 254 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 0
+  circle without a fast road            false/week  11.62 (764)  noticed 100%  delay  149s / 9 of 10  288s  walked 116 m  within 10 s 20%  quick noticed 100% (before back 75% in 25 s)  already on 315
+  plain shape                           false/week  21.62 (1422)  noticed 100%  delay   14s / 9 of 10   45s  walked 18 m  within 10 s 26%  quick noticed 87% (before back 81% in 25 s)  already on 54
+  shape + buffer              80,0      false/week   0.21 (14)  noticed  53%  delay  662s / 9 of 10 never  walked 254 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 0
+  shape + buffer + wait       0,240     false/week   0.36 (24)  noticed  93%  delay  259s / 9 of 10  592s  walked 275 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 1
+  buffer by accuracy + wait   1,45      false/week   0.47 (31)  noticed  96%  delay   97s / 9 of 10  310s  walked 101 m  within 10 s 0%  quick noticed 12% (before back 0% in 25 s)  already on 0
+  evidence counter            6,2       false/week   0.46 (30)  noticed  97%  delay  106s / 9 of 10  269s  walked 112 m  within 10 s 1%  quick noticed 7% (before back 1% in 25 s)  already on 2
+  street network filter       2,0       false/week   1.00 (66)  noticed  99%  delay   95s / 9 of 10  262s  walked 100 m  within 10 s 1%  quick noticed 19% (before back 9% in 25 s)  already on 0
+
+error 5 m, every 30 s
+  covering circle             0,0       false/week   0.40 (26)  noticed  18%  delay never / 9 of 10 never  walked 247 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 0
+  circle without a fast road            false/week  11.09 (729)  noticed 100%  delay  161s / 9 of 10  302s  walked 125 m  within 10 s 0%  quick noticed 100% (before back 88% in 25 s)  already on 313
+  plain shape                           false/week  17.29 (1137)  noticed 100%  delay   22s / 9 of 10   61s  walked 25 m  within 10 s 14%  quick noticed 78% (before back 55% in 25 s)  already on 35
+  shape + buffer              80,0      false/week   0.15 (10)  noticed  53%  delay  676s / 9 of 10 never  walked 261 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 0
+  shape + buffer + wait       0,240     false/week   0.53 (35)  noticed  93%  delay  272s / 9 of 10  557s  walked 282 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 0
+  buffer by accuracy + wait   1,10      false/week   0.53 (35)  noticed  97%  delay   78s / 9 of 10  259s  walked 82 m  within 10 s 0%  quick noticed 21% (before back 0% in 25 s)  already on 0
+  evidence counter            6,4       false/week   0.50 (33)  noticed  97%  delay  102s / 9 of 10  271s  walked 105 m  within 10 s 0%  quick noticed 12% (before back 1% in 25 s)  already on 0
+  street network filter       2,0       false/week   0.76 (50)  noticed  99%  delay  112s / 9 of 10  289s  walked 116 m  within 10 s 1%  quick noticed 13% (before back 3% in 25 s)  already on 3
+
+error 5 m, every 60 s
+  covering circle             0,0       false/week   0.30 (20)  noticed  17%  delay never / 9 of 10 never  walked 250 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 0
+  circle without a fast road            false/week  10.13 (666)  noticed 100%  delay   22s / 9 of 10  206s  walked 29 m  within 10 s 23%  quick noticed 90% (before back 50% in 25 s)  already on 307
+  plain shape                           false/week  12.62 (830)  noticed 100%  delay   39s / 9 of 10   93s  walked 42 m  within 10 s 11%  quick noticed 64% (before back 27% in 25 s)  already on 30
+  shape + buffer              80,0      false/week   0.08 (5)  noticed  51%  delay  873s / 9 of 10 never  walked 271 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 0
+  shape + buffer + wait       5,180     false/week   0.30 (20)  noticed  89%  delay  321s / 9 of 10 never  walked 294 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 0
+  buffer by accuracy + wait   0.5,10    false/week   0.35 (23)  noticed  96%  delay  114s / 9 of 10  305s  walked 121 m  within 10 s 0%  quick noticed 4% (before back 0% in 25 s)  already on 0
+  evidence counter            2,2       false/week   0.61 (40)  noticed  97%  delay  111s / 9 of 10  247s  walked 112 m  within 10 s 1%  quick noticed 6% (before back 2% in 25 s)  already on 2
+  street network filter       1,0       false/week   0.78 (51)  noticed  98%  delay  149s / 9 of 10  364s  walked 154 m  within 10 s 1%  quick noticed 8% (before back 4% in 25 s)  already on 1
+
+error 5 m, every 180 s
+  covering circle             0,0       false/week   0.15 (10)  noticed  17%  delay never / 9 of 10 never  walked 315 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 0
+  circle without a fast road            false/week   7.69 (506)  noticed 100%  delay   82s / 9 of 10  264s  walked 103 m  within 10 s 5%  quick noticed 63% (before back 19% in 25 s)  already on 298
+  plain shape                           false/week   6.83 (449)  noticed  99%  delay  104s / 9 of 10  285s  walked 102 m  within 10 s 3%  quick noticed 23% (before back 10% in 25 s)  already on 33
+  shape + buffer              40,0      false/week   0.29 (19)  noticed  63%  delay  444s / 9 of 10 never  walked 300 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 1
+  shape + buffer + wait       0,10      false/week   0.43 (28)  noticed  94%  delay  297s / 9 of 10  595s  walked 290 m  within 10 s 0%  quick noticed 2% (before back 0% in 25 s)  already on 2
+  buffer by accuracy + wait   0,10      false/week   0.43 (28)  noticed  94%  delay  297s / 9 of 10  595s  walked 290 m  within 10 s 0%  quick noticed 2% (before back 0% in 25 s)  already on 2
+  evidence counter            2,2       false/week   0.29 (19)  noticed  93%  delay  295s / 9 of 10  602s  walked 291 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 3
+  street network filter       1,0       false/week   0.47 (31)  noticed  79%  delay  629s / 9 of 10 never  walked 424 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 0
+
+error 10 m, every 5 s
+  covering circle             0,0       false/week   0.52 (34)  noticed  20%  delay never / 9 of 10 never  walked 251 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 0
+  circle without a fast road            false/week  12.26 (806)  noticed 100%  delay  150s / 9 of 10  282s  walked 117 m  within 10 s 33%  quick noticed 100% (before back 67% in 25 s)  already on 314
+  plain shape                           false/week  30.05 (1976)  noticed 100%  delay   11s / 9 of 10   65s  walked 14 m  within 10 s 49%  quick noticed 89% (before back 80% in 25 s)  already on 148
+  shape + buffer              80,0      false/week   0.33 (22)  noticed  55%  delay  514s / 9 of 10 never  walked 250 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 0
+  shape + buffer + wait       5,120     false/week   0.44 (29)  noticed  87%  delay  281s / 9 of 10 never  walked 252 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 0
+  buffer by accuracy + wait   0.5,90    false/week   0.46 (30)  noticed  91%  delay  203s / 9 of 10  771s  walked 193 m  within 10 s 0%  quick noticed 2% (before back 0% in 25 s)  already on 0
+  evidence counter            15,2      false/week   0.49 (32)  noticed  93%  delay  195s / 9 of 10  481s  walked 187 m  within 10 s 1%  quick noticed 3% (before back 0% in 25 s)  already on 2
+  street network filter       5,40      false/week   0.67 (44)  noticed  88%  delay  280s / 9 of 10 never  walked 236 m  within 10 s 0%  quick noticed 3% (before back 0% in 25 s)  already on 0
+
+error 10 m, every 15 s
+  covering circle             0,0       false/week   0.44 (29)  noticed  20%  delay never / 9 of 10 never  walked 266 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 0
+  circle without a fast road            false/week  11.69 (769)  noticed 100%  delay  149s / 9 of 10  288s  walked 116 m  within 10 s 0%  quick noticed 100% (before back 75% in 25 s)  already on 314
+  plain shape                           false/week  25.33 (1666)  noticed 100%  delay   16s / 9 of 10   80s  walked 21 m  within 10 s 26%  quick noticed 85% (before back 68% in 25 s)  already on 126
+  shape + buffer              80,0      false/week   0.21 (14)  noticed  54%  delay  520s / 9 of 10 never  walked 260 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 0
+  shape + buffer + wait       5,180     false/week   0.32 (21)  noticed  83%  delay  353s / 9 of 10 never  walked 312 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 1
+  buffer by accuracy + wait   1.5,20    false/week   0.49 (32)  noticed  91%  delay  211s / 9 of 10  876s  walked 195 m  within 10 s 0%  quick noticed 7% (before back 0% in 25 s)  already on 0
+  evidence counter            6,2       false/week   0.58 (38)  noticed  93%  delay  163s / 9 of 10  417s  walked 164 m  within 10 s 0%  quick noticed 7% (before back 1% in 25 s)  already on 5
+  street network filter       5,0       false/week   0.55 (36)  noticed  94%  delay  211s / 9 of 10  658s  walked 203 m  within 10 s 0%  quick noticed 2% (before back 0% in 25 s)  already on 0
+
+error 10 m, every 30 s
+  covering circle             0,0       false/week   0.41 (27)  noticed  19%  delay never / 9 of 10 never  walked 252 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 0
+  circle without a fast road            false/week  11.27 (741)  noticed 100%  delay   24s / 9 of 10  302s  walked 26 m  within 10 s 11%  quick noticed 100% (before back 86% in 25 s)  already on 311
+  plain shape                           false/week  21.47 (1412)  noticed 100%  delay   25s / 9 of 10   95s  walked 29 m  within 10 s 13%  quick noticed 75% (before back 48% in 25 s)  already on 97
+  shape + buffer              80,0      false/week   0.15 (10)  noticed  53%  delay  551s / 9 of 10 never  walked 261 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 0
+  shape + buffer + wait       0,240     false/week   0.58 (38)  noticed  91%  delay  314s / 9 of 10  857s  walked 303 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 2
+  buffer by accuracy + wait   1,45      false/week   0.33 (22)  noticed  91%  delay  224s / 9 of 10  823s  walked 208 m  within 10 s 0%  quick noticed 3% (before back 0% in 25 s)  already on 0
+  evidence counter            4,2       false/week   0.61 (40)  noticed  94%  delay  169s / 9 of 10  431s  walked 167 m  within 10 s 0%  quick noticed 7% (before back 0% in 25 s)  already on 2
+  street network filter       2,0       false/week   0.67 (44)  noticed  97%  delay  198s / 9 of 10  524s  walked 189 m  within 10 s 0%  quick noticed 4% (before back 0% in 25 s)  already on 0
+
+error 10 m, every 60 s
+  covering circle             0,0       false/week   0.33 (22)  noticed  18%  delay never / 9 of 10 never  walked 260 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 0
+  circle without a fast road            false/week  10.39 (683)  noticed 100%  delay   22s / 9 of 10  206s  walked 29 m  within 10 s 27%  quick noticed 91% (before back 45% in 25 s)  already on 309
+  plain shape                           false/week  16.48 (1084)  noticed 100%  delay   46s / 9 of 10  146s  walked 50 m  within 10 s 9%  quick noticed 64% (before back 28% in 25 s)  already on 79
+  shape + buffer              80,0      false/week   0.11 (7)  noticed  52%  delay  780s / 9 of 10 never  walked 271 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 0
+  shape + buffer + wait       15,10     false/week   0.38 (25)  noticed  81%  delay  320s / 9 of 10 never  walked 270 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 0
+  buffer by accuracy + wait   0.75,10   false/week   0.38 (25)  noticed  92%  delay  201s / 9 of 10  654s  walked 192 m  within 10 s 0%  quick noticed 3% (before back 0% in 25 s)  already on 1
+  evidence counter            4,4       false/week   0.55 (36)  noticed  94%  delay  179s / 9 of 10  433s  walked 179 m  within 10 s 0%  quick noticed 7% (before back 3% in 25 s)  already on 2
+  street network filter       2,0       false/week   0.59 (39)  noticed  93%  delay  242s / 9 of 10  685s  walked 229 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 1
+
+error 10 m, every 180 s
+  covering circle             0,0       false/week   0.17 (11)  noticed  17%  delay never / 9 of 10 never  walked 315 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 0
+  circle without a fast road            false/week   7.82 (514)  noticed 100%  delay   79s / 9 of 10  331s  walked 103 m  within 10 s 5%  quick noticed 53% (before back 20% in 25 s)  already on 299
+  plain shape                           false/week   9.09 (598)  noticed  99%  delay  115s / 9 of 10  322s  walked 121 m  within 10 s 3%  quick noticed 26% (before back 8% in 25 s)  already on 86
+  shape + buffer              40,0      false/week   0.30 (20)  noticed  63%  delay  443s / 9 of 10 never  walked 301 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 1
+  shape + buffer + wait       5,10      false/week   0.38 (25)  noticed  86%  delay  379s / 9 of 10 never  walked 338 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 1
+  buffer by accuracy + wait   0.5,10    false/week   0.29 (19)  noticed  85%  delay  370s / 9 of 10 never  walked 335 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 0
+  evidence counter            4,4       false/week   0.27 (18)  noticed  87%  delay  355s / 9 of 10 never  walked 314 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 2
+  street network filter       1,0       false/week   0.47 (31)  noticed  80%  delay  563s / 9 of 10 never  walked 423 m  within 10 s 0%  quick noticed 3% (before back 0% in 25 s)  already on 4
+
+error 20 m, every 5 s
+  covering circle             0,0       false/week   0.59 (39)  noticed  21%  delay never / 9 of 10 never  walked 258 m  within 10 s 0%  quick noticed 1% (before back 1% in 25 s)  already on 0
+  circle without a fast road            false/week  12.70 (835)  noticed 100%  delay   84s / 9 of 10  282s  walked 117 m  within 10 s 14%  quick noticed 100% (before back 0% in 25 s)  already on 313
+  plain shape                           false/week  37.10 (2440)  noticed 100%  delay   17s / 9 of 10  139s  walked 19 m  within 10 s 36%  quick noticed 94% (before back 67% in 25 s)  already on 236
+  shape + buffer              100,0     false/week   0.14 (9)  noticed  52%  delay  728s / 9 of 10 never  walked 264 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 0
+  shape + buffer + wait       25,60     false/week   0.40 (26)  noticed  73%  delay  332s / 9 of 10 never  walked 261 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 1
+  buffer by accuracy + wait   1,60      false/week   0.40 (26)  noticed  80%  delay  300s / 9 of 10 never  walked 257 m  within 10 s 0%  quick noticed 2% (before back 0% in 25 s)  already on 1
+  evidence counter            30,8      false/week   0.41 (27)  noticed  86%  delay  329s / 9 of 10 never  walked 293 m  within 10 s 0%  quick noticed 2% (before back 0% in 25 s)  already on 4
+  street network filter       5,0       false/week   0.65 (43)  noticed  76%  delay  310s / 9 of 10 never  walked 246 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 1
+
+error 20 m, every 15 s
+  covering circle             0,0       false/week   0.47 (31)  noticed  20%  delay never / 9 of 10 never  walked 267 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 0
+  circle without a fast road            false/week  12.30 (809)  noticed 100%  delay  112s / 9 of 10  288s  walked 116 m  within 10 s 0%  quick noticed 100% (before back 67% in 25 s)  already on 313
+  plain shape                           false/week  32.41 (2131)  noticed 100%  delay   25s / 9 of 10  137s  walked 25 m  within 10 s 23%  quick noticed 87% (before back 51% in 25 s)  already on 208
+  shape + buffer              80,0      false/week   0.29 (19)  noticed  57%  delay  470s / 9 of 10 never  walked 267 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 0
+  shape + buffer + wait       20,90     false/week   0.41 (27)  noticed  75%  delay  348s / 9 of 10 never  walked 282 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 1
+  buffer by accuracy + wait   1.5,20    false/week   0.43 (28)  noticed  78%  delay  292s / 9 of 10 never  walked 242 m  within 10 s 0%  quick noticed 4% (before back 0% in 25 s)  already on 0
+  evidence counter            12,4      false/week   0.47 (31)  noticed  86%  delay  307s / 9 of 10 never  walked 266 m  within 10 s 0%  quick noticed 2% (before back 0% in 25 s)  already on 4
+  street network filter       3,0       false/week   0.55 (36)  noticed  82%  delay  292s / 9 of 10 never  walked 239 m  within 10 s 0%  quick noticed 3% (before back 0% in 25 s)  already on 1
+
+error 20 m, every 30 s
+  covering circle             0,0       false/week   0.44 (29)  noticed  20%  delay never / 9 of 10 never  walked 257 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 0
+  circle without a fast road            false/week  11.53 (758)  noticed 100%  delay  128s / 9 of 10  302s  walked 125 m  within 10 s 0%  quick noticed 100% (before back 67% in 25 s)  already on 310
+  plain shape                           false/week  28.03 (1843)  noticed 100%  delay   35s / 9 of 10  142s  walked 37 m  within 10 s 11%  quick noticed 80% (before back 37% in 25 s)  already on 182
+  shape + buffer              80,0      false/week   0.17 (11)  noticed  57%  delay  477s / 9 of 10 never  walked 269 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 0
+  shape + buffer + wait       25,45     false/week   0.40 (26)  noticed  75%  delay  338s / 9 of 10 never  walked 273 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 1
+  buffer by accuracy + wait   1.5,10    false/week   0.41 (27)  noticed  78%  delay  296s / 9 of 10 never  walked 249 m  within 10 s 0%  quick noticed 2% (before back 0% in 25 s)  already on 0
+  evidence counter            6,2       false/week   0.46 (30)  noticed  87%  delay  306s / 9 of 10 never  walked 275 m  within 10 s 0%  quick noticed 2% (before back 0% in 25 s)  already on 0
+  street network filter       3,0       false/week   0.47 (31)  noticed  80%  delay  313s / 9 of 10 never  walked 249 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 0
+
+error 20 m, every 60 s
+  covering circle             0,0       false/week   0.41 (27)  noticed  19%  delay never / 9 of 10 never  walked 257 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 0
+  circle without a fast road            false/week  10.69 (703)  noticed 100%  delay   22s / 9 of 10  206s  walked 29 m  within 10 s 27%  quick noticed 88% (before back 25% in 25 s)  already on 309
+  plain shape                           false/week  21.96 (1444)  noticed 100%  delay   59s / 9 of 10  197s  walked 61 m  within 10 s 9%  quick noticed 73% (before back 23% in 25 s)  already on 141
+  shape + buffer              80,0      false/week   0.11 (7)  noticed  54%  delay  588s / 9 of 10 never  walked 277 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 0
+  shape + buffer + wait       25,10     false/week   0.26 (17)  noticed  75%  delay  336s / 9 of 10 never  walked 279 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 0
+  buffer by accuracy + wait   1,10      false/week   0.33 (22)  noticed  81%  delay  317s / 9 of 10 never  walked 262 m  within 10 s 0%  quick noticed 2% (before back 0% in 25 s)  already on 0
+  evidence counter            5,4       false/week   0.46 (30)  noticed  87%  delay  305s / 9 of 10 never  walked 271 m  within 10 s 0%  quick noticed 3% (before back 0% in 25 s)  already on 1
+  street network filter       2,0       false/week   0.67 (44)  noticed  80%  delay  320s / 9 of 10 never  walked 266 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 3
+
+error 20 m, every 180 s
+  covering circle             0,0       false/week   0.26 (17)  noticed  17%  delay never / 9 of 10 never  walked 326 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 0
+  circle without a fast road            false/week   7.98 (525)  noticed 100%  delay   88s / 9 of 10  331s  walked 130 m  within 10 s 5%  quick noticed 64% (before back 21% in 25 s)  already on 298
+  plain shape                           false/week  12.21 (803)  noticed  99%  delay  140s / 9 of 10  366s  walked 144 m  within 10 s 3%  quick noticed 41% (before back 8% in 25 s)  already on 144
+  shape + buffer              40,0      false/week   0.35 (23)  noticed  66%  delay  417s / 9 of 10 never  walked 300 m  within 10 s 0%  quick noticed 1% (before back 1% in 25 s)  already on 1
+  shape + buffer + wait       40,0      false/week   0.35 (23)  noticed  66%  delay  417s / 9 of 10 never  walked 300 m  within 10 s 0%  quick noticed 1% (before back 1% in 25 s)  already on 1
+  buffer by accuracy + wait   2,0       false/week   0.24 (16)  noticed  68%  delay  392s / 9 of 10 never  walked 301 m  within 10 s 0%  quick noticed 0% (before back 0% in 25 s)  already on 1
+  evidence counter            4,8       false/week   0.32 (21)  noticed  78%  delay  373s / 9 of 10 never  walked 306 m  within 10 s 0%  quick noticed 1% (before back 0% in 25 s)  already on 2
+  street network filter       2,0       false/week   0.35 (23)  noticed  70%  delay  699s / 9 of 10 never  walked 466 m  within 10 s 0%  quick noticed 2% (before back 0% in 25 s)  already on 1

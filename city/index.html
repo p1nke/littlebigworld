@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where a city holds its children in</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../styles/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.5 var(--font); }
+  header, main { max-width: 44rem; margin: 0 auto; padding: 0 1rem; }
+  header { padding-top: 1.5rem; } main { padding-bottom: 4rem; }
+  h1 { font-size: 1.8rem; line-height: 1.2; margin: .6rem 0; text-wrap: balance; }
+  h2 { font-size: 1.35rem; line-height: 1.25; margin: 0 0 .5rem; text-wrap: balance; }
+  h3 { font-size: 1.05rem; margin: 0 0 1rem; } h4 { font-size: 1rem; margin: 0; overflow-wrap: anywhere; } p { margin: .4rem 0; }
+  a { color: var(--act); } section { margin-top: 2.6rem; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .note { color: var(--ink-2); font-size: .92rem; } .old { border-left: 4px solid var(--play); padding: .2rem 0 .2rem .8rem; margin-top: 1.4rem; }
+  nav { display: flex; gap: .5rem; margin-top: 1rem; }
+  button { font: inherit; min-height: 44px; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: 22px; background: var(--card); color: var(--ink); cursor: pointer; }
+  button[aria-pressed=true] { background: var(--act); color: var(--act-ink); border-color: var(--act); }
+  .hero { display: flex; gap: 1rem; align-items: center; } .hero strong { font-size: 4.6rem; line-height: 1; color: var(--cut); } .hero span { font-size: 1.1rem; line-height: 1.35; }
+  .kind + .kind { margin-top: 1.2rem; }
+  .meter { display: grid; grid-template-columns: 1fr auto; gap: .15rem .8rem; margin: .4rem 0; font-size: .95rem; } .meter b { font-variant-numeric: tabular-nums; }
+  .track { grid-column: 1 / -1; height: 10px; border-radius: 4px; background: var(--line); overflow: hidden; } .track i { display: block; height: 100%; background: var(--go); border-radius: 0 4px 4px 0; }
+  ul { list-style: none; margin: 0; padding: 0; } .list > li { padding: 1.1rem 0; border-top: 1px solid var(--line); } .list + button { margin-top: .6rem; }
+  .card { display: grid; gap: 1rem; } .card > div { min-width: 0; } .card ul { font-size: .95rem; } .big { font-size: 1.3rem; font-weight: 700; margin: .1rem 0 .3rem; }
+  @media (min-width: 34rem) { .card { grid-template-columns: 15rem 1fr; } }
+  .rows li { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-top: 1px solid var(--line); } .rows b { white-space: nowrap; }
+  svg { width: 100%; max-width: 22rem; aspect-ratio: 1; background: var(--beyond); border-radius: 12px; display: block; }
+  svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; } .path { stroke: var(--beyond-path); } .street { stroke: var(--beyond-street); } .wall { stroke: var(--rail); stroke-dasharray: 14 10; } .fast { stroke: var(--tarmac); }
+  .home { fill: var(--go); } .place { stroke: var(--card); } .kindergarten { fill: var(--kinder); } .primary { fill: var(--school); } .playground { fill: var(--play); } .spot { fill: var(--card); stroke: var(--new); }
+</style>
+</head>
+<body>
+<header>
+  <a href="../" data-t="back">My Little World</a>
+  <h1 data-t="title">Where a city holds its children in</h1>
+  <p data-t="intro"></p>
+  <nav aria-label="City"><button type="button" value="leipzig" aria-pressed="true">Leipzig</button><button type="button" value="utrecht" aria-pressed="false">Utrecht</button></nav>
+</header>
+<main aria-live="polite"></main>
+<script type="module" src="page.js"></script>
+</body>
+</html>

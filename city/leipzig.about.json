@@ -1,13 +1,10 @@
 {
   "name": "Leipzig",
-  "mapDate": "about 2016 (the file carries no date)",
+  "mapDate": "about November 2014",
   "area": "Leipzig and the towns around it, 29 by 26 km",
   "schools": {
     "why": "Only schools that the map itself calls a Grundschule count as primary schools. Many others carry just a person's name (Pablo-Neruda-Schule) and may be primary schools too. They are left out as unclear, and the report shows what happens if all of them count.",
-    "primary": "grundschule",
-    "older": "gymnasium|mittelschule|oberschule|realschule|beruf|gewerbe|akademie|volkshochschule|musik|kolleg|förder|sprachheil|gehörlos|behinderte|blind|fahrschule|hochschule|universität|htwk|fußball|sportschule|bildungszentrum|weiterbildung|wohnheim|diakonie|geschlossen|ehemalig",
-    "kindergarten": "^kita |kindertagesst|kindergarten",
-    "otherNamed": "unclear",
+    "unclearNames": "unclear",
     "ids": {}
   },
   "drop": {

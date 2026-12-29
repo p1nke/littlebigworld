@@ -4,26 +4,80 @@
   "area": "Utrecht and its edges, 10 by 10 km",
   "schools": {
     "why": "The map of 2015 almost never says which schools are primary schools. In the Netherlands schools for older pupils nearly always say so in their name (college, lyceum, gymnasium, ROC), so every other named school counts as a primary school here. Special schools are left out, because their pupils come from the whole region. Schools without a name are left out as unclear, and the report shows what happens if all of them count.",
-    "primary": "basisschool|basisscholen|\\b(obs|cbs|kbs|pcb|ebs|rkbs)\\b|o\\.b\\.s\\.",
-    "older": "college|gymnasium|lyceum|faculteit|universiteit|hogeschool|leerhuis|\\bmbo\\b|^r\\.?o\\.?c\\b|\\b(so|sbo|vso)\\b|mytyl|auris",
-    "kindergarten": "kinderdagverbl|kindergarden",
-    "otherNamed": "primary",
+    "unclearNames": "primary",
     "ids": {
-      "w55312536": ["older", "De Passie: a secondary school, from general knowledge, not looked up"],
-      "w216953397": ["older", "Unic: a secondary school, from general knowledge, not looked up"],
-      "w287476496": ["older", "Nimeto: a vocational school, from general knowledge, not looked up"],
-      "w311458062": ["older", "Herderscheeschool: a special school, from general knowledge, not looked up"],
-      "n3041435907": ["older", "Bertha Mullerschool: a special school, from general knowledge, not looked up"],
-      "w23613949": ["older", "Rafaelschool: a special school, from general knowledge, not looked up"],
-      "r3585663": ["older", "Rafaelschool: a special school, from general knowledge, not looked up"],
-      "n3023169324": ["older", "Luc Stevensschool: a special school, from general knowledge, not looked up"],
-      "w237712789": ["older", "De Pels school: a special school, see the point SO De Pels beside it"],
-      "w23778199": ["unclear", "IS Utrecht: an international school for several ages"],
-      "n1940582721": ["unclear", "Winford: a private school for several ages"],
-      "w313996272": ["unclear", "Stip: the name says nothing"],
-      "n3035637886": ["unclear", "Het Rotsoord: the name says nothing"],
-      "n3042981547": ["unclear", "Feniks: the name says nothing"],
-      "n3042981548": ["unclear", "Feniks: the name says nothing"]
+      "w55312536": [
+        "older",
+        "De Passie: a secondary school, from general knowledge, not looked up"
+      ],
+      "w216953397": [
+        "older",
+        "Unic: a secondary school, from general knowledge, not looked up"
+      ],
+      "w287476496": [
+        "older",
+        "Nimeto: a vocational school, from general knowledge, not looked up"
+      ],
+      "n26505569": [
+        "older",
+        "Thomas a Kempisleerhuis: for adults, from general knowledge, not looked up"
+      ],
+      "w311458062": [
+        "older",
+        "Herderscheeschool: a special school, from general knowledge, not looked up"
+      ],
+      "n3041435907": [
+        "older",
+        "Bertha Mullerschool: a special school, from general knowledge, not looked up"
+      ],
+      "w23613949": [
+        "older",
+        "Rafaelschool: a special school, from general knowledge, not looked up"
+      ],
+      "w22996036": [
+        "older",
+        "Rafaelschool: a special school, from general knowledge, not looked up"
+      ],
+      "n3023169324": [
+        "older",
+        "Luc Stevensschool: a special school, from general knowledge, not looked up"
+      ],
+      "w237712789": [
+        "older",
+        "De Pels: a special school, from general knowledge, not looked up"
+      ],
+      "n3043084435": [
+        "older",
+        "De Pels: a special school, from general knowledge, not looked up"
+      ],
+      "n2141583523": [
+        "older",
+        "Mytylschool: a special school, from general knowledge, not looked up"
+      ],
+      "n3041435906": [
+        "older",
+        "Auris de Taalkring: a special school, from general knowledge, not looked up"
+      ],
+      "w23778199": [
+        "unclear",
+        "IS Utrecht: several ages"
+      ],
+      "n1940582721": [
+        "unclear",
+        "Winford: several ages"
+      ],
+      "w313996272": [
+        "unclear",
+        "Stip: the name says nothing"
+      ],
+      "w236979278": [
+        "unclear",
+        "Het Rotsoord: the name says nothing"
+      ],
+      "n3042981547": [
+        "unclear",
+        "Feniks: the name says nothing"
+      ]
     }
   },
   "drop": {}

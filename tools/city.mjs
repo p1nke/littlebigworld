@@ -13,64 +13,38 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { buildNetwork, doorstep, barriersOf } from '../src/engine/network.js';
 import { reach } from '../src/engine/reach.js';
-import { findPlaces, gatesOf } from '../src/engine/places.js';
+import { spanOf, spread } from '../src/engine/span.js';
+import { findPlaces, gateList } from '../src/engine/places.js';
 import { DEFAULTS, mayCross } from '../src/engine/rules.js';
-import { angleOf, segmentsCross, pointInRing } from '../src/engine/geo.js';
+import { segmentsCross } from '../src/engine/geo.js';
 import { pointGrid } from '../src/engine/grid.js';
 
 export const KINDS = ['kindergarten', 'primary', 'playground'];
 export const MODES = { never: 'none', lights: 'signals', zebra: 'marked', open: 'anywhere' };   // open = if every road could be crossed
 const ISLAND = { share: 0.5, homes: 50 };       // an island: fewer than half of at least 50 homes nearby can walk there
-const N = KINDS.length;
 
 // ---------------------------------------------------------------- the city: network, places, homes
 
-// What a place is, once the names of schools have been read the way this city needs it. The map often leaves out the level of a school.
-export function readKind(place, tags = {}, about = {}) {
-  const s = about.schools || {}, says = (key) => !!s[key] && new RegExp(s[key], 'i').test(place.name);
-  if (about.drop?.[place.id]) return null;
+// What a place is. The engine reads the level of a school from its tags and name; `about` settles what the map leaves open in this city.
+export function readKind(place, about = {}) {
+  const s = about.schools || {}, said = s.ids?.[place.id]?.[0]; if (about.drop?.[place.id]) return null;
   if (place.kind !== 'school') return place.kind;
-  const kind = { older: null, unclear: 'unclear', primary: 'primary', kindergarten: 'kindergarten' };
-  if (s.ids?.[place.id]) return kind[[s.ids[place.id]].flat()[0]];
-  if (says('kindergarten')) return 'kindergarten';
-  if (says('primary') || /grundschule|^primary|basisschool/i.test(tags['school:type'] || '')) return 'primary';
-  if (says('older')) return null;
-  return kind[(place.name && s.otherNamed) || 'unclear'];
+  const level = said || (place.level === 'unknown' && ((place.name && s.unclearNames) || 'unclear')) || 'older';
+  return level === 'older' ? null : level;
 }
 
-// A school drawn twice (a point and an outline, or two buildings) is one school.
-function joinDoubles(places) {
-  const out = [], size = (p) => (p.ring ? p.ring.length : 0);
-  for (const p of [...places].sort((a, b) => !!b.name - !!a.name || size(b) - size(a))) {
-    const same = out.find((q) => q.kind === p.kind && ((q.name && q.name === p.name && Math.hypot(q.x - p.x, q.y - p.y) < 200)
-      || ((!p.name || q.name === p.name) && q.ring && pointInRing(p.x, p.y, q.ring))));
-    if (same) { same.also.push(p.id); same.gates = [...new Set([...same.gates, ...p.gates])]; } else out.push({ ...p, also: [] });
-  }
-  return out;
-}
-
-// Only the side of a fast road that faces the place is at its gate. The engine's first version took both sides, which made a
-// kindergarten beside a main road look easy to reach from across it. `farSideGates` brings that mistake back, to show what it hid.
-function sides(net, place, gates, farSideGates) {
-  if (farSideGates) return [...new Set(gates.flatMap((p) => { const r = net.roadAt[p]; return r < 0 ? [p] : net.roads[r].arms.map((_, k) => net.first[r] + k); }))];
-  const corners = [...(place.ring || []), [place.x, place.y]];
-  return gates.filter((p) => net.roadAt[p] < 0 || corners.some(([x, y]) => Math.hypot(x - net.x[p], y - net.y[p]) <= 60 && net.cornerFacing(net.roadAt[p], angleOf(net.x[p], net.y[p], x, y)) === p));
-}
+// `farSideGates` repeats a mistake of the engine's first version on purpose, to show what it hid: both sides of a fast road counted as
+// the gate, so a kindergarten beside a main road looked easy to reach from across it.
+const bothSides = (net, gates) => [...new Set(gates.flatMap((p) => (net.roadAt[p] < 0 ? [p] : corners(net, net.roadAt[p]))))];
+const corners = (net, r) => net.roads[r].arms.map((_, k) => net.first[r] + k);
 
 export function readPlaces(osm, net, about = {}, { farSideGates = false, unclearCounts = false } = {}) {
-  const tags = new Map(); for (const e of osm.elements) if (e.tags) tags.set(e.type[0] + e.id, e.tags);
   const found = [];
   for (const p of findPlaces(osm, net)) {
-    let kind = readKind(p, tags.get(p.id), about); if (kind === 'unclear' && unclearCounts) kind = 'primary';
-    if (kind === 'unclear' || KINDS.includes(kind)) found.push({ ...p, kind, gates: sides(net, p, gatesOf(net, p), farSideGates) });
+    let kind = readKind(p, about); if (kind === 'unclear' && unclearCounts) kind = 'primary';
+    if (kind === 'unclear' || KINDS.includes(kind)) found.push({ id: p.id, name: p.name, x: p.x, y: p.y, lat: p.lat, lon: p.lon, kind, gates: farSideGates ? bothSides(net, gateList(net, p)) : gateList(net, p) });
   }
-  return joinDoubles(found);
-}
-
-// What the engine adds to a walk for crossing a road. Asked from the engine, so that the two can never disagree.
-function crossingCost(net) {
-  for (let i = 0; i < net.roads.length; i++) if (net.roads[i].arms.length > 1) return reach(net, net.first[i], { limitM: 200, cross: 'anywhere' }).dist[net.first[i] + 1];
-  return 0;
+  return found;
 }
 
 // homes: { box, lat, lon, doors } as tools/homes.py writes it. unit: count buildings, or the front doors in them.
@@ -90,13 +64,13 @@ export function prepare(osm, homes, options = {}) {
     const door = doors[doorAt[d.point]]; door.n += n; door.homes.push(i); doorOf[i] = doorAt[d.point]; judged += n;
   }
   const all = readPlaces(osm, net, about, { farSideGates, unclearCounts }); for (const p of all) p.edge = nearEdge(p.x, p.y);
-  return { osm, homes, options, opts, net, about, unit, today, limitM: L, cost: crossingCost(net), box, doors, doorAt, doorOf, left, judged,
+  return { osm, homes, options, opts, net, about, unit, today, limitM: L, box, doors, doorAt, doorOf, left, judged,
     places: all.filter((p) => p.kind !== 'unclear'), unclear: all.filter((p) => p.kind === 'unclear') };
 }
 
 // ---------------------------------------------------------------- walking outward from the places
 
-const walk = (city, starts, mode, { net = city.net, extra = null } = {}) => reach(net, starts, { limitM: city.limitM, cross: MODES[mode], extra });
+const walk = (city, starts, mode) => reach(city.net, starts, { limitM: city.limitM, cross: MODES[mode] });
 const gatesOfKind = (city, kind) => [...new Set(city.places.filter((p) => p.kind === kind).flatMap((p) => p.gates))];
 const homesIn = (city, dist) => { let n = 0; for (const d of city.doors) if (dist[d.point] < Infinity) n += d.n; return n; };
 
@@ -130,118 +104,73 @@ export function countPlaces(city) {
   return nearestCut;
 }
 
+// Cut off does not always mean no way at all. For the homes that are cut off today: how long is the way round, up to 3 km?
+export function wayRound(city) {
+  return Object.fromEntries(KINDS.map((kind, k) => {
+    const { dist } = reach(city.net, gatesOfKind(city, kind), { limitM: 3000, cross: MODES[city.today] }), list = []; let homes = 0;
+    for (const d of city.doors) if (d.near[k] && !d[city.today][k]) { homes += d.n; list.push([dist[d.point], d.n]); }
+    list.sort((a, b) => a[0] - b[0]); let sum = 0; const middle = list.find(([, n]) => (sum += n) >= homes / 2), count = (test) => list.reduce((s, [m, n]) => s + (test(m) ? n : 0), 0);
+    return [kind, { homes, middle: middle && middle[0] < Infinity ? Math.round(middle[0]) : null, within1200: count((m) => m <= 1200), none: count((m) => m === Infinity) }];
+  }));
+}
+
 // ---------------------------------------------------------------- where could a new crossing go?
 
-// Big roads are drawn as two lines, one for each direction. Opening one of them only gets a child to the middle,
-// so points that face each other across the middle are tried together, with a way to walk between them.
-export function roadHalves(net) {
-  const R = net.roads, grid = pointGrid(R.map((r) => r.x), R.map((r) => r.y), 40), seen = new Set(), out = [];
-  const across = (r, v) => r.arms.every((a) => { const t = (((a.angle - v) % Math.PI) + Math.PI) % Math.PI; return Math.min(t, Math.PI - t) > 0.28 * Math.PI; });
-  const between = (i, j) => barriersOf(net).along(R[i].x, R[i].y, R[j].x, R[j].y).some((s) => s[4] !== i && s[5] !== i && s[4] !== j && s[5] !== j && segmentsCross(R[i].x, R[i].y, R[j].x, R[j].y, s[0], s[1], s[2], s[3]));
-  R.forEach((r, i) => {
-    if (!r.names.size) return;
-    for (const [metres, j] of grid.near(r.x, r.y, 40)) {
-      const o = R[j], v = angleOf(r.x, r.y, o.x, o.y);
-      if (j === i || metres < 3 || r.arms.some((a) => a.to === j) || ![...r.names].some((n) => o.names.has(n)) || !across(r, v) || !across(o, v) || between(i, j)) continue;
-      const key = Math.min(i, j) + ':' + Math.max(i, j); if (seen.has(key)) break;
-      seen.add(key); out.push({ a: i, b: j, metres, ca: net.cornerFacing(i, v), cb: net.cornerFacing(j, angleOf(o.x, o.y, r.x, r.y)) }); break;
-    }
-  });
-  return out;
+// A crossing on a wide road opens both halves of it (the engine's spanOf). Like the engine, it is only tried where a street or path arrives.
+const arrives = (net, r) => corners(net, r).some((c) => { for (let e = net.head[c]; e < net.head[c + 1]; e++) if (net.roadAt[net.to[e]] < 0) return true; return false; });
+const shut = (city, r) => city.net.roads[r].arms.length > 1 && !mayCross(MODES[city.today], city.net.roads[r].control);
+// Where the map draws lights a few steps away on the same road, a new crossing would be no news: the drawing just does not quite join up there.
+const BESIDE = 30;
+function besideLights(city, r) {
+  const { net } = city, R = net.roads; city.lit ||= (() => { const l = R.filter((o) => o.control === 'signals'); return { l, grid: pointGrid(l.map((o) => o.x), l.map((o) => o.y), 40) }; })();
+  return spanOf(net, r).roads.some((o) => city.lit.grid.near(R[o].x, R[o].y, BESIDE).some(([, i]) => [...city.lit.l[i].names].some((n) => R[o].names.has(n))));
+}
+const spots = (city) => (city.spots ||= city.net.roads.map((_, r) => r).filter((r) => { const { roads } = spanOf(city.net, r); return roads.some((o) => shut(city, o)) && roads.some((o) => arrives(city.net, o)); }));
+export const candidates = (city) => (city.candidates ||= spots(city).filter((r) => !besideLights(city, r)));
+
+// Which doors could walk to one of these places if the spans were open? Lets the engine walk on from what is already reached, then puts everything back.
+function wouldGain(city, dist, spans, lacks, keep = false) {
+  const old = [], won = [];
+  spread(city.net, dist, spans, { limitM: city.limitM, cross: MODES[city.today] }, (p, d) => { old.push([p, d]); if (d === Infinity) { const i = city.doorAt[p]; if (i >= 0 && lacks(i)) won.push(i); } });
+  if (!keep) for (let i = old.length - 1; i >= 0; i--) dist[old[i][0]] = old[i][1];
+  return won;
 }
 
-// A copy of the network with a few extra stretches of path: [from, to, metres].
-export function withLinks(net, links) {
-  if (!links.length) return net;
-  const more = new Map(), put = (a, b, m) => { if (!more.has(a)) more.set(a, []); more.get(a).push([b, m]); };
-  for (const [a, b, m] of links) { put(a, b, m); put(b, a, m); }
-  const size = net.to.length + 2 * links.length, head = new Int32Array(net.n + 1), to = new Int32Array(size), len = new Float32Array(size); let s = 0;
-  for (let i = 0; i < net.n; i++) {
-    head[i] = s; for (let e = net.head[i]; e < net.head[i + 1]; e++) { to[s] = net.to[e]; len[s++] = net.len[e]; }
-    for (const [b, m] of more.get(i) || []) { to[s] = b; len[s++] = m; }
-  }
-  head[net.n] = s; return { ...net, head, to, len };
-}
-
-// Tries every spot on every fast road. Keeps, for each spot, how many homes it would give their first kindergarten, primary school or
-// playground within the limit. After each pick the affected homes are looked at again, so the next one counts only what is still missing.
+// Tries every spot on every fast road: how many homes would get their first kindergarten, primary school or playground within the limit?
+// After each pick the spots around it are tried again, so the next one counts only what is still missing.
 export function crossingSearch(city) {
-  const { net, doors, limitM: L, cost: W } = city, R = net.roads, first = net.first, halves = (city.halves ||= roadHalves(net)), halvesAt = new Map();
-  halves.forEach((h, j) => { for (const r of [h.a, h.b]) { if (!halvesAt.has(r)) halvesAt.set(r, []); halvesAt.get(r).push(j); } });
-  const extra = new Set(), links = [], gates = KINDS.map((k) => gatesOfKind(city, k)), gain = new Float64Array(R.length + halves.length), hits = new Map();
-  const shut = (r) => R[r].arms.length > 1 && !extra.has(r) && !mayCross(MODES[city.today], R[r].control);
-  let now = net, dist = gates.map((g) => walk(city, g, city.today).dist), via;
-  const missing = doors.map((d) => KINDS.map((_, k) => k).filter((k) => d.near[k] && !d[city.today][k]));
-
-  // for every corner: metres to the nearest place if this one road point could be crossed
-  const acrossFrom = (dst) => {
-    const out = new Float32Array(net.n).fill(Infinity);
-    for (let r = 0; r < R.length; r++) {
-      if (!shut(r)) continue;
-      const f = first[r], t = f + R[r].arms.length; let one = Infinity, two = Infinity, at = -1;
-      for (let c = f; c < t; c++) { const d = dst[c]; if (d < one) { two = one; one = d; at = c; } else if (d < two) two = d; }
-      if (one < Infinity) for (let c = f; c < t; c++) out[c] = W + (c === at ? two : one);
-    }
-    return out;
-  };
-  // which single spots would give this door something it lacks?
-  const solve = (i) => {
-    const found = new Set(), lack = missing[i], w = walk(city, doors[i].point, city.today, { net: now, extra });
-    for (const p of w.order) {
-      const r = net.roadAt[p]; if (r < 0) continue;
-      const left = L - w.dist[p];
-      if (!found.has(r) && lack.some((k) => via[k][p] <= left)) found.add(r);
-      for (const j of halvesAt.get(r) || []) {
-        const h = halves[j], id = R.length + j; if (found.has(id)) continue;
-        const inner = h.a === r ? h.ca : h.cb, far = h.a === r ? h.cb : h.ca, toll = (p === inner ? 0 : W) + h.metres;
-        if (lack.some((k) => toll + Math.min(dist[k][far], via[k][far]) <= left)) found.add(id);
-      }
-    }
-    for (const r of [...found]) if (r < R.length) for (const j of halvesAt.get(r) || []) found.add(R.length + j);
-    return found;
-  };
-  const drop = (i) => { for (const c of hits.get(i) || []) gain[c] -= doors[i].n; hits.delete(i); };
-  const look = (i) => { drop(i); if (!missing[i].length) return; const h = Int32Array.from(solve(i)); hits.set(i, h); for (const c of h) gain[c] += doors[i].n; };
-  via = dist.map(acrossFrom);
-  doors.forEach((_, i) => look(i));
-
+  const { net, doors, today } = city, R = net.roads, cands = candidates(city), gain = new Map(), built = [];
+  const dist = KINDS.map((k) => walk(city, gatesOfKind(city, k), today).dist), missing = doors.map((d) => KINDS.map((_, k) => d.near[k] && !d[today][k]));
+  const wins = (spans, keep = false) => { const by = new Map(); dist.forEach((d, k) => { for (const i of wouldGain(city, d, spans, (j) => missing[j][k], keep)) { if (!by.has(i)) by.set(i, []); by.get(i).push(k); } }); return [...by].map(([door, kinds]) => ({ door, kinds })); };
+  const homes = (won) => won.reduce((s, g) => s + doors[g.door].n, 0), look = (r) => gain.set(r, homes(wins([...built, spanOf(net, r)])));
+  for (const r of cands) look(r);
   return {
-    halves, hits, missing, spotsOf: (c) => (c < R.length ? [c] : [halves[c - R.length].a, halves[c - R.length].b]),
-    best() { let b = -1; for (let c = 0; c < gain.length; c++) if (gain[c] > (b < 0 ? 0 : gain[b])) b = c; return b; },      // single points come first, so a tie goes to the simpler crossing
-    promised: (c) => gain[c],
-    // builds the crossing and lets the engine say who gained what: [{ door, kinds }]
-    build(c) {
-      const spots = this.spotsOf(c), h = c < R.length ? null : halves[c - R.length], old = dist;
-      for (const r of spots) extra.add(r);
-      if (h) { links.push([h.ca, h.cb, h.metres]); now = withLinks(net, links); }
-      dist = gates.map((g) => walk(city, g, city.today, { net: now, extra }).dist); via = dist.map(acrossFrom);
-      const won = [];
-      doors.forEach((d, i) => { const got = missing[i].filter((k) => dist[k][d.point] < Infinity); if (got.length) { won.push({ door: i, kinds: got }); missing[i] = missing[i].filter((k) => !got.includes(k)); } });
-      // look again at every door that can walk to a spot where something changed
-      const moved = new Set(spots);
-      for (let r = 0; r < R.length; r++) for (let q = first[r]; q < first[r] + R[r].arms.length; q++) if (dist.some((d, k) => d[q] < old[k][q])) { moved.add(r); break; }
-      for (const r of [...moved]) for (const j of halvesAt.get(r) || []) { moved.add(halves[j].a); moved.add(halves[j].b); }
-      const from = [...moved].flatMap((r) => R[r].arms.map((_, q) => first[r] + q)), w = walk(city, from, city.today, { net: now, extra });
-      const again = new Set(won.map((g) => g.door)); for (const i of hits.keys()) if (w.dist[doors[i].point] < Infinity) again.add(i);
-      for (const i of again) look(i);
+    missing, wins, homes, gain,
+    best() { let b = -1; for (const [r, n] of gain) if (n > (b < 0 ? 0 : gain.get(b))) b = r; return b; },
+    build(r) {
+      built.push(spanOf(net, r)); const won = wins(built, true);
+      for (const g of won) for (const k of g.kinds) missing[g.door][k] = false;
+      const far = 2 * city.limitM + 50; for (const o of cands) if (Math.hypot(R[o].x - R[r].x, R[o].y - R[r].y) < far) look(o);
       return won;
     },
-    state: () => ({ net: now, extra: new Set(extra) }),
+    built,
   };
 }
 
 // The best new crossings, picked one after another.
 export function newCrossings(city, { top = 10, details = top } = {}) {
-  const search = crossingSearch(city), picks = [];
-  const lacking = () => KINDS.map((_, k) => search.missing.reduce((s, m, i) => s + (m.includes(k) ? city.doors[i].n : 0), 0)), start = lacking();
+  const search = crossingSearch(city), picks = [], count = (won, k) => won.reduce((s, g) => s + (g.kinds.includes(k) ? city.doors[g.door].n : 0), 0);
+  // homes that may count as cut off only because lights a few steps away do not join up on the map
+  const doubtful = city.today === 'never' ? 0 : search.homes(search.wins(spots(city).filter((r) => besideLights(city, r)).map((r) => spanOf(city.net, r))));
+  const lacking = () => Object.fromEntries(KINDS.map((kind, k) => [kind, search.missing.reduce((s, m, i) => s + (m[k] ? city.doors[i].n : 0), 0)])), start = lacking();
   while (picks.length < top) {
-    const c = search.best(); if (c < 0) break;
-    const promised = search.promised(c), won = search.build(c), spots = search.spotsOf(c), sum = (k) => won.reduce((s, g) => s + (g.kinds.includes(k) ? city.doors[g.door].n : 0), 0);
-    const pick = { rank: picks.length + 1, promised, homes: won.reduce((s, g) => s + city.doors[g.door].n, 0), kinds: Object.fromEntries(KINDS.map((k, i) => [k, sum(i)])), ...spotOf(city, spots) };
-    if (picks.length < details) { pick.opens = opened(city, spots, won, search.state()); pick.won = won; }
+    const r = search.best(); if (r < 0) break;
+    const promised = search.gain.get(r), won = search.build(r), spots = spanOf(city.net, r).roads;
+    const pick = { rank: picks.length + 1, promised, homes: search.homes(won), kinds: Object.fromEntries(KINDS.map((k, i) => [k, count(won, i)])), ...spotOf(city, spots) };
+    if (picks.length < details) { pick.opens = opened(city, spots, won, search.built); pick.won = won; pick.buildings = won.reduce((s, g) => s + city.doors[g.door].homes.length, 0); }
     picks.push(pick);
   }
-  return { start: Object.fromEntries(KINDS.map((k, i) => [k, start[i]])), left: Object.fromEntries(KINDS.map((k, i) => [k, lacking()[i]])), picks };
+  return { start, left: lacking(), picks, doubtful };
 }
 
 const middle = (net, spots) => [spots.reduce((s, r) => s + net.roads[r].x, 0) / spots.length, spots.reduce((s, r) => s + net.roads[r].y, 0) / spots.length];
@@ -251,12 +180,13 @@ function spotOf(city, spots) {
 }
 
 // Which places do the new arrivals reach?
-function opened(city, spots, won, { net, extra }) {
-  const [x, y] = middle(city.net, spots), out = [];
+function opened(city, at, won, built) {
+  const [x, y] = middle(city.net, at), out = [];
   for (const p of city.places) {
     const k = KINDS.indexOf(p.kind), mine = won.filter((g) => g.kinds.includes(k));
     if (!mine.length || Math.hypot(p.x - x, p.y - y) > city.limitM + 200) continue;
-    const { dist } = walk(city, p.gates, city.today, { net, extra }), homes = mine.reduce((s, g) => s + (dist[city.doors[g.door].point] < Infinity ? city.doors[g.door].n : 0), 0);
+    const { dist } = walk(city, p.gates, city.today); wouldGain(city, dist, built, () => false, true);
+    const homes = mine.reduce((s, g) => s + (dist[city.doors[g.door].point] < Infinity ? city.doors[g.door].n : 0), 0);
     if (homes) out.push({ ...label(city, p), homes });
   }
   return out.sort((a, b) => b.homes - a.homes);
@@ -264,20 +194,13 @@ function opened(city, spots, won, { net, extra }) {
 
 // For one place: the crossing that would let the most homes walk to it that cannot today.
 export function crossingFor(city, place) {
-  const { net, limitM: L, cost: W, doorAt, doors } = city, R = net.roads, halves = (city.halves ||= roadHalves(net)), w = walk(city, place.gates, city.today), tried = new Set(); let best = null;
-  const beyond = (starts) => { const seen = new Map(); for (const [q, d] of starts) if (d <= L) for (const p of reach(net, q, { limitM: L - d, cross: MODES[city.today] }).order) { const i = doorAt[p]; if (i >= 0 && w.dist[p] === Infinity) seen.set(i, 1); } let n = 0; for (const i of seen.keys()) n += doors[i].n; return n; };
-  const corners = (r) => R[r].arms.map((_, k) => net.first[r] + k), nearest = (r) => Math.min(...corners(r).map((c) => w.dist[c])), shut = (r) => R[r].arms.length > 1 && !mayCross(MODES[city.today], R[r].control);
-  const consider = (spots, starts) => { const homes = beyond(starts); if (homes > (best ? best.homes : 0)) best = { homes, spots }; };
-  const at = new Map(); halves.forEach((h) => { for (const r of [h.a, h.b]) { if (!at.has(r)) at.set(r, []); at.get(r).push(h); } });
-  for (const p of w.order) {
-    const r = net.roadAt[p]; if (r < 0 || tried.has(r)) continue; tried.add(r);
-    if (shut(r)) consider([r], corners(r).filter((c) => w.dist[c] === Infinity || w.dist[c] > nearest(r) + W).map((c) => [c, nearest(r) + W]));
-    for (const h of at.get(r) || []) {
-      const [inner, far, o] = h.a === r ? [h.ca, h.cb, h.b] : [h.cb, h.ca, h.a], d = Math.min(w.dist[inner], nearest(r) + W) + h.metres;
-      consider([r, o], [[far, d], ...corners(o).filter((c) => c !== far).map((c) => [c, d + W])]);
-    }
+  const { dist } = walk(city, place.gates, city.today); let best = null;
+  for (const r of candidates(city)) {
+    if (!corners(city.net, r).some((c) => dist[c] < Infinity)) continue;
+    const homes = wouldGain(city, dist, [spanOf(city.net, r)], () => true).reduce((s, i) => s + city.doors[i].n, 0);
+    if (homes > (best ? best.homes : 0)) best = { homes, r };
   }
-  return best && { homes: best.homes, ...spotOf(city, best.spots) };
+  return best && { homes: best.homes, ...spotOf(city, spanOf(city.net, best.r).roads) };
 }
 
 // ---------------------------------------------------------------- or slow one road down instead
@@ -324,11 +247,11 @@ export function slowDown(city, road) {
   return { homes: gained, lost, kinds, solved };
 }
 
-// Roads worth trying: count the doors that a single new crossing somewhere on that road would solve, then rebuild the most promising ones.
+// Roads worth trying: open every point that belongs to this road alone and count. That is quick and close, so only the most promising
+// roads are built again as slow streets, and that second number is the one reported.
 export function slowestFirst(city, { top = 5, tries = 12 } = {}) {
-  const search = crossingSearch(city), roads = namedRoads(city.net), of = new Map();
-  roads.forEach((g, i) => { g.score = 0; for (const r of g.points) if (city.net.roads[r].arms.every((a) => city.net.ways[a.way].name === g.name)) of.set(r, i); });
-  for (const [door, list] of search.hits) { const seen = new Set(); for (const c of list) { const own = search.spotsOf(c).map((r) => of.get(r)); if (own[0] !== undefined && own.every((g) => g === own[0])) seen.add(own[0]); } for (const g of seen) roads[g].score += city.doors[door].n; }
+  const { net } = city, search = crossingSearch(city), roads = namedRoads(net);
+  for (const g of roads) { const mine = [...g.points].filter((r) => net.roads[r].arms.every((a) => net.ways[a.way].name === g.name)); g.score = search.homes(search.wins(mine.map((r) => spanOf(net, r)).filter((s) => s.roads.every((r) => g.points.has(r))))); }
   roads.sort((a, b) => b.score - a.score);
   const tried = roads.slice(0, tries).filter((g) => g.score > 0).map((g) => ({ ...g, ...slowDown(city, g) }));
   return tried.sort((a, b) => b.homes - a.homes).slice(0, top);
@@ -412,11 +335,11 @@ export function analyse(osm, homes, options = {}) {
     name: city.about.name || osm.name || homes.name, mapDate: city.about.mapDate || homes.mapDate, area: city.about.area || '', attribution: '© OpenStreetMap contributors, ODbL', engine: engineMark(),
     rules: { limitM: city.limitM, fastFrom: city.opts.fastFrom, today: city.today, island: ISLAND, unit: city.unit, farSideGates: !!rest.farSideGates, unclearCounts: !!rest.unclearCounts },
     homes: { inFile: homes.lat.length, counted: city.judged, leftOut: city.left, how: homes.how },
-    kinds: Object.fromEntries(KINDS.map((k) => [k, { ...total.kinds[k], nearestCut: nearestCut[k] }])), nearAny: total.nearAny, cutFromAny: total.cutFromAny,
+    kinds: Object.fromEntries(KINDS.map((k) => [k, { ...total.kinds[k], nearestCut: nearestCut[k] }])), wayRound: wayRound(city), nearAny: total.nearAny, cutFromAny: total.cutFromAny,
     schoolsUnclear: city.unclear.length, schoolRule: city.about.schools?.why || '',
     places: city.places.map((p) => ({ ...label(city, p), ...ll(p), open: p.open, never: p.never, lights: p.lights, zebra: p.zebra, ...(p.edge ? { edge: true } : {}) })),
     islands: islands.sort((a, b) => b.open - b[city.today] - (a.open - a[city.today])).map((p) => ({ ...label(city, p), ...ll(p), open: p.open, never: p.never, lights: p.lights, zebra: p.zebra, fix: p.fix && { ...slim(p.fix), help: helpNearby(city, p.fix) } })),
-    missing: { start: best.start, left: best.left },
+    missing: { start: best.start, left: best.left, doubtful: best.doubtful },
     crossings: best.picks.slice(0, top).map((p) => ({ ...slim(p), help: helpNearby(city, p), ...(drawings ? { map: drawing(city, p) } : {}) })),
     curve: best.picks.map((p) => [p.homes, ...KINDS.map((k) => p.kinds[k])]),
     slow: slow.map((g) => ({ road: g.name, speed: g.speed, km: +(g.metres / 1000).toFixed(1), homes: g.homes, lost: g.lost, kinds: g.kinds })),
@@ -429,6 +352,8 @@ export function inWords(r) {
   out.push(`${r.name}, map of ${r.mapDate}. ${h.counted} homes counted (${unit}); left out: ${h.leftOut.edge} at the edge of the map, ${h.leftOut.noStreet} with no street near, ${h.leftOut.mapGap} where the map has a gap.`);
   for (const k of KINDS) { const o = r.kinds[k]; out.push(`${k}: ${o.places} places. Homes with one within ${r.rules.limitM} m if roads were no obstacle ${o.near} (${pct(o.near, h.counted)}). Can walk there: never crossing ${o.never} (${pct(o.never, h.counted)}), at lights ${o.lights} (${pct(o.lights, h.counted)}), at lights and zebras ${o.zebra} (${pct(o.zebra, h.counted)}). Cut off: ${pct(o.near - o.never, o.near)} never, ${pct(o.near - o.lights, o.near)} with lights. Nearest one out of reach: ${pct(o.nearestCut.never, o.near)} never, ${pct(o.nearestCut.lights, o.near)} with lights.`); }
   out.push(`Cut off from at least one of the three: ${r.cutFromAny.never} (${pct(r.cutFromAny.never, h.counted)}) never crossing, ${r.cutFromAny.lights} (${pct(r.cutFromAny.lights, h.counted)}) with lights.`);
+  for (const k of KINDS) { const o = r.wayRound[k]; out.push(`Way round today for homes cut off from a ${k}: middle ${o.middle} m; ${pct(o.within1200, o.homes)} within 1200 m; ${pct(o.none, o.homes)} none within 3 km.`); }
+  out.push(`Of these, ${r.missing.doubtful} may count as cut off only because lights within ${BESIDE} m do not join up with their street on the map.`);
   out.push(`Islands: ${r.islands.length}`); for (const p of r.islands.filter((q) => q.kind !== 'playground').slice(0, 15)) out.push(`  ${p.kind} ${say(p)}: ${p.lights} of ${p.open} homes can walk there with lights, ${p.never} without${p.fix ? `; a crossing on ${p.fix.road.join('/') || '(no name)'} by ${p.fix.by} would add ${p.fix.homes}` : ''}`);
   out.push('Best new crossings:'); for (const c of r.crossings) out.push(`  ${c.rank}. ${c.road.join('/') || '(no name)'} by ${c.by} ${c.lat},${c.lon}: ${c.homes} homes (${KINDS.map((k) => k + ' ' + c.kinds[k]).join(', ')}) → ${c.opens.slice(0, 3).map((o) => `${o.kind} ${say(o)} ${o.homes}`).join('; ')} | on the map nearby: ${c.help.map((x) => `${x.what} ${x.metres} m`).join(', ') || 'nothing'}`);
   if (r.slow.length) { out.push('One road slowed to 30:'); for (const s of r.slow) out.push(`  ${s.road} (${s.km} km, ${s.speed}): ${s.homes} homes (${KINDS.map((k) => k + ' ' + s.kinds[k]).join(', ')})${s.lost ? `, ${s.lost} lose one` : ''}`); }

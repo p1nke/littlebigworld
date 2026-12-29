@@ -45,7 +45,7 @@ function splitter(world, area, [hx, hy], cover) {
     const a = s.a[i], b = s.b[i]; if (Math.abs(net.x[a] - hx) > R || Math.abs(net.y[a] - hy) > R || (dist[a] < Infinity && dist[b] < Infinity)) continue;
     (distIfSafe[a] < Infinity && distIfSafe[b] < Infinity ? behind : blocked(a) && blocked(b) ? farBlocked : far).push({ ax: net.x[a], ay: net.y[a], bx: net.x[b], by: net.y[b], side: s.side[i] });
   }
-  const B = areaOf({ net, streets: behind }), F = areaOf({ net, streets: far }), FB = areaOf({ net, streets: farBlocked });
+  const B = areaOf({ ...world, streets: behind }), F = areaOf({ ...world, streets: far }), FB = areaOf({ ...world, streets: farBlocked });
   let all = 0;
   for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) { const x = X(i), y = Y(j); if (area.contains(x, y)) { kind[j * w + i] = 1; all++; } else if (B?.contains(x, y)) kind[j * w + i] = 2; else if (F?.contains(x, y)) kind[j * w + i] = 3; else if (FB?.contains(x, y)) kind[j * w + i] = 4; }
   for (const [ax, ay, bx, by, f] of net.barriers) {

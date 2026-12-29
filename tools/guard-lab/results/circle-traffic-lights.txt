@@ -1,0 +1,14 @@
+
+Leipzig, crossing allowed: signals: 149 homes, 143 with a fast road that holds them in. Middle home (middle half of the homes in brackets).
+Circle round the home that covers the child's world: radius 751 m (713 to 790)
+   of it: child's world 26% (18% to 33%), behind a fast road 9% (3% to 14%), too far to walk 22% (17% to 28%), no street near 39% (30% to 52%)
+   of the ground they could walk to if roads were safe, behind a fast road: 24% (9% to 37%); homes held in by a fast road only: 25% (10% to 38%)
+   a fast road in the way, near or far: 17% (7% to 25%) of the circle
+   behind a fast road or too far, together: 32% (25% to 39%); as a share of all ground near a street: 55% (48% to 65%)
+   smallest covering circle with a free middle: radius 686 m (619 to 727), behind a fast road 9% (4% to 14%)
+Stepping over the nearest fast road and still in the circle: 100.0% of homes; metres left to go straight on: 489 m (354 to 585)
+   over any fast road that holds them in: 99.9% of all crossing spots, at least 100 m left at 92%
+   crosses and walks on 150 to 500 m: 73% of 2840 walks never leave the circle, even with perfect positions; the others leave it after 204 m (127 to 288)
+Biggest circle without a fast road: radius 107 m (60 to 186), covers 6% (2% to 20%) of the child's world; under 100 m in 47% of homes; nearest playground they may walk to is in it: 22%
+   with a free middle: radius 319 m (204 to 515), covers 37% (19% to 53%)
+Best fitting circle: overlap 52% (44% to 57%), behind a fast road 4% (1% to 8%), leaves out 25% (18% to 33%) of the child's world

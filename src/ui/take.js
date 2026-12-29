@@ -21,8 +21,6 @@ export function takeView({ env, getMap }) {
   // Buttons appear once what they need is known to be there, so none of them can turn out to be dead.
   async function lookForParts() {
     asked = true; ready = await parts().then(() => true, () => false); if (state) show();
-    if (!env.links || !(await fetch('guard.html', { method: 'HEAD' }).then((r) => r.ok, () => false))) return;
-    words.querySelector('.alarm-hint').textContent = t('app.take.alarmHint'); alarm.replaceWith(h('a', { class: 'take-way', href: 'guard.html' }, icon('bell'), words));
   }
   function show() {
     const can = state.base.crossings.some(canAsk);
