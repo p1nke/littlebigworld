@@ -1,0 +1,34 @@
+/* The play rug. Colour means "I can go there". Everything beyond the fast roads is a pale pencil sketch.
+   Map colours are owned by src/map, page colours by the app. Light is the rug by day, dark is the neighbourhood lit at night. */
+:root {
+  color-scheme: light;
+  /* beyond: pencil on paper */
+  --beyond: #e9edf0; --beyond-street: #ffffff; --beyond-path: #d3dade; --beyond-green: #dfe6df; --beyond-water: #d3dfe6; --beyond-ink: #6c7680;
+  /* the child's world: the rug */
+  --rug: #b7e08f; --rug-park: #86cf66; --rug-street: #ffffff; --rug-path: #f3ffe6; --rug-water: #57b9ea; --rug-ink: #1d2b17;
+  /* fast roads */
+  --tarmac: #3b404c; --tarmac-line: #ffffff; --stop: #e2432a; --rail: #7b838d;
+  /* marks */
+  --home: #1c222b; --home-ring: #ffffff; --play: #ffc21a; --school: #7a4fd0; --kinder: #e0569b; --library: #0f8a8a; --other: #4d5763; --new: #1c5fd8;
+  /* page */
+  --page: #f4f6f7; --card: #ffffff; --ink: #1c222b; --ink-2: #55606b; --line: #dbe1e5; --go: #1f7a34; --cut: #b8371f; --act: #1c5fd8; --act-ink: #ffffff; --focus: #1c5fd8;
+  --font: 'Andika', ui-rounded, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --beyond: #12161c; --beyond-street: #232a34; --beyond-path: #1c222b; --beyond-green: #151d1a; --beyond-water: #131d28; --beyond-ink: #7f8a96;
+  --rug: #29492f; --rug-park: #2f6238; --rug-street: #ffe3a1; --rug-path: #b99f63; --rug-water: #1f6288; --rug-ink: #f4ffe9;
+  --tarmac: #05070a; --tarmac-line: #59616d; --stop: #ff6a4d; --rail: #5d6772;
+  --home: #ffffff; --home-ring: #12161c; --play: #ffcf4a; --school: #b497ff; --kinder: #ff8cc4; --library: #58d3cf; --other: #aab4bf; --new: #7fb0ff;
+  --page: #0d1015; --card: #171c23; --ink: #eef2f5; --ink-2: #a5b0bb; --line: #2a323c; --go: #7ddc8e; --cut: #ff9a83; --act: #7fb0ff; --act-ink: #0d1015; --focus: #7fb0ff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --beyond: #12161c; --beyond-street: #232a34; --beyond-path: #1c222b; --beyond-green: #151d1a; --beyond-water: #131d28; --beyond-ink: #7f8a96;
+    --rug: #29492f; --rug-park: #2f6238; --rug-street: #ffe3a1; --rug-path: #b99f63; --rug-water: #1f6288; --rug-ink: #f4ffe9;
+    --tarmac: #05070a; --tarmac-line: #59616d; --stop: #ff6a4d; --rail: #5d6772;
+    --home: #ffffff; --home-ring: #12161c; --play: #ffcf4a; --school: #b497ff; --kinder: #ff8cc4; --library: #58d3cf; --other: #aab4bf; --new: #7fb0ff;
+    --page: #0d1015; --card: #171c23; --ink: #eef2f5; --ink-2: #a5b0bb; --line: #2a323c; --go: #7ddc8e; --cut: #ff9a83; --act: #7fb0ff; --act-ink: #0d1015; --focus: #7fb0ff;
+  }
+}

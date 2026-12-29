@@ -1,0 +1,5 @@
+node_modules/
+dist/
+*.pbf
+.DS_Store
+tests/browser/out/
