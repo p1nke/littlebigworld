@@ -10,6 +10,7 @@ import { readPalette, rgb } from './palette.js';
 import { texturesOf } from './textures.js';
 import { layoutOf, labelFor, createRoom } from './names.js';
 import { placeSprite, drawHome, drawSign, drawZebra, tintOf } from './icons.js';
+import { drawWalker } from './walker.js';
 import { widthOf } from './roads.js';
 import { wayAt, markAt, signAt } from './hit.js';
 import { listen } from './gestures.js';
@@ -35,7 +36,7 @@ export function createMap(element, on = {}) {
   const calm = () => on.reducedMotion ?? wantsCalm.matches;
   let W = 0, H = 0, dpr = 1, family = 'sans-serif', theme = '', chosen = 'auto', colours, textures;
   let world = null, scene = null, dress = null, shape = null, layout = null, layoutAt = 0;
-  let cam = { x: 0, y: 0, s: 0.5 }, fitted = 'world', padding = {}, flight = null, slide = null, selection = null, picking = false, aim = false;
+  let cam = { x: 0, y: 0, s: 0.5 }, fitted = 'world', padding = {}, flight = null, slide = null, selection = null, picking = false, aim = false, walker = null, wantSigns = true;
   let sheet = null, job = null, overview = null, growth = null, frame = 0, busy = 0, dirty = true, gone = false;
 
   // ---- colours and size
@@ -88,7 +89,7 @@ export function createMap(element, on = {}) {
     const room = Math.min(ratio, Math.sqrt(MAX_PIXELS / (w * h * (1 + 2 * spare) ** 2))), mx = Math.round(w * spare * room), my = Math.round(h * spare * room), pw = Math.round(w * room) + 2 * mx, ph = Math.round(h * room) + 2 * my;
     return { s: view.s, dpr: room, w: pw, h: ph, x: view.x - pw / 2 / room / view.s, y: view.y - ph / 2 / room / view.s };
   }
-  const layoutFor = (v, more = {}) => { const m = 60; return layoutOf({ s: v.s, world: more.world || world, scene, dress, measure, words: word, box: [v.x * v.s - m, v.y * v.s - m, (v.x * v.s) + v.w / v.dpr + m, (v.y * v.s) + v.h / v.dpr + m], ...more }); };
+  const layoutFor = (v, more = {}) => { const m = 60; return layoutOf({ s: v.s, world: more.world || world, scene, dress, measure, words: word, signs: wantSigns, box: [v.x * v.s - m, v.y * v.s - m, (v.x * v.s) + v.w / v.dpr + m, (v.y * v.s) + v.h / v.dpr + m], ...more }); };
   function* paintSheet(v) {
     const next = canvasOf(v.w, v.h), g = next.getContext('2d', { alpha: false });
     yield* paintSketch(g, v, scene, colours, textures); yield* paintRug(g, v, scene, dress, colours, textures); yield* paintRoads(g, v, scene, dress, colours);
@@ -132,6 +133,7 @@ export function createMap(element, on = {}) {
     if (!world) return;
     if (growth) drawGrowth(now); else { if (overview && !sheetCovers()) lay(ctx, overview, cam, W, H, dpr); if (sheet) lay(ctx, sheet, cam, W, H, dpr); }
     const plan = layout; if (plan) drawTop(ctx, plan, { cam, w: W, h: H, ratio: dpr, c: colours, k: cam.s / layoutAt, front: growth?.front ?? Infinity, chosen: selection, home: true, signs: true, texts: growth ? growth.names : 1 });
+    if (walker) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawWalker(ctx, (walker.x - cam.x) * cam.s + W / 2, (-walker.y - cam.y) * cam.s + H / 2, colours, walker, 1.5); }
     if (aim && document.activeElement === canvas) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.translate(W / 2, H / 2); const p = new Path2D('M-13 0H-4M4 0H13M0 -13V-4M0 4V13'); ctx.lineCap = 'round'; ctx.strokeStyle = colours.homeRing; ctx.lineWidth = 5; ctx.stroke(p); ctx.strokeStyle = colours.home; ctx.lineWidth = 2.2; ctx.stroke(p); }
     drawScale();
   }
@@ -276,6 +278,11 @@ export function createMap(element, on = {}) {
       const xs = spots.map((q) => q[0]), ys = spots.map((q) => -q[1]), box = [Math.min(...xs) - 1, Math.min(...ys) - 1, Math.max(...xs) + 1, Math.max(...ys) + 1], s = Math.min(cam.s, (r - l) / (box[2] - box[0]), (d - u) / (box[3] - box[1]));
       fly({ s, x: (box[0] + box[2]) / 2 + (W / 2 - (l + r) / 2) / s, y: (box[1] + box[3]) / 2 + (H / 2 - (u + d) / 2) / s }, 420);
     },
+    // The little figure of the child view: { x, y, beat, left, still } or null.
+    setWalker(next) { walker = next; dirty = true; wake(); },
+    // Metres from the middle of a fast road to its pavement, as wide as the road is drawn right now.
+    get beside() { return Math.min(26, widthOf('fast', cam.s) / 2 / cam.s + 5); },
+    showSigns(yes) { if (wantSigns === !!yes) return; wantSigns = !!yes; if (growth) endGrowth(); repaint(true); },
     setTheme(name) { chosen = name === 'dark' || name === 'light' ? name : 'auto'; if (growth) endGrowth(); dressUp(); },
     // 'world' = what they can reach, 'possible' = what they could reach if every road were easy to cross. `padding` = pixels covered by the page.
     fit(which = 'world', { padding: p, animate = true } = {}) { if (p) padding = p; fitted = which; if (!world || !W) return; if (growth) endGrowth(); const to = viewOf(which, W, H, padding); if (animate) fly(to, 420); else { cam = to; repaint(); } on.onView?.({ atWorld: true }); },
