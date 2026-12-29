@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="made up">
+<node id="101" version="1" lat="61.500000" lon="25.500000"></node>
+<node id="102" version="1" lat="61.500000" lon="25.508000"></node>
+<node id="103" version="1" lat="61.500000" lon="25.516000"></node>
+<node id="104" version="1" lat="61.500000" lon="25.524000"></node>
+<node id="105" version="1" lat="61.500000" lon="25.532000"></node>
+<node id="106" version="1" lat="61.500000" lon="25.540000"></node>
+<node id="107" version="1" lat="61.504000" lon="25.500000"></node>
+<node id="108" version="1" lat="61.504000" lon="25.508000"></node>
+<node id="109" version="1" lat="61.504000" lon="25.516000"></node>
+<node id="110" version="1" lat="61.504000" lon="25.524000"></node>
+<node id="111" version="1" lat="61.504000" lon="25.532000"></node>
+<node id="112" version="1" lat="61.504000" lon="25.540000"></node>
+<node id="113" version="1" lat="61.508000" lon="25.500000"></node>
+<node id="114" version="1" lat="61.508000" lon="25.508000"></node>
+<node id="115" version="1" lat="61.508000" lon="25.516000"></node>
+<node id="116" version="1" lat="61.508000" lon="25.524000"></node>
+<node id="117" version="1" lat="61.508000" lon="25.532000"></node>
+<node id="118" version="1" lat="61.508000" lon="25.540000"></node>
+<node id="119" version="1" lat="61.512000" lon="25.500000"></node>
+<node id="120" version="1" lat="61.512000" lon="25.508000"></node>
+<node id="121" version="1" lat="61.512000" lon="25.516000"></node>
+<node id="122" version="1" lat="61.512000" lon="25.524000"></node>
+<node id="123" version="1" lat="61.512000" lon="25.532000"></node>
+<node id="124" version="1" lat="61.512000" lon="25.540000"></node>
+<node id="125" version="1" lat="61.516000" lon="25.500000"></node>
+<node id="126" version="1" lat="61.516000" lon="25.508000"></node>
+<node id="127" version="1" lat="61.516000" lon="25.516000"></node>
+<node id="128" version="1" lat="61.516000" lon="25.524000"></node>
+<node id="129" version="1" lat="61.516000" lon="25.532000"></node>
+<node id="130" version="1" lat="61.516000" lon="25.540000"></node>
+<node id="131" version="1" lat="61.520000" lon="25.500000"></node>
+<node id="132" version="1" lat="61.520000" lon="25.508000"></node>
+<node id="133" version="1" lat="61.520000" lon="25.516000"></node>
+<node id="134" version="1" lat="61.520000" lon="25.524000"></node>
+<node id="135" version="1" lat="61.520000" lon="25.532000"></node>
+<node id="136" version="1" lat="61.520000" lon="25.540000"></node>
+<node id="145" version="1" lat="61.501000" lon="25.501000"></node>
+<node id="146" version="1" lat="61.501000" lon="25.505000"></node>
+<node id="147" version="1" lat="61.503000" lon="25.505000"></node>
+<node id="148" version="1" lat="61.503000" lon="25.501000"></node>
+<node id="149" version="1" lat="61.501500" lon="25.502000"></node>
+<node id="150" version="1" lat="61.501500" lon="25.503000"></node>
+<node id="151" version="1" lat="61.502000" lon="25.503000"></node>
+<node id="152" version="1" lat="61.502000" lon="25.502000"></node>
+<node id="155" version="1" lat="61.506000" lon="25.506000"><tag k="amenity" v="kindergarten"/><tag k="name" v="Päiväkoti Ähtäri"/><tag k="phone" v="1"/></node>
+<node id="156" version="1" lat="61.510000" lon="25.520000"><tag k="place" v="town"/><tag k="name" v="Testilä"/><tag k="population" v="12000"/><tag k="name:sv" v="Testby"/></node>
+<node id="157" version="1" lat="61.501000" lon="25.504000"><tag k="place" v="suburb"/><tag k="name" v="Etelä"/></node>
+<node id="158" version="1" lat="61.500200" lon="25.502000"><tag k="addr:street" v="Hämeentie"/><tag k="addr:housenumber" v="1"/></node>
+<node id="159" version="1" lat="61.499800" lon="25.504000"><tag k="addr:street" v="Hämeentie"/><tag k="addr:housenumber" v="2"/></node>
+<node id="160" version="1" lat="61.500200" lon="25.506000"><tag k="addr:street" v="Hämeentie"/><tag k="addr:housenumber" v="3"/></node>
+<node id="161" version="1" lat="61.499800" lon="25.508000"><tag k="addr:street" v="Hämeentie"/><tag k="addr:housenumber" v="4"/></node>
+<node id="162" version="1" lat="61.500200" lon="25.510000"><tag k="addr:street" v="Hämeentie"/><tag k="addr:housenumber" v="5"/></node>
+<node id="163" version="1" lat="61.499800" lon="25.512000"><tag k="addr:street" v="Hämeentie"/><tag k="addr:housenumber" v="6b"/></node>
+<node id="164" version="1" lat="61.500200" lon="25.514000"><tag k="addr:street" v="Hämeentie"/><tag k="addr:housenumber" v="7"/></node>
+<node id="165" version="1" lat="61.499800" lon="25.516000"><tag k="addr:street" v="Hämeentie"/><tag k="addr:housenumber" v="8"/></node>
+<node id="166" version="1" lat="61.508200" lon="25.503000"><tag k="addr:street" v="Rantakatu"/><tag k="addr:housenumber" v="10-14"/></node>
+<node id="167" version="1" lat="61.590000" lon="25.700000"></node>
+<node id="168" version="1" lat="61.590000" lon="25.704000"></node>
+<node id="169" version="1" lat="61.590000" lon="25.708000"></node>
+<node id="171" version="1" lat="61.590000" lon="25.701000"><tag k="place" v="village"/><tag k="name" v="Pohjoiskylä"/></node>
+<node id="172" version="1" lat="61.450000" lon="25.400000"></node>
+<node id="173" version="1" lat="61.450000" lon="25.620000"></node>
+<node id="174" version="1" lat="61.560000" lon="25.620000"></node>
+<node id="175" version="1" lat="61.560000" lon="25.400000"></node>
+<way id="137" version="1"><nd ref="101"/><nd ref="102"/><nd ref="103"/><nd ref="104"/><nd ref="105"/><nd ref="106"/><tag k="highway" v="residential"/><tag k="name" v="Hämeentie"/><tag k="name:sv" v="Tavastvägen"/></way>
+<way id="138" version="1"><nd ref="107"/><nd ref="108"/><nd ref="109"/><nd ref="110"/><nd ref="111"/><nd ref="112"/><tag k="highway" v="residential"/><tag k="name" v="Koulutie"/></way>
+<way id="139" version="1"><nd ref="113"/><nd ref="114"/><nd ref="115"/><nd ref="116"/><nd ref="117"/><nd ref="118"/><tag k="highway" v="residential"/><tag k="name" v="Rantakatu"/></way>
+<way id="140" version="1"><nd ref="119"/><nd ref="120"/><nd ref="121"/><nd ref="122"/><nd ref="123"/><nd ref="124"/><tag k="highway" v="residential"/><tag k="name" v="Åkergatan"/></way>
+<way id="141" version="1"><nd ref="125"/><nd ref="126"/><nd ref="127"/><nd ref="128"/><nd ref="129"/><nd ref="130"/><tag k="highway" v="residential"/><tag k="name" v="Mäkitie"/></way>
+<way id="142" version="1"><nd ref="131"/><nd ref="132"/><nd ref="133"/><nd ref="134"/><nd ref="135"/><nd ref="136"/><tag k="highway" v="residential"/><tag k="name" v="Torikatu"/></way>
+<way id="143" version="1"><nd ref="103"/><nd ref="109"/><nd ref="115"/><nd ref="121"/><nd ref="127"/><nd ref="133"/><tag k="highway" v="secondary"/><tag k="maxspeed" v="60"/><tag k="name" v="Valtatie"/></way>
+<way id="144" version="1"><nd ref="105"/><nd ref="111"/><nd ref="117"/><nd ref="123"/><nd ref="129"/><nd ref="135"/><tag k="highway" v="service"/><tag k="access" v="private"/></way>
+<way id="153" version="1"><nd ref="145"/><nd ref="146"/><nd ref="147"/><nd ref="148"/><nd ref="145"/></way>
+<way id="154" version="1"><nd ref="149"/><nd ref="150"/><nd ref="151"/><nd ref="152"/><nd ref="149"/></way>
+<way id="170" version="1"><nd ref="167"/><nd ref="168"/><nd ref="169"/><tag k="highway" v="residential"/><tag k="name" v="Koulutie"/></way>
+<way id="176" version="1"><nd ref="172"/><nd ref="173"/><nd ref="174"/><nd ref="175"/><nd ref="172"/></way>
+<relation id="900" version="1"><member type="way" ref="153" role="outer"/><member type="way" ref="154" role="inner"/><tag k="type" v="multipolygon"/><tag k="leisure" v="park"/><tag k="name" v="Kaupunginpuisto"/></relation>
+<relation id="901" version="1"><member type="way" ref="176" role="outer"/><tag k="type" v="boundary"/><tag k="boundary" v="administrative"/><tag k="admin_level" v="8"/><tag k="name" v="Testilä"/><tag k="name:sv" v="Testby"/><tag k="ref" v="999"/></relation>
+</osm>

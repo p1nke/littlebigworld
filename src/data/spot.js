@@ -15,3 +15,6 @@ export function boxOf(square, radiusM) {
   const m = radiusM + CELL / 2 + 5, dLat = m / KY, dLon = m / (KX * Math.cos((square.lat * Math.PI) / 180));
   return [square.lat - dLat, square.lon - dLon, square.lat + dLat, square.lon + dLon].map(round);     // south, west, north, east
 }
+
+// Metres between two places that are not far apart. Good enough to say which is nearer.
+export const distance = (a, b) => Math.hypot((a.lat - b.lat) * KY, (a.lon - b.lon) * KX * Math.cos((a.lat * Math.PI) / 180));
