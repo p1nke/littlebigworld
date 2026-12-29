@@ -1,6 +1,6 @@
 // Finds the places a child cares about, and whether this child can walk to them.
 import { pointsOf, lineCrossesBarrier } from './network.js';
-import { pointInRing } from './geo.js';
+import { pointInRing, angleOf } from './geo.js';
 
 export const KINDS = ['playground', 'park', 'pitch', 'kindergarten', 'primary', 'school', 'library', 'ice_cream', 'shop', 'water_play', 'toilets'];
 
@@ -44,14 +44,41 @@ export function findPlaces(osm, net) {
   return out;
 }
 
-// Which network points count as "at the gate" of each place: within 60 m, with no fast road in between.
+// Can someone at network point p step straight over to the spot (x, y)? Not across a fast road, a motorway or a railway.
+// All corners of a fast-road point share one position, so only the corner that faces the spot counts, not the ones over the road.
+export function canStep(net, p, x, y) {
+  const r = net.roadAt[p];
+  if (r >= 0 && net.cornerFacing(r, angleOf(net.x[p], net.y[p], x, y)) !== p) return false;
+  return !lineCrossesBarrier(net, x, y, net.x[p], net.y[p], r);
+}
+
+// Spots a little way inside an outline, all around it. Outlines are often drawn up to the middle of the road, or over it,
+// so a spot on the line itself does not say which side of the road the place is on. Spots inside do.
+export function spotsInside(ring) {
+  const size = ring.reduce((s, [x, y], i) => { const [u, v] = ring[(i + 1) % ring.length]; return s + x * v - u * y; }, 0), turn = size < 0 ? -1 : 1, spots = [];
+  for (let i = 0; i < ring.length; i++) {
+    const [ax, ay] = ring[i], [bx, by] = ring[(i + 1) % ring.length], L = Math.hypot(bx - ax, by - ay); if (L < 0.5) continue;
+    const nx = (-(by - ay) / L) * turn, ny = ((bx - ax) / L) * turn, n = Math.max(1, Math.round(L / 12));
+    for (let k = 0; k < n; k++) {
+      const x = ax + ((bx - ax) * (k + 0.5)) / n, y = ay + ((by - ay) * (k + 0.5)) / n, deep = [8, 5, 3, 1.5, 0.7].find((d) => pointInRing(x + nx * d, y + ny * d, ring) && pointInRing(x + (nx * d) / 2, y + (ny * d) / 2, ring));
+      if (deep) spots.push([x + nx * deep, y + ny * deep, deep]);
+    }
+  }
+  const most = Math.max(...spots.map((s) => s[2]));
+  return spots.filter((s) => s[2] >= most / 2);      // slivers, for example the bit drawn over the road, say nothing about the place
+}
+
+// Which network points count as "at the gate" of each place: near it, with no fast road in between.
 export function gatesOf(net, place) {
-  const pts = pointsOf(net), at = new Set(), spots = place.ring && place.ring.length ? place.ring : [[place.x, place.y]], r = place.ring ? 30 : 60;
-  for (const [x, y] of spots) for (const [, p] of pts.near(x, y, r)) if (!at.has(p) && !lineCrossesBarrier(net, x, y, net.x[p], net.y[p], net.roadAt[p])) at.add(p);
-  if (!at.size) for (const [, p] of pts.near(place.x, place.y, 60)) if (!lineCrossesBarrier(net, place.x, place.y, net.x[p], net.y[p], net.roadAt[p])) at.add(p);
-  if (place.ring) { const xs = place.ring.map((q) => q[0]), ys = place.ring.map((q) => q[1]), R = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 2 + 5; for (const [, p] of pts.near(place.x, place.y, R)) if (net.roadAt[p] < 0 && pointInRing(net.x[p], net.y[p], place.ring)) at.add(p); }
+  const pts = pointsOf(net), at = new Set(), ring = place.ring && place.ring.length > 2 ? place.ring : null, spots = ring ? spotsInside(ring) : [[place.x, place.y, 0]];
+  const from = (list, r) => { for (const [x, y, deep] of list) for (const [, p] of pts.near(x, y, r + deep)) if (!at.has(p) && canStep(net, p, x, y)) at.add(p); };
+  from(spots, ring ? 30 : 60);
+  if (!at.size) from([[place.x, place.y, 0]], 60);
+  if (ring) { const xs = ring.map((q) => q[0]), ys = ring.map((q) => q[1]), R = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 2 + 5; for (const [, p] of pts.near(place.x, place.y, R)) if (net.roadAt[p] < 0 && !at.has(p) && spots.some(([x, y]) => Math.hypot(x - net.x[p], y - net.y[p]) > 8) && pointInRing(net.x[p], net.y[p], ring) && deepInside(net.x[p], net.y[p], ring)) at.add(p); }
   return [...at];
 }
+// Inside the outline and at least 5 m from its edge.
+const deepInside = (x, y, ring) => ring.every(([ax, ay], i) => { const [bx, by] = ring[(i + 1) % ring.length], dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - t * dx, y - ay - t * dy) >= 5; });
 
 // status: 'inside' (can walk there), 'cut-off' (near enough, but a fast road is in the way), 'far'
 export function placesIn(world, places) {

@@ -17,13 +17,22 @@ export function areaOf(world, { pad = 25, step = 5 } = {}) {
       const x = x0 + i * step, y = y0 + j * step, t = Math.max(0, Math.min(1, ((x - s.ax) * dx + (y - s.ay) * dy) / L2)), px = s.ax + t * dx, py = s.ay + t * dy;
       if ((x - px) ** 2 + (y - py) ** 2 > pad * pad) continue;
       if (s.side) { if (Math.sign(dx * (y - s.ay) - dy * (x - s.ax)) !== s.side) continue; }         // a pavement: only its own side of the road
-      // nudge the start off the street line so that touching the line itself is not mistaken for crossing it
-      const nx = px + (x - px) * 0.02, ny = py + (y - py) * 0.02;
+      // Look from just beside the street, on the child's side of it: a pavement is moved half a metre off the middle of the road, and a street
+      // that ends at a fast road is looked at from half a metre before its end. Then every fast road counts, also the one it touches.
+      const e = Math.min(0.5, 0.5 / Math.sqrt(L2)), u = Math.max(e, Math.min(1 - e, t)), off = s.side / Math.sqrt(L2) / 2, nx = s.ax + u * dx - off * dy, ny = s.ay + u * dy + off * dx;
       if (walls.along(x, y, nx, ny).some((b) => segmentsCross(x, y, nx, ny, b[0], b[1], b[2], b[3]))) continue;
       on[j * w + i] = 1;
     }
   }
-  return { x0, y0, step, w, h, on, hectares: (on.reduce((a, b) => a + b, 0) * step * step) / 10000, rings: outline(on, w, h).map((r) => r.map(([i, j]) => [x0 + (i - 0.5) * step, y0 + (j - 0.5) * step])), contains: (x, y) => { const i = Math.round((x - x0) / step), j = Math.round((y - y0) / step); return i >= 0 && j >= 0 && i < w && j < h && !!on[j * w + i]; } };
+  // Is this exact spot inside? Its square may reach over a fast road, so the spot also has to be on the same side as the middle of a filled square.
+  const sees = (x, y, i, j) => i >= 0 && j >= 0 && i < w && j < h && !!on[j * w + i] && !walls.along(x, y, x0 + i * step, y0 + j * step).some((b) => segmentsCross(x, y, x0 + i * step, y0 + j * step, b[0], b[1], b[2], b[3]));
+  const contains = (x, y) => {
+    const i = Math.round((x - x0) / step), j = Math.round((y - y0) / step); if (sees(x, y, i, j)) return true;
+    if (!walls.along(x, y, x0 + i * step, y0 + j * step).some((b) => segmentsCross(x, y, x0 + i * step, y0 + j * step, b[0], b[1], b[2], b[3]))) return false;
+    for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [-1, 1], [1, -1], [1, 1]]) if (sees(x, y, i + a, j + b)) return true;    // its own square belongs to the other side
+    return false;
+  };
+  return { x0, y0, step, w, h, on, hectares: (on.reduce((a, b) => a + b, 0) * step * step) / 10000, rings: outline(on, w, h).map((r) => r.map(([i, j]) => [x0 + (i - 0.5) * step, y0 + (j - 0.5) * step])), contains };
 }
 
 // Walks around the filled squares. Outer rings run anticlockwise, holes clockwise.

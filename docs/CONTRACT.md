@@ -76,6 +76,8 @@ world.crossings = bestCrossings(world, world.places)
 
 `Check` (things a map cannot vouch for, inside the world): `{ kind:'water'|'rail'|'tram'|'unsure-speed'|'no-pavement'|'map-gap'|…, name, metres, x, y, wayIds? }`
 
+**Trying out a new crossing:** `worldAt(net, home, { ...options, extra: new Set([crossing.road]) })` is the world if that crossing existed.
+
 `areaOf(world, {pad, step})` → `{ rings:[[[x,y]]], hectares, contains(x,y), … }`, `toGeoJSON(world, area)`: the world as a shape on the ground.
 
 `routeTo(world, place)` → `{ metres, line:[[x,y]], crosses:[{x,y,names,speed,control}] }` or `null`: the walk with the fewest and best-protected crossings.
