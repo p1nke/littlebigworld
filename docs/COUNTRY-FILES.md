@@ -36,10 +36,16 @@ npm run build        # takes maps/ along into dist/site
 | Utrecht and around | 1.6 MB | 1.0 MB, 170,000 house numbers |
 | Leipzig and around | 2.2 MB | 0.5 MB, 42,000 house numbers |
 
-One tile is at most about 340 kB there. A whole country has not been made yet. The size and the time it takes are in `maps/<code>/about.json` afterwards; look at them before going public.
+| **Croatia**, 30 December 2026 | 84 MB in 812 files | 5 MB in 1,581 files, 258,000 house numbers |
+| **Finland**, 30 December 2026 | 415 MB in 3,911 files | 15 MB in 3,658 files, 847,000 house numbers |
+
+Both together with the website: 528 MB, 9,999 files, made in about 23 minutes. A home needs 150 to 400 kB of it. The numbers of each run are in `maps/<code>/about.json`.
+
+Limits to keep in mind: Vercel's free plan keeps 10 GB of all versions together, so about 19 versions of this size. Its 100 MB and 15,000-file limits are for uploads from the command line. For a site read from GitHub it names none, and we have not tried it with this much.
 
 ## Was it checked?
 
+- With the finished files, eight homes in Zagreb, Split, Rijeka, Tampere, Helsinki, Jyväskylä, Joensuu and Rovaniemi were opened in Chrome: found and drawn in one to two seconds, and nobody outside was asked.
 - At 80 random spots in Utrecht and Leipzig, our files held everything the raw map held for the same area, apart from one unconnected point exactly on the edge. They also hold roads that pass through a corner of the area.
 - `tests/data/own.test.mjs` reads files made from a made-up town. To make them again after changing the format:
   `python3 -I tools/country.py fi tests/data/country/town.osm --poly tests/data/country/border.poly --register tests/data/country/register.csv --credit "Register of buildings, CC BY 4.0" --out tests/data/country/maps`
