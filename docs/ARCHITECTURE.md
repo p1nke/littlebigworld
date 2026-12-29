@@ -37,7 +37,7 @@ After the first visit the app opens from a copy on the phone. Each time it opens
 
 ```js
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (e) => e.waitUntil((async () => { for (const n of await caches.keys()) if (n.startsWith('my-little-world')) await caches.delete(n); await self.registration.unregister(); })()));
+self.addEventListener('activate', (e) => e.waitUntil((async () => { for (const n of await caches.keys()) if (n.startsWith('littlebigworld')) await caches.delete(n); await self.registration.unregister(); })()));
 ```
 
 ## Tools
@@ -47,7 +47,7 @@ self.addEventListener('activate', (e) => e.waitUntil((async () => { for (const n
 | `npm run check` | finds missing words, unknown outside hosts, promises of safety, a home that could end up in a link |
 | `npm test` | all tests except the browser |
 | `npm run test:browser` | uses the app in the installed Chrome, as website, single file and preview |
-| `npm run bundle` | makes `dist/my-little-world.html` and `dist/preview/` |
+| `npm run bundle` | makes `dist/littlebigworld.html` and `dist/preview/` |
 | `npm run icons` | draws the app icon in all sizes |
 
 A line that `check` complains about although it is right can end with `// check-ok:` and the reason.

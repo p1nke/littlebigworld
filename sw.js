@@ -10,9 +10,9 @@
 // Answers from the map services never pass through here: src/data looks after those.
 
 const SCOPE = new URL('./', self.location.href).href;
-const APP = 'my-little-world app ', PLACES = 'my-little-world places', STATE = 'my-little-world state';     // other projects can live on the same host, so the names say whose they are
+const APP = 'littlebigworld app ', PLACES = 'littlebigworld places', STATE = 'littlebigworld state';     // other projects can live on the same host, so the names say whose they are
 const COMPLETE = SCOPE + '__complete', IN_USE = SCOPE + '__in-use';
-const PACKED = 'name="mlw-packed"', NAMED = /\/a\/[\w-]+-[A-Z0-9]{8}\.\w+$/;       // marks of the packed site (tools/build.mjs)
+const PACKED = 'name="lbw-packed"', NAMED = /\/a\/[\w-]+-[A-Z0-9]{8}\.\w+$/;       // marks of the packed site (tools/build.mjs)
 const PATIENCE = 4000;                                     // ms a reload waits for the server before it shows the copy
 
 const plain = (url) => url.replace(/[?#].*$/, '');
@@ -84,7 +84,7 @@ async function look() {
   const next = await caches.open(APP + String(Date.now()).padStart(15, '0'));
   for (const [url, f] of files) await next.put(url, new Response(f.body, { headers: { 'content-type': f.type } }));
   await next.put(COMPLETE, new Response('yes'));
-  if (old) for (const page of await self.clients.matchAll()) page.postMessage({ mlw: 'update' });
+  if (old) for (const page of await self.clients.matchAll()) page.postMessage({ lbw: 'update' });
   return true;
 }
 
@@ -143,8 +143,8 @@ self.addEventListener('fetch', (event) => {
   if (isPlace(path)) samplePlace(event); else event.respondWith(appFile(event));
 });
 self.addEventListener('message', (event) => {
-  const { mlw, loaded = [] } = event.data || {};
-  if (mlw === 'look') event.waitUntil(refresh().catch(() => {}));
+  const { lbw, loaded = [] } = event.data || {};
+  if (lbw === 'look') event.waitUntil(refresh().catch(() => {}));
   // sample places that were opened before this worker was ready
-  if (mlw === 'loaded') event.waitUntil((async () => { const places = await caches.open(PLACES); for (const url of loaded.map(plain)) if (url.startsWith(SCOPE) && isPlace(url.slice(SCOPE.length)) && !(await places.match(url))) await places.add(url); })().catch(() => {}));
+  if (lbw === 'loaded') event.waitUntil((async () => { const places = await caches.open(PLACES); for (const url of loaded.map(plain)) if (url.startsWith(SCOPE) && isPlace(url.slice(SCOPE.length)) && !(await places.match(url))) await places.add(url); })().catch(() => {}));
 });

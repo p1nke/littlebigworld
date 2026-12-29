@@ -70,7 +70,7 @@ function outline(on, w, h) {
 const sizeOf = (r) => r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
 
 // Every separate piece is a feature, biggest first, with its own holes. Outer rings anticlockwise, holes clockwise, closed, as the format asks.
-export function toGeoJSON(world, area, name = 'My Little World') {
+export function toGeoJSON(world, area, name = 'Little Big World') {
   const ll = ([x, y]) => { const p = world.net.proj.toLatLon(x, y); return [+p.lon.toFixed(6), +p.lat.toFixed(6)]; }, close = (r) => [...r, r[0]].map(ll);
   const outer = area.rings.filter((r) => sizeOf(r) > 0).sort((a, b) => sizeOf(b) - sizeOf(a)).map((r) => [r]);
   for (const hole of area.rings.filter((r) => sizeOf(r) < 0)) {

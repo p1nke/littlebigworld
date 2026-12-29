@@ -18,15 +18,15 @@ test('the icons in the manifest exist in the size they claim', () => {
 });
 test('the icon uses the colours of the app', () => { const tokens = read(root, 'styles/tokens.css'); for (const [c] of read(root, 'assets/icon.svg').matchAll(/#[\da-f]{6}/g)) assert.ok(tokens.includes(c), `${c} is not in tokens.css: run npm run icons`); });
 test('only what visitors need is published', (t) => {
-  const out = join(mkdtempSync(join(tmpdir(), 'mlw-site-')), 'site'); t.after(() => rmSync(join(out, '..'), { recursive: true })); copySite(root, out);
+  const out = join(mkdtempSync(join(tmpdir(), 'lbw-site-')), 'site'); t.after(() => rmSync(join(out, '..'), { recursive: true })); copySite(root, out);
   for (const f of ['index.html', 'sw.js', 'manifest.webmanifest', 'src/app.js', 'demo/utrecht.json']) assert.ok(existsSync(join(out, f)), f);
   for (const f of ['tools', 'tests', '.git', 'docs']) assert.ok(!existsSync(join(out, f)), f);
 });
 test('the packed forms hold everything and point nowhere', { skip: !devTool('esbuild') && 'needs npm install' }, async (t) => {
-  const out = mkdtempSync(join(tmpdir(), 'mlw-pack-')); t.after(() => rmSync(out, { recursive: true })); await bundle({ root, out, esbuild: devTool('esbuild') });
-  const single = read(out, 'my-little-world.html'), preview = read(out, 'preview/index.html'), demos = readdirSync(join(root, 'demo')).filter((f) => f.endsWith('.json'));
+  const out = mkdtempSync(join(tmpdir(), 'lbw-pack-')); t.after(() => rmSync(out, { recursive: true })); await bundle({ root, out, esbuild: devTool('esbuild') });
+  const single = read(out, 'littlebigworld.html'), preview = read(out, 'preview/index.html'), demos = readdirSync(join(root, 'demo')).filter((f) => f.endsWith('.json'));
   for (const f of demos) { const box = new RegExp(`id="demo-${f.slice(0, -5)}">([^<]+)<`).exec(single)?.[1]; assert.equal(gunzipSync(Buffer.from(box, 'base64')).toString(), read(root, 'demo', f)); }
   assert.deepEqual(readdirSync(join(out, 'preview/demo')).sort(), demos.sort());
-  assert.match(preview, /^<!DOCTYPE html>/); assert.match(preview, /<title>[^<]+<\/title>\s*<meta name="claude:search"/); assert.ok(preview.indexOf('MLW_PREVIEW = true') < preview.indexOf('type="module"'));
+  assert.match(preview, /^<!DOCTYPE html>/); assert.match(preview, /<title>[^<]+<\/title>\s*<meta name="claude:search"/); assert.ok(preview.indexOf('LBW_PREVIEW = true') < preview.indexOf('type="module"'));
   for (const html of [single, preview]) assert.doesNotMatch(html.replace(/<script[\s\S]*?<\/script>/g, ''), /(?:src|href)="(?!data:)|url\((?!["']?data:)/);
 });

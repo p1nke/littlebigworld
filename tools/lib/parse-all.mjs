@@ -18,7 +18,7 @@ for (const f of files) {
 
 // Node names no line for a broken module here, but `node --check` does.
 function lineOf(code, plain) {
-  const dir = mkdtempSync(join(tmpdir(), 'mlw-parse-')), name = plain ? 'x.cjs' : 'x.mjs';
+  const dir = mkdtempSync(join(tmpdir(), 'lbw-parse-')), name = plain ? 'x.cjs' : 'x.mjs';
   try { writeFileSync(join(dir, name), code); return Number(/x\.[cm]js:(\d+)/.exec(spawnSync(process.execPath, ['--check', join(dir, name)], { encoding: 'utf8' }).stderr)?.[1] || 0); }
   finally { rmSync(dir, { recursive: true, force: true }); }
 }

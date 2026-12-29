@@ -14,14 +14,14 @@ const GOOD = {
   'styles/a.css': '/* https://example.com/in-a-comment */ :root { --a: "}"; }',
   'src/app.js': "import { t } from './i18n/index.js';\n// see https://example.com/docs\nexport const start = () => t('app.size', { ha: 3 });\nexport const osm = 'https://www.openstreetmap.org/copyright';\n",
   'src/i18n/index.js': "import app from './en/app.js';\nimport places from './en/places.js';\nexport const en = {}; for (const [k, v] of Object.entries(app)) en['app.' + k] = v; for (const [k, v] of Object.entries(places)) en['places.' + k] = v;\nexport const t = (k) => en[k];\n",
-  'src/i18n/en/app.js': "export default {\n  title: 'My Little World',\n  size: 'Their world is {ha} hectares',\n  count: { one: '{n} place', other: '{n} places' },\n};\n",
+  'src/i18n/en/app.js': "export default {\n  title: 'Little Big World',\n  size: 'Their world is {ha} hectares',\n  count: { one: '{n} place', other: '{n} places' },\n};\n",
   'src/i18n/en/places.js': "export default {\n  playground: 'Playground',\n  park: 'Park',\n};\n",
   'src/data/demo.js': "export const list = [];\n",
   'demo/a.json': JSON.stringify({ name: 'A', mapDate: 'about 2016', centre: { lat: 1, lon: 2 }, home: { lat: 1, lon: 2 }, attribution: '© OpenStreetMap contributors, ODbL', elements: [{ type: 'node', id: 1, lat: 1, lon: 2 }] }),
 };
 // Runs the check on the good app with some files changed. → ['file:line text', …]
 async function problemsWith(t, changes) {
-  const root = mkdtempSync(join(tmpdir(), 'mlw-check-')); t.after(() => rmSync(root, { recursive: true, force: true }));
+  const root = mkdtempSync(join(tmpdir(), 'lbw-check-')); t.after(() => rmSync(root, { recursive: true, force: true }));
   for (const [f, text] of Object.entries({ ...GOOD, ...changes })) { if (text === null) continue; mkdirSync(dirname(join(root, f)), { recursive: true }); writeFileSync(join(root, f), text); }
   return (await check(root)).problems.map((p) => `${p.file}:${p.line} ${p.text}`);
 }
@@ -88,9 +88,9 @@ test('words that promise safety', () => {
   ]) assert.equal(promiseIn(s), null, `should pass: ${s}`);
 });
 test('promises are found where people read them', async (t) => {
-  only(await problemsWith(t, { 'src/i18n/en/app.js': GOOD['src/i18n/en/app.js'].replace("title: 'My Little World'", "title: 'Safe routes for kids'") }), /^src\/i18n\/en\/app\.js:2 promises safety: "Safe routes"/);
+  only(await problemsWith(t, { 'src/i18n/en/app.js': GOOD['src/i18n/en/app.js'].replace("title: 'Little Big World'", "title: 'Safe routes for kids'") }), /^src\/i18n\/en\/app\.js:2 promises safety: "Safe routes"/);
   only(await problemsWith(t, { 'index.html': GOOD['index.html'].replace('<title>T', '<title>Safe streets') }), /^index\.html:1 promises safety/);
-  only(await problemsWith(t, { 'README.md': '# My Little World\n\nIt shows safe areas around you.\n' }), /^README\.md:3 promises safety/);
+  only(await problemsWith(t, { 'README.md': '# Little Big World\n\nIt shows safe areas around you.\n' }), /^README\.md:3 promises safety/);
   assert.deepEqual(await problemsWith(t, { 'README.md': 'It never says that a route is safe.\n', 'src/ui.js': "// a safe area for padding\nexport const pad = 'env(safe-area-inset-top)';\n" }), []);
 });
 
@@ -122,7 +122,7 @@ test('a line can be excused, with a reason', async (t) => {
 });
 
 test('from the command line it ends with 1 when something is wrong', () => {
-  const root = mkdtempSync(join(tmpdir(), 'mlw-check-')), tool = fileURLToPath(new URL('../../tools/check.mjs', import.meta.url));
+  const root = mkdtempSync(join(tmpdir(), 'lbw-check-')), tool = fileURLToPath(new URL('../../tools/check.mjs', import.meta.url));
   try {
     mkdirSync(join(root, 'src')); writeFileSync(join(root, 'src/a.js'), 'export default 1;\n');
     const good = spawnSync(process.execPath, [tool, root], { encoding: 'utf8' }); assert.equal(good.status, 0, good.stdout + good.stderr); assert.match(good.stdout, /no problems/);

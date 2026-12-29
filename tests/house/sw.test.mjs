@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const CODE = readFileSync(new URL('../../sw.js', import.meta.url), 'utf8'), BASE = 'https://someone.example/my-little-world/';
+const CODE = readFileSync(new URL('../../sw.js', import.meta.url), 'utf8'), BASE = 'https://someone.example/littlebigworld/';
 const TYPES = { html: 'text/html', css: 'text/css', js: 'text/javascript', webmanifest: 'application/manifest+json', json: 'application/json', woff2: 'font/woff2', svg: 'image/svg+xml' };
 const SITE = {
   '': '<link rel="manifest" href="manifest.webmanifest"><link rel=stylesheet href="styles/app.css"><script type="module" src="src/app.js"></script><a href="docs/more.html">more</a><!-- <img src="gone.png"> -->',
@@ -65,7 +65,7 @@ function makeBrowser(server, { patience = 4000 } = {}) {
   browser.open = (how) => browser.get('', { mode: 'navigate', ...how });
   browser.reload = (how) => browser.get('', { mode: 'navigate', cache: 'no-cache', ...how });
   browser.tell = (data) => send('message', { data });
-  browser.copies = () => [...stores.keys()].filter((n) => n.startsWith('my-little-world app'));
+  browser.copies = () => [...stores.keys()].filter((n) => n.startsWith('littlebigworld app'));
   browser.restart(); return browser;
 }
 async function visited(server = makeServer(), options) { const browser = makeBrowser(server, options); await browser.install(); return { server, browser }; }
@@ -87,7 +87,7 @@ test('a new version is fetched quietly and used from the next opening, all of it
   Object.assign(server.files, { 'src/a.js': 'a2', 'src/b.js': 'b2' });
   assert.equal(await browser.open(), SITE['']);
   assert.deepEqual([await browser.get('src/a.js'), await browser.get('src/b.js')], ['a1', 'b1'], 'this opening stays on the old version, not on a mix');
-  assert.deepEqual(browser.messages.map((m) => m.mlw), ['update'], 'the page is told once');
+  assert.deepEqual(browser.messages.map((m) => m.lbw), ['update'], 'the page is told once');
   await browser.open();
   assert.deepEqual([await browser.get('src/a.js'), await browser.get('src/b.js')], ['a2', 'b2']);
   assert.equal(browser.copies().length, 1, 'the old copy is thrown away');
@@ -144,7 +144,7 @@ test('sample places: kept once opened, corrected later', async () => {
   server.online = true; server.files['demo/utrecht.json'] = '{"v":2}'; assert.equal(await browser.get('demo/utrecht.json'), '{"v":1}'); assert.equal(await browser.get('demo/utrecht.json'), '{"v":2}');
 });
 test('a sample place opened before the worker was ready is kept too', async () => {
-  const { server, browser } = await visited(); await browser.tell({ mlw: 'loaded', loaded: [BASE + 'demo/utrecht.json', BASE + 'src/a.js', 'https://overpass-api.de/api/interpreter'] });
+  const { server, browser } = await visited(); await browser.tell({ lbw: 'loaded', loaded: [BASE + 'demo/utrecht.json', BASE + 'src/a.js', 'https://overpass-api.de/api/interpreter'] });
   assert.ok(!server.asked.some((p) => p.includes('interpreter') || p.startsWith('pass-api')), 'nothing outside is asked for'); server.online = false; assert.equal(await browser.get('demo/utrecht.json'), '{"v":1}');
 });
 

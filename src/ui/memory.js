@@ -1,5 +1,5 @@
 // Remembers the last home, the rules and the corrections, on this device only. Where storage is blocked it forgets on closing.
-const KEY = 'my-little-world', VERSION = 1;
+const KEY = 'littlebigworld', VERSION = 1;
 
 export function openStorage(scope = globalThis) {
   try { const s = scope.localStorage; s.setItem(KEY + '-test', '1'); s.removeItem(KEY + '-test'); return s; } catch { return null; }

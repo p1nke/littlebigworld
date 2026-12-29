@@ -10,7 +10,7 @@ concurrency: { group: country-files }
 permissions:
   contents: write
 env:
-  COUNTRIES: 'fi hr'
+  COUNTRIES: 'hr fi'
 jobs:
   make:
     runs-on: ubuntu-latest
@@ -26,7 +26,7 @@ jobs:
           set -e
           for c in $COUNTRIES; do
             path=$(node -e "import('./src/data/countries.js').then((m) => console.log(m.COUNTRIES['$c'].extract))")
-            curl -fsSL "https://download.geofabrik.de/$path-latest.osm.pbf" -o "/tmp/$c.pbf"; curl -fsSL "https://download.geofabrik.de/$path.poly" -o "/tmp/$c.poly"
+            bash tools/fetch-country.sh "$path" "/tmp/$c"
             /tmp/py/bin/python -I tools/country.py "$c" "/tmp/$c.pbf" --poly "/tmp/$c.poly" --out maps; rm "/tmp/$c.pbf"; cat "maps/$c/about.json"
           done
       - run: npm run build && cp vercel.json dist/site/ && du -sh dist/site && find dist/site -type f | wc -l

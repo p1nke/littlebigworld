@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // npm run bundle: packs the app in two other shapes. The normal website needs no build; this is only for handing it around.
 //
-//   dist/my-little-world.html   everything in one file, to open straight from a phone or computer.
+//   dist/littlebigworld.html   everything in one file, to open straight from a phone or computer.
 //                               (Browsers refuse separate modules and data files when a page is opened from a file.)
 //   dist/preview/               index.html plus demo/*.json for a private claude.ai preview: examples only, nothing from outside.
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -12,7 +12,7 @@ import { needed } from './lib/dev.mjs';
 
 const MB = 1024 * 1024, PREVIEW_LIMIT = 16 * MB;
 // Read by claude.ai to describe the preview. Anyone who can open the page can read it.
-const SEARCH = 'My Little World is a map toy for parents. Pick an example neighbourhood and see in colour how far a child can walk from one house without crossing a fast road, like a play rug with roads on it. '
+const SEARCH = 'Little Big World is a map toy for parents. Pick an example neighbourhood and see in colour how far a child can walk from one house without crossing a fast road, like a play rug with roads on it. '
   + 'Change how far they may walk and where they may cross, tap a place to see the walk, and try out one new crossing. Also known as a walkability or free-range map for children.';
 
 // Every file keeps thinking it lives where it lives in the project, so its relative addresses still work after packing.
@@ -61,7 +61,7 @@ async function onePage(esbuild, root, first) {
 const demosOf = (root) => readdirSync(join(root, 'demo')).filter((f) => f.endsWith('.json')).sort();
 
 // In the single file the sample maps are packed (gzip, base64), a fifth of the size. Whoever fetches demo/x.json gets them from here.
-const SINGLE = `window.MLW_SINGLE_FILE = true;
+const SINGLE = `window.LBW_SINGLE_FILE = true;
 {
   const real = window.fetch;
   window.fetch = (what, how) => {
@@ -73,7 +73,7 @@ const SINGLE = `window.MLW_SINGLE_FILE = true;
 }
 `;
 // The preview never asks for anything outside its own folder, whatever the code below it tries.
-const PREVIEW = `window.MLW_PREVIEW = true;
+const PREVIEW = `window.LBW_PREVIEW = true;
 {
   const real = window.fetch, own = new URL('./', document.baseURI).href;
   window.fetch = (what, how) => (new URL(what.url || what, document.baseURI).href.startsWith(own) ? real(what, how) : Promise.reject(new TypeError('The preview asks nothing outside')));
@@ -85,7 +85,7 @@ export async function bundle({ root, out, esbuild }) {
   const demos = demosOf(root), licence = '<!-- Map data: © OpenStreetMap contributors, ODbL. Lettering: Andika, SIL Open Font License. -->\n';
 
   const single = await onePage(esbuild, root, SINGLE), boxes = demos.map((f) => `<script type="text/plain" id="demo-${basename(f, '.json')}">${gzipSync(readFileSync(join(root, 'demo', f)), { level: 9 }).toString('base64')}</script>\n`).join('');
-  writeFileSync(join(out, 'my-little-world.html'), single.replace('<body>', () => `<body>\n${licence}${boxes}`));
+  writeFileSync(join(out, 'littlebigworld.html'), single.replace('<body>', () => `<body>\n${licence}${boxes}`));
 
   let page = (await onePage(esbuild, root, PREVIEW)).replace(/(<title>[^<]*<\/title>)/, (m) => `${m}\n  <meta name="claude:search" content="${SEARCH}">`).replace('<body>', () => `<body>\n${licence}`);
   page = page.replace(/,\s*viewport-fit=cover/, '');       // the Claude app would draw the page under its own top bar
@@ -95,12 +95,12 @@ export async function bundle({ root, out, esbuild }) {
 
   const size = (f) => statSync(join(out, f)).size, preview = ['preview/index.html', ...demos.map((f) => `preview/demo/${f}`)].reduce((n, f) => n + size(f), 0);
   if (preview > PREVIEW_LIMIT) throw new Error(`The preview is ${(preview / MB).toFixed(1)} MB. It has to stay under 16 MB.`);
-  return { single: size('my-little-world.html'), preview };
+  return { single: size('littlebigworld.html'), preview };
 }
 
 async function main() {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..'), out = join(root, 'dist');
   const made = await bundle({ root, out, esbuild: needed('esbuild') });
-  console.log(`dist/my-little-world.html   ${(made.single / MB).toFixed(1)} MB, one file\ndist/preview/               ${(made.preview / MB).toFixed(1)} MB, open index.html through a web server`);
+  console.log(`dist/littlebigworld.html   ${(made.single / MB).toFixed(1)} MB, one file\ndist/preview/               ${(made.preview / MB).toFixed(1)} MB, open index.html through a web server`);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) await main();

@@ -1,6 +1,6 @@
 // Keeps fetched maps on this device for 30 days, so that opening the page again asks nobody anything.
 // Where storage is missing, blocked or full, it quietly remembers them until the page is closed. Nothing in here ever throws.
-const NAME = 'my-little-world-maps', STORE = 'maps', DAYS = 30, MOST = 8;
+const NAME = 'littlebigworld-maps', STORE = 'maps', DAYS = 30, MOST = 8;
 const memory = new Map(); let opening = null;
 
 const open = () => (opening ||= new Promise((ok) => {

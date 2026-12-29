@@ -12,7 +12,7 @@ import { needed, openChrome } from '../../tools/lib/dev.mjs';
 import { copySite } from '../../tools/lib/site.mjs';
 import { serve } from '../../tools/serve.mjs';
 
-const root = fileURLToPath(new URL('../..', import.meta.url)), shots = join(root, 'tests/browser/out'), work = mkdtempSync(join(tmpdir(), 'mlw-smoke-'));
+const root = fileURLToPath(new URL('../..', import.meta.url)), shots = join(root, 'tests/browser/out'), work = mkdtempSync(join(tmpdir(), 'lbw-smoke-'));
 const wanted = process.argv.slice(2), DEMO = 'utrecht', demo = JSON.parse(readFileSync(join(root, `demo/${DEMO}.json`), 'utf8'));
 
 // Where things are on the page. If the page changes, this is the only place to follow.
@@ -48,9 +48,9 @@ const click = async (q) => { const el = page.locator(q).first(); await show(el);
 async function open(context, own) {
   const seen = { errors: [], outside: [], links: [] };
   context.on('request', (r) => { if (!/^(?:data|blob):/.test(r.url()) && !own(r.url())) seen.outside.push(r.url()); });
-  await context.exposeFunction('mlwLink', (text) => { seen.links.push(text); });
+  await context.exposeFunction('lbwLink', (text) => { seen.links.push(text); });
   await context.addInitScript(() => {
-    const tell = (x) => { try { window.mlwLink(typeof x === 'string' ? x : JSON.stringify(x)); } catch { /* not a text */ } };
+    const tell = (x) => { try { window.lbwLink(typeof x === 'string' ? x : JSON.stringify(x)); } catch { /* not a text */ } };
     for (const k of ['pushState', 'replaceState']) { const f = history[k]; history[k] = function (...a) { tell(String(a[2])); return f.apply(this, a); }; }
     if (navigator.share) navigator.share = async (x) => tell(x);
   });
@@ -120,10 +120,10 @@ const forms = {
     await context.close(); await site.close();
   },
   async file(chrome) {
-    const context = await chrome.newContext({ ...PHONE }), at = pathToFileURL(join(work, 'dist/my-little-world.html')).href, seen = await open(context, (u) => u.startsWith(at));
+    const context = await chrome.newContext({ ...PHONE }), at = pathToFileURL(join(work, 'dist/littlebigworld.html')).href, seen = await open(context, (u) => u.startsWith(at));
     await step('opens from disk', async () => { await page.goto(at); await size(); }); await useIt(seen);
     await step('inside another app that blocks forms and the internet, an address gets an answer', async () => {
-      writeFileSync(join(work, 'dist/box.html'), '<!doctype html><iframe sandbox="allow-scripts" src="my-little-world.html" style="width:380px;height:800px;border:0"></iframe>'); const other = await chrome.newContext({ viewport: { width: 400, height: 820 } }), boxed = await other.newPage(); await boxed.goto(pathToFileURL(join(work, 'dist/box.html')).href); await boxed.waitForTimeout(6000);
+      writeFileSync(join(work, 'dist/box.html'), '<!doctype html><iframe sandbox="allow-scripts" src="littlebigworld.html" style="width:380px;height:800px;border:0"></iframe>'); const other = await chrome.newContext({ viewport: { width: 400, height: 820 } }), boxed = await other.newPage(); await boxed.goto(pathToFileURL(join(work, 'dist/box.html')).href); await boxed.waitForTimeout(6000);
       const f = boxed.frameLocator('iframe'), note = f.locator('.ask-note').filter({ hasText: 'Open the page in your browser' }); await f.locator('#ask-text').fill('Testweg 1, Testdorf'); await f.locator('.sign-square').click(); await note.waitFor({ timeout: 30000 });
       await f.locator('#ask-text').fill('Testweg 2, Testdorf'); await f.locator('#ask-text').press('Enter'); await note.waitFor({ timeout: 30000 }); await other.close(); });
     await context.close();
@@ -131,7 +131,7 @@ const forms = {
   async preview(chrome) {
     const site = await serve({ root: join(work, 'dist/preview'), port: 0 }), context = await chrome.newContext({ ...PHONE }), seen = await open(context, (u) => u.startsWith(site.url));
     await step('opens', async () => { const html = readFileSync(join(work, 'dist/preview/index.html'), 'utf8'); must(html.startsWith('<!DOCTYPE html>') && /<title>[^<]+<\/title>\s*<meta name="claude:search" content="[^"]{50,600}">/.test(html) && /<meta name="viewport"/.test(html), 'the page lacks what claude.ai asks for');
-      await page.goto(site.url); await size(); must(await page.evaluate(() => window.MLW_PREVIEW === true), 'MLW_PREVIEW is not set'); });
+      await page.goto(site.url); await size(); must(await page.evaluate(() => window.LBW_PREVIEW === true), 'LBW_PREVIEW is not set'); });
     await useIt(seen); await context.close(); await site.close();
   },
 };

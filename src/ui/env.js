@@ -1,6 +1,6 @@
 // What this browser lets the page do. Asked once, before anything is drawn, so no button is ever shown that cannot work.
 export function lookAround(w = globalThis) {
-  const preview = !!w.MLW_PREVIEW, nav = w.navigator || {};
+  const preview = !!w.LBW_PREVIEW, nav = w.navigator || {};
   const allowed = (feature) => { const p = w.document?.permissionsPolicy || w.document?.featurePolicy; try { return p?.allowsFeature ? p.allowsFeature(feature) : true; } catch { return true; } };
   return {
     preview,                                           // only the example places, no outside requests, no links away

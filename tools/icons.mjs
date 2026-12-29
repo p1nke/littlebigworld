@@ -21,7 +21,7 @@ const drawing = () => `
   <path d="M252 201l79 71h-24v61h-110v-61h-24z" fill="${colour('home')}" stroke="${colour('home')}" stroke-width="14" stroke-linejoin="round"/>
   <path d="M232 340v-40a20 20 0 0 1 40 0v40z" fill="${colour('play')}"/>`;
 const picture = ({ corner, scale }) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <title>My Little World</title>
+  <title>Little Big World</title>
   <clipPath id="edge"><rect width="512" height="512" rx="${corner}"/></clipPath>
   <g clip-path="url(#edge)"><rect width="512" height="512" fill="${colour('beyond-path')}"/>
   <g${scale === 1 ? '' : ` transform="translate(256 256) scale(${scale}) translate(-256 -256)"`}>

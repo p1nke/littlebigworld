@@ -18,12 +18,12 @@ The website's own host sees which files are fetched, so it could tell the part o
 
 ## Making the files
 
-`tools/country.py` does the work. By hand:
+`tools/fetch-country.sh` fetches (Geofabrik first, OpenStreetMap France if that fails) and `tools/country.py` does the work. By hand:
 
 ```
 pip install osmium shapely numpy
-curl -LO https://download.geofabrik.de/europe/croatia-latest.osm.pbf -O https://download.geofabrik.de/europe/croatia.poly
-python3 tools/country.py hr croatia-latest.osm.pbf --poly croatia.poly --out maps
+bash tools/fetch-country.sh europe/croatia /tmp/hr
+python3 tools/country.py hr /tmp/hr.pbf --poly /tmp/hr.poly --out maps
 npm run build        # takes maps/ along into dist/site
 ```
 

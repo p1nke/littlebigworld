@@ -28,7 +28,7 @@ export function takeView({ env, getMap, getOsm }) {
     try {
       const { makePlayMap, printPicture } = await parts(), made = await makePlayMap(state.world, { osm: getOsm(), lang: lang() }); if (!made) throw new Error('nothing to draw');
       const blob = await new Promise((ok) => made.toBlob(ok, 'image/png')); if (mine !== turn) return; if (!blob) throw new Error('no picture'); address = URL.createObjectURL(blob);
-      const print = env.print && h('button', { class: 'sign', type: 'button', onclick: () => printPicture(made, made.words.alt) }, t('app.take.print')), save = env.save && h('a', { class: 'plate', href: address, download: 'my-little-world-to-colour.png' }, t('app.take.save'));
+      const print = env.print && h('button', { class: 'sign', type: 'button', onclick: () => printPicture(made, made.words.alt) }, t('app.take.print')), save = env.save && h('a', { class: 'plate', href: address, download: 'littlebigworld-to-colour.png' }, t('app.take.save'));
       open(play, h('p', { class: 'desk-do' }, print, save), !save && h('p', { class: 'fine' }, t(env.touch ? 'app.take.hold' : 'app.take.rightClick')), h('img', { class: 'sheet', src: address, alt: made.words.alt }), h('p', {}, h('strong', {}, t('app.take.playPrivate')))); bring(desk);
     } catch (e) { if (mine === turn) failed(e, play); }
   }

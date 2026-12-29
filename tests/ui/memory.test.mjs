@@ -31,8 +31,8 @@ test('a street name can never become part of the page itself', () => {
   assert.deepEqual(rich('go to <img src=x onerror=1> and <x/>', { x: () => 'HERE' }), ['go to <img src=x onerror=1> and ', 'HERE']);
 });
 test('in the preview nothing is offered that cannot work there', () => {
-  const w = { MLW_PREVIEW: true, isSecureContext: true, navigator: { geolocation: {}, canShare: () => true } }, e = lookAround(w);
-  assert.deepEqual([e.locate, e.save, e.mail, e.links, e.sendsFiles()], [false, false, false, false, false]); assert.equal(lookAround({ ...w, MLW_PREVIEW: false }).locate, true);
+  const w = { LBW_PREVIEW: true, isSecureContext: true, navigator: { geolocation: {}, canShare: () => true } }, e = lookAround(w);
+  assert.deepEqual([e.locate, e.save, e.mail, e.links, e.sendsFiles()], [false, false, false, false, false]); assert.equal(lookAround({ ...w, LBW_PREVIEW: false }).locate, true);
   assert.equal(lookAround({ isSecureContext: true, navigator: { geolocation: {} }, document: { featurePolicy: { allowsFeature: () => false } } }).locate, false);
 });
 test('one football pitch is one football pitch', () => { for (const k of ['app.answer.yours', 'app.answer.example', 'app.answer.said', 'app.answer.tag', 'app.cross.adds']) assert.doesNotMatch(en[k].one, /pitches/, k); });
