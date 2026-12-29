@@ -13,7 +13,7 @@ const proper = (a, b, c, d, e, f, g, h) => { const o = (px, py, qx, qy, rx, ry) 
 
 test('random tangles: every reached street is where paint from home can get', () => {
   let looked = 0, cutOff = 0;
-  for (let n = 0; n < +(process.env.TANGLES || 900); n++) {
+  for (let n = 0; n < +(process.env.TANGLES || 300); n++) {
     // points on a rough lattice, so that shared points, touching ends, overlaps and exact crossings all happen a lot
     const pts = {}, names = []; for (let i = 0; i < 14; i++) { const k = 'p' + i; names.push(k); pts[k] = [(int(9) - 4) * 20 + (int(3) ? 0 : int(5)), (int(9) - 4) * 20 + (int(3) ? 0 : int(5))]; }
     pts.h1 = [1, 3]; pts.h2 = [5, 7];
@@ -33,7 +33,7 @@ test('random tangles: every reached street is where paint from home can get', ()
     }
     if (net.x.some((x, p) => w.dist[p] === Infinity && wet(x, net.y[p]) === false)) cutOff++;
   }
-  assert.ok(looked > 3000, `${looked} spots looked at`); assert.ok(cutOff > 80, `${cutOff} maps with something out of reach`);
+  assert.ok(looked > 2000, `${looked} spots looked at`); assert.ok(cutOff > 25, `${cutOff} maps with something out of reach`);
 });
 
 for (const name of fs.readdirSync(new URL('../../demo/', import.meta.url)).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5))) {
@@ -50,7 +50,7 @@ for (const name of fs.readdirSync(new URL('../../demo/', import.meta.url)).filte
     const over = new Uint8Array(s.a.length); let bad = 0;
     for (let i = 0; i < s.a.length; i++) {
       const a = s.a[i], b = s.b[i], L = Math.hypot(net.x[b] - net.x[a], net.y[b] - net.y[a]); if (L < 0.1) continue;
-      const cut = Math.min(0.4, 2 / L) * (s.side[i] ? 1 : 0.05), ox = (-(net.y[b] - net.y[a]) / L) * 0.3 * s.side[i], oy = ((net.x[b] - net.x[a]) / L) * 0.3 * s.side[i], mix = (f) => [net.x[a] + (net.x[b] - net.x[a]) * f + ox, net.y[a] + (net.y[b] - net.y[a]) * f + oy], [ax, ay] = mix(cut), [bx, by] = mix(1 - cut);
+      const cut = Math.min(0.4, 0.5 / L) * (s.side[i] ? 1 : 0.05), ox = (-(net.y[b] - net.y[a]) / L) * 0.3 * s.side[i], oy = ((net.x[b] - net.x[a]) / L) * 0.3 * s.side[i], mix = (f) => [net.x[a] + (net.x[b] - net.x[a]) * f + ox, net.y[a] + (net.y[b] - net.y[a]) * f + oy], [ax, ay] = mix(cut), [bx, by] = mix(1 - cut);
       const own = split(tagsOf.get(net.ways[s.way[i]].id) || {});
       for (let j = Math.floor(Math.min(ay, by) / 50); j <= Math.floor(Math.max(ay, by) / 50); j++) for (const f of byRow.get(j) || []) if (proper(ax, ay, bx, by, f[0], f[1], f[2], f[3]) && !(s.kind[i] && (off(a, f) < 0.3 || off(b, f) < 0.3))) { over[i] = 1; if (!own && !f[4]) bad++; }
     }

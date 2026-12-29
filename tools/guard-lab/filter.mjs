@@ -17,7 +17,9 @@ export const SMART = {
 };
 
 export function createFilter(ground, distanceOut, options = {}) {
-  const o = { ...SMART, ...options }, r = random(o.seed || 1), N = o.guesses, M = 4 * N, { n, xs, ys, inside, road, links } = ground;
+  const o = { ...SMART, ...options }, r = random(o.seed || 1), N = o.guesses, M = 4 * N, { n, xs, ys, road, links } = ground;
+  // streets just past the walking limit still lie in the drawn shape; being there is not leaving
+  const inside = Uint8Array.from(ground.inside, (v, i) => (v || distanceOut(xs[i], ys[i]) < 0 ? 1 : 0));
   const head = new Int32Array(n + 1), to = [], len = []; for (let i = 0; i < n; i++) { for (const l of links[i]) { to.push(l.to); len.push(Math.max(0.5, l.len)); } head[i + 1] = to.length; }
   const others = Array.from({ length: n }, (_, i) => (road[i] < 0 ? null : ground.corners(i).filter((j) => links[j].length))), open = Uint8Array.from({ length: n }, (_, i) => (road[i] >= 0 && ground.mayCrossAt(i) ? 1 : 0));
   const near = pointGrid(xs, ys, 40), usable = (i) => links[i].length > 0;

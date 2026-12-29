@@ -1,6 +1,6 @@
 // Gets the streets of one neighbourhood from a free Overpass service, straight from the visitor's browser.
 // What it may ask, whom, and what they learn: docs/DATA.md.
-import { LISTS, tidy, hasStreets } from './keep.js';
+import { LISTS, AREA_STREET, tidy, hasStreets } from './keep.js';
 import { DataError, cancelled, stopIfCancelled, isOffline } from './errors.js';
 import { askService, restsFor } from './ask.js';
 import { squareOf, boxOf } from './spot.js';
@@ -18,7 +18,7 @@ const SERVER_S = 20, PATIENCE_MS = 28000, MAX_BYTES = 30e6, MEMORY = 128 * 1024 
 
 export function buildQuery(box) {
   const at = `(${box.map((v) => v.toFixed(5)).join(',')})`, any = (key) => `[${key}~"^(${LISTS.want[key].split(' ').join('|')})$"]`;
-  const lines = [`way${any('highway')}`, 'rel[highway=pedestrian]', `way${any('railway')}`, ...Object.keys(LISTS.want).filter((k) => k !== 'highway' && k !== 'railway').map((k) => `nwr${any(k)}`)];
+  const lines = [`way${any('highway')}`, `rel[highway~"${AREA_STREET.source}"]`, `way${any('railway')}`, ...Object.keys(LISTS.want).filter((k) => k !== 'highway' && k !== 'railway').map((k) => `nwr${any(k)}`)];
   // a: the things themselves. b: plus the pieces of big areas, only where they touch the box. Then the points of all lines.
   return `[out:json][timeout:${SERVER_S}][maxsize:${MEMORY}];(${lines.map((l) => l + at + ';').join('')})->.a;(.a;way(r.a)${at};)->.b;(.b;node(w.b););out body qt;`;
 }

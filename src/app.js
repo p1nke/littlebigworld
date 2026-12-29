@@ -138,7 +138,9 @@ async function changeRules(change, { still = false } = {}) {
   state.tried = null; await rebuild({ still });
 }
 async function rebuild(how) {
-  const mine = turn; if (!explorer.isReadyFor(rules())) { stage.classList.add('is-working'); await explorer.build(rules()); stage.classList.remove('is-working'); }
+  const mine = turn; if (!explorer.isReadyFor(rules())) { stage.classList.add('is-working'); await explorer.build(rules());
+    for (const c of state.base?.crossings || []) c.roads = [];       // the map may draw once more before it forgets these, and their numbers mean nothing in the new network
+    stage.classList.remove('is-working'); }
   if (mine === turn) draw(how);
 }
 function tryOut(c) { state.tried = c; if (!c) { map.setSelection(null); map.fit('world', { animate: false }); } draw({ grow: !!c }); }

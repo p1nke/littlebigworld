@@ -1,4 +1,4 @@
-import test, { beforeEach, mock } from 'node:test';
+import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { answer } from './mini-overpass.mjs';
@@ -9,17 +9,17 @@ import { tidy } from '../../src/data/keep.js';
 import { loadDemo } from '../../src/data/demo.js';
 
 const node = (id, lat, lon, tags) => ({ type: 'node', id, lat, lon, ...(tags && { tags }) }), way = (id, nodes, tags) => ({ type: 'way', id, nodes, tags });
-const HOME = { lat: 60.186512, lon: 24.947823 };
+const HOME = { lat: 60.187123, lon: 24.949312 };
 const TOWN = [node(1, 60.1865, 24.9478), node(2, 60.1875, 24.9478, { highway: 'crossing', crossing: 'traffic_signals', surface: 'asphalt' }), node(3, 60.1885, 24.9478, { barrier: 'gate' }), node(4, 60.1886, 24.949), node(5, 60.187, 24.95, { amenity: 'kindergarten', name: 'Päiväkoti Ähtäri', phone: '1' }), node(6, 60.187, 24.951, { shop: 'car' }), node(7, 60.5, 24.9478), node(8, 60.51, 24.95),
   way(10, [1, 2, 3], { highway: 'residential', name: 'Kaarlenkatu', surface: 'asphalt' }), way(11, [3, 4], { highway: 'service', access: 'private' }), way(12, [3, 4], { highway: 'proposed' }), way(13, [2, 7], { highway: 'primary', maxspeed: '50' }), way(14, [1, 4], {}), way(15, [7, 8], {}), way(16, [1, 2], { building: 'yes' }),
   { type: 'relation', id: 20, tags: { type: 'multipolygon', leisure: 'park' }, members: [{ type: 'way', ref: 14, role: 'outer' }, { type: 'way', ref: 15, role: 'outer' }] }];
 
 // Every fake server is a function (query, call) → Response | Error. `asked` keeps what really went out.
-let n = 0, asked, api;
-beforeEach(async () => { forgetManners(); asked = []; delete globalThis.indexedDB; api = await import(`../../src/data/overpass.js`); await api.forgetEverything(); Object.defineProperty(globalThis, 'navigator', { value: { onLine: true }, configurable: true }); });
+let asked, api;
+beforeEach(async () => { forgetManners(); asked = []; delete globalThis.indexedDB; api = await import('../../src/data/overpass.js'); await api.forgetEverything(); Object.defineProperty(globalThis, 'navigator', { value: { onLine: true }, configurable: true }); });
 const serve = (...answers) => { globalThis.fetch = async (url, o) => { asked.push({ url: String(url), body: String(o.body), o }); const a = answers[Math.min(asked.length, answers.length) - 1]; const r = await a(new URLSearchParams(String(o.body)).get('data'), o); if (r instanceof Error) throw r; return r; }; };
 const json = (x, init) => new Response(JSON.stringify(x), init), ok = (q) => json(answer(q, TOWN)), status = (s, headers) => () => new Response('<html>busy</html>', { status: s, headers }), hang = (_, o) => new Promise((_ok, no) => o.signal.addEventListener('abort', () => no(new DOMException('x', 'AbortError'))));
-const load = (more = {}) => api.loadArea({ ...HOME, lat: HOME.lat + n * 0.05, ...more }), fails = (p, code) => assert.rejects(p, (e) => { assert.equal(e.code, code, e.message); return true; });
+const load = (more = {}) => api.loadArea({ ...HOME, ...more }), fails = (p, code) => assert.rejects(p, (e) => { assert.equal(e.code, code, e.message); return true; });
 const hosts = () => asked.map((a) => new URL(a.url).host);
 
 test('a neighbourhood arrives, slimmed to what the app reads', async () => {
@@ -35,10 +35,10 @@ test('the question finds everything a sample place holds', async () => {
 });
 test('the exact home is never in a request, and neighbours send the same words', async () => {
   serve(ok); const s = squareOf(HOME); await load({ fresh: true });
-  const words = (asked[0].url + decodeURIComponent(asked[0].body)); assert.ok(!words.includes('60.1865') && !words.includes('24.947'), words);
+  const words = (asked[0].url + decodeURIComponent(asked[0].body)); assert.ok(!words.includes('60.187') && !words.includes('24.949'), words);
   const box = words.match(/\((-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+)\)/).slice(1).map(Number), dist = [(box[0] + box[2]) / 2 - HOME.lat, (box[1] + box[3]) / 2 - HOME.lon]; assert.ok(Math.abs(dist[0]) + Math.abs(dist[1]) > 1e-5, 'the box is not centred on the home');
   const [a, b, c, d] = [[0.0013, 0.0026], [-0.0013, 0.0026], [0.0013, -0.0026], [-0.0013, -0.0026]].map(([y, x]) => ({ lat: s.lat + y, lon: s.lon + x }));
-  for (const q of [a, b, c, d]) await api.loadArea({ ...q, fresh: true }); assert.equal(new Set(asked.map((x) => x.body)).size, 1); mock.timers.reset();
+  for (const q of [a, b, c, d]) await api.loadArea({ ...q, fresh: true }); assert.equal(new Set(asked.map((x) => x.body)).size, 1);
 });
 test('the box always covers the whole walk, also far north, south and west', () => {
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -87,9 +87,8 @@ test('one at a time, a second apart', async () => {
 });
 
 test('cache: asks once, a smaller walk fits, a longer one or "fresh" asks again, forgetting forgets', async () => {
-  const idb = (globalThis.indexedDB = fakeIndexedDB()), { default: _, ...c } = await import(`../../src/data/cache.js?a`); void c;
   serve(ok); const first = await load(), again = await load({ radiusM: 900 }); assert.equal(asked.length, 1); assert.equal(first.cached, false); assert.equal(again.cached, true); assert.deepEqual(again.elements, first.elements);
-  await load({ radiusM: 1300 }); await load({ fresh: true }); assert.equal(asked.length, 3); await api.forgetEverything(); await load(); assert.equal(asked.length, 4); void idb;
+  await load({ radiusM: 1300 }); await load({ fresh: true }); assert.equal(asked.length, 3); await api.forgetEverything(); await load(); assert.equal(asked.length, 4);
 });
 test('cache on the device: kept between visits, 30 days, at most 8, never the exact home', async () => {
   const idb = (globalThis.indexedDB = fakeIndexedDB()), one = await import('../../src/data/cache.js?one'), two = await import('../../src/data/cache.js?two');

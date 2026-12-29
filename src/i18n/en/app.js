@@ -100,6 +100,8 @@ export default {
   'cross.titleNo': 'Would one new crossing help?',
   'cross.adds': { one: 'A new crossing on <roads/> would add <b>{n} football pitch</b> to their world.', other: 'A new crossing on <roads/> would add <b>{n} football pitches</b> to their world.' },
   'cross.addsLittle': 'A new crossing on <roads/> would bring one more place within their reach.',
+  'cross.there.signals': 'There are traffic lights on <roads/>. Your rules do not let them cross there. This is what would change if you did.',
+  'cross.there.marked': 'There is a zebra crossing on <roads/>. Your rules do not let them cross there. This is what would change if you did.',
   'cross.where': 'It would be about {metres} m from the door.',
   'cross.opens': 'And it opens the way to',
   'cross.try': 'Try it',

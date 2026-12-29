@@ -7,13 +7,15 @@ import { opensList, pitches, worthTrying } from './model.js';
 import { metresText, num, roadName, roadSigns } from './words.js';
 
 const STRIPES = 9;
+const isNew = (c) => !c.control || c.control === 'none';      // nothing there yet
 
 export function crossingView({ onTry, onExists, onLetter, canWrite }) {
   const el = h('section', { class: 'crossing', id: 'crossing', 'aria-labelledby': 'crossing-title', tabindex: '-1' });
   const roadsOf = (c) => () => roadSigns(c.names.length ? c.names : [''], 2);
 
   function adds(c) {
-    const n = pitches(c.gain);
+    const n = pitches(c.gain), there = !isNew(c);
+    if (there) return h('p', { class: 'cross-adds' }, rich(t(`app.cross.there.${c.control}`), { roads: roadsOf(c) }));      // nothing to build, only to allow
     return h('p', { class: 'cross-adds' }, n >= 1 ? rich(t('app.cross.adds', { n: num(n) }), { roads: roadsOf(c) }) : rich(t('app.cross.addsLittle'), { roads: roadsOf(c) }), ' ', t('app.cross.where', { metres: metresText(c.metres) }));
   }
   const opens = (c, painted) => { const list = opensList(c.opens); return list.length > 0 && h('div', { class: 'opens' }, h('p', {}, t('app.cross.opens')), h('ul', {}, list.slice(0, 6).map((o) => h('li', {}, placeMark(o.kind, painted), h('span', {}, o.name || (o.n > 1 ? t(`places.count.${o.kind}`, { n: o.n }) : t(`places.one.${o.kind}`))))))); };
@@ -40,8 +42,8 @@ export function crossingView({ onTry, onExists, onLetter, canWrite }) {
       swap(el, h('h2', { id: 'crossing-title' }, t('app.cross.title')), stripes, adds(main),
         h('p', { class: 'cross-now' }, painted && t('app.cross.now', { now: num(pitches(world.hectares)), before: num(pitches(base.hectares)) })),
         h('p', { class: 'cross-do' }, h('button', { class: painted ? 'plate' : 'sign', type: 'button', 'data-key': 'try', onclick: () => onTry(painted ? null : main) }, t(painted ? 'app.cross.undo' : 'app.cross.try')),
-          painted && canWrite() && h('button', { class: 'sign', type: 'button', 'data-key': 'ask', onclick: () => onLetter(main) }, t('app.cross.letter')),
-          !painted && h('button', { class: 'quiet', type: 'button', 'data-key': 'exists', onclick: () => onExists(main) }, t('app.cross.exists'))),
+          painted && isNew(main) && canWrite() && h('button', { class: 'sign', type: 'button', 'data-key': 'ask', onclick: () => onLetter(main) }, t('app.cross.letter')),
+          !painted && isNew(main) && h('button', { class: 'quiet', type: 'button', 'data-key': 'exists', onclick: () => onExists(main) }, t('app.cross.exists'))),
         opens(main, painted),
         rest.length > 0 && h('div', { class: 'others' }, h('p', {}, t('app.cross.others')), h('ul', {}, rest.map(other))));
       if (was !== painted) requestAnimationFrame(() => requestAnimationFrame(() => el.classList.toggle('is-painted', painted)));

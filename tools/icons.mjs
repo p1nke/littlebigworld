@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openChrome } from './lib/dev.mjs';
 
-const root = fileURLToPath(new URL('..', import.meta.url)), day = readFileSync(join(root, 'styles/tokens.css'), 'utf8').match(/:root\s*\{([^}]*)\}/)[1];
-const colour = (name) => { const v = new RegExp(`--${name}:\\s*(#[\\da-f]{3,8})`, 'i').exec(day)?.[1]; if (!v) throw new Error(`styles/tokens.css has no plain colour --${name}`); return v; };
+const root = fileURLToPath(new URL('..', import.meta.url)), tokens = readFileSync(join(root, 'styles/tokens.css'), 'utf8');       // the day colours come first in there
+const colour = (name) => { const v = new RegExp(`--${name}:\\s*(#[\\da-f]{3,8})`, 'i').exec(tokens)?.[1]; if (!v) throw new Error(`styles/tokens.css has no plain colour --${name}`); return v; };
 
 // A piece of town with a road all around it. Inside, everything has colour; outside is only a pale sketch.
 const ROAD = 'M91.6 191.2A110 110 0 0 1 195.1 86.2L291.9 80.6A120 120 0 0 1 417.9 185.5L428.6 271.2A110 110 0 0 1 390.9 368.5L346.5 406.3A130 130 0 0 1 239.8 435.5L177.3 424.6A110 110 0 0 1 86.3 311.4Z';

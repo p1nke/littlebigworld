@@ -18,9 +18,9 @@ test('letters of every kind arrive as typed, whatever way they were typed', asyn
 test('language only where the service knows it', async () => { serve(); await searchAddress('a', { lang: 'de-AT' }); await searchAddress('a', { lang: 'fi' }); assert.deepEqual(asked.map((u) => u.searchParams.get('lang')), ['de', null]); });
 test('the same search asks once, nothing typed asks nobody', async () => { serve(); assert.deepEqual(await searchAddress('Turku'), []); await searchAddress('Turku '); assert.deepEqual(await searchAddress('  '), []); assert.equal(asked.length, 1); });
 test('neither the search nor the reverse look-up gives the exact spot away', async () => {
-  serve(spot({ type: 'house', street: 'Kaarlenkatu', district: 'Kallio', city: 'Helsinki' })); const at = { lat: 60.186512, lon: 24.947823 };
+  serve(spot({ type: 'house', street: 'Kaarlenkatu', district: 'Kallio', city: 'Helsinki' })); const at = { lat: 60.187123, lon: 24.949312 };
   await searchAddress('Turku', { near: at }); assert.deepEqual(await reverse(at), { label: 'Kallio, Helsinki' });
-  for (const u of asked) { assert.ok(!/60\.1865|24\.947/.test(u.search), u.search); assert.ok(u.searchParams.get('lat')); }
+  for (const u of asked) { assert.ok(!/60\.187|24\.949/.test(u.search), u.search); assert.ok(u.searchParams.get('lat')); }
 });
 test('busy, then left alone; cancelled; unreadable', async () => {
   globalThis.fetch = async () => { asked.push(1); return new Response('', { status: 429 }); }; await assert.rejects(searchAddress('Oulu'), { code: 'busy' }); await assert.rejects(searchAddress('Oulu'), { code: 'busy' }); assert.equal(asked.length, 1);

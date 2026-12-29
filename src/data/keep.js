@@ -22,6 +22,7 @@ const set = (s) => new Set(s.split(' ')), WANT = Object.entries(LISTS.want).map(
 const TAGS = set(LISTS.tags), SCHOOL_TAGS = set(LISTS.schoolTags), SCHOOL = /^(school|kindergarten|childcare)$/;
 const PATHS = set('pedestrian footway path track cycleway steps bridleway corridor platform');
 
+export const AREA_STREET = /^(pedestrian|footway)$/;      // streets that are squares rather than lines
 export const wanted = (t) => WANT.some(([key, values]) => values.has(t[key]));
 
 // Driveways and corridors nobody may enter: the engine ignores them, and they are a good part of every city map.
@@ -47,7 +48,7 @@ export function tidy(elements) {
   }
   const keptRels = [], ofRel = new Set(), keptWays = [], used = new Set(), out = [];
   for (const r of rels.values()) {
-    if (r.tags?.type !== 'multipolygon' || !wanted(r.tags)) continue;
+    if (r.tags?.type !== 'multipolygon' || !wanted(r.tags) || (r.tags.highway && !AREA_STREET.test(r.tags.highway))) continue;
     const members = (r.members || []).filter((m) => m.type === 'way').map((m) => ({ type: 'way', ref: m.ref, role: m.role || '' }));
     if (!members.some((m) => ways.has(m.ref))) continue;
     keptRels.push({ type: 'relation', id: r.id, tags: slimTags(r.tags), members }); for (const m of members) ofRel.add(m.ref);

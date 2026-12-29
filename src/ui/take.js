@@ -5,6 +5,7 @@ import { icon } from './icons.js';
 import { num } from './words.js';
 import { answerOf, worthTrying } from './model.js';
 
+const canAsk = (c) => worthTrying(c) && (!c.control || c.control === 'none');      // no letter for lights that are already there
 const parts = () => import('../share/index.js');      // only fetched when somebody wants it
 
 export function takeView({ env, getMap }) {
@@ -24,7 +25,7 @@ export function takeView({ env, getMap }) {
     words.querySelector('.alarm-hint').textContent = t('app.take.alarmHint'); alarm.replaceWith(h('a', { class: 'take-way', href: 'guard.html' }, icon('bell'), words));
   }
   function show() {
-    const can = !!state.tried || state.base.crossings.some(worthTrying);
+    const can = state.base.crossings.some(canAsk);
     picture.hidden = !ready; letter.hidden = !ready || !can; none.hidden = !ready || can || state.looking;
   }
   function close() { turn++; if (address) URL.revokeObjectURL(address); address = ''; desk.hidden = true; swap(desk); }
@@ -45,7 +46,7 @@ export function takeView({ env, getMap }) {
     } catch (e) { if (mine === turn) failed(e); }
   }
 
-  async function openLetter(crossing = state.tried || state.base.crossings.find(worthTrying)) {
+  async function openLetter(crossing = state.tried || state.base.crossings.find(canAsk)) {
     close(); if (!crossing || !ready) return; const mine = turn;
     try {
       const { makeLetter } = await parts(); if (mine !== turn) return;

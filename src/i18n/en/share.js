@@ -24,7 +24,7 @@ export default {
   'change.gain': '{km} km of streets would gain a walk to a playground, kindergarten or primary school.',
 
   'private.spot': 'Your home is not in this picture. It is drawn from a spot nearby, and the homes around that spot all get the same picture. Somebody who tries hard could still find out which neighbourhood it is.',
-  'private.drawing': 'This picture gives no place away. We could not find a spot that enough homes share, so the shape is only a drawing.',
+  'private.drawing': 'The real shape could lead to your home here, because too few homes would share it. So this is only a drawing, with rough numbers.',
   'warn.streets': 'With streets and road names, anybody can find your neighbourhood. Your home is still not marked.',
   'warn.home': 'This shows where your child lives. Send it only to people who know that already.',
 

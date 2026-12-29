@@ -1,14 +1,14 @@
 // One polite request to somebody else's free service. Used for the map and for addresses.
 //
-// Manners, for every service: one request at a time, at least a second apart, never repeated by itself, and a service that
+// Manners, for each service: one request at a time, at least a second apart, never repeated by itself, and a service that
 // says "too many requests" is left alone for a while. It only ever learns our web address, not the page or anything after it.
 import { DataError, cancelled, stopIfCancelled, isOffline } from './errors.js';
 
 const GAP = 1000, REST = { 429: 60, 403: 600, 406: 600, other: 20 }, LONGEST_REST = 3600;
-const resting = new Map(); let line = Promise.resolve(), last = -Infinity;
+const resting = new Map(), lines = new Map(), last = new Map();     // per service, so a slow address search never holds up the map
 
 export const restsFor = (id) => Math.max(0, Math.ceil(((resting.get(id) || 0) - Date.now()) / 1000));
-export const forgetManners = () => { resting.clear(); last = -Infinity; };      // for tests
+export const forgetManners = () => { resting.clear(); last.clear(); };      // for tests
 
 const wait = (ms, signal) => new Promise((ok, no) => {
   if (ms <= 0) { ok(); return; }
@@ -17,14 +17,14 @@ const wait = (ms, signal) => new Promise((ok, no) => {
 });
 
 // Everybody waits for the one before them. A cancelled request leaves the line at once.
-async function inLine(signal, work) {
-  const before = line; let done; line = new Promise((ok) => { done = ok; });
-  try { await before; stopIfCancelled(signal); await wait(last + GAP - Date.now(), signal); last = Date.now(); return await work(); } finally { done(); }
+async function inLine(id, signal, work) {
+  const before = lines.get(id); let done; lines.set(id, new Promise((ok) => { done = ok; }));
+  try { await before; stopIfCancelled(signal); await wait((last.get(id) || 0) + GAP - Date.now(), signal); last.set(id, Date.now()); return await work(); } finally { done(); }
 }
 
 // → the answer as text. service: { id, name }. Throws a DataError with `retryAfterS` when the service wants to be left alone.
 export function askService(service, url, { method = 'GET', body, signal, timeoutMs, maxBytes = Infinity, onBytes } = {}) {
-  return inLine(signal, async () => {
+  return inLine(service.id, signal, async () => {
     if (isOffline()) throw new DataError('offline', 'no internet');
     if (restsFor(service.id)) throw new DataError('busy', `${service.name} asked for a pause`, { retryAfterS: restsFor(service.id) });
     const stop = new AbortController(), leave = () => stop.abort(); let late = false;

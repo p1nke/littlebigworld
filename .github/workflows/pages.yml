@@ -1,0 +1,44 @@
+# Puts the app on the web with GitHub Pages. Runs ONLY when somebody presses "Run workflow" on the Actions page.
+#
+# This makes the app public, so the owner decides. Before the first run:
+#   1. The repository has to be public, or the account needs a paid GitHub plan. (A private repository on the free plan cannot use Pages.)
+#   2. Settings → Pages → Build and deployment → Source: "GitHub Actions".
+# To take the app down again: Settings → Pages → Unpublish site. Copies on phones remove themselves the next time they are opened with internet.
+name: Publish to GitHub Pages
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm run check
+      - run: npm test
+      - run: node tools/lib/site.mjs _site      # only what visitors need
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

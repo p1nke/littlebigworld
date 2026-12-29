@@ -23,8 +23,9 @@ export const counter = (h, clip = 6, half = 7, drift = 60) => (o) => {
   let s = 0, inn = 0, out = 0, t = -1;
   return (k) => {
     const sigma = Math.hypot((1.2 * o.accuracy[k]) / 1.515, 2), a = Math.max(0, o.out60[k] + half) / sigma, b = Math.max(0, half - o.out60[k]) / sigma, keep = t < 0 ? 0 : Math.exp(-(o.t[k] - t) / drift), v = 2 * (1 - keep * keep + 0.09);
-    const say = ((a - keep * inn) ** 2 - (b - keep * out) ** 2) / v; s = Math.max(0, s + Math.max(-clip, Math.min(clip, say))); inn = a; out = b; t = o.t[k];
-    return s > h;
+    let say = ((a - keep * inn) ** 2 - (b - keep * out) ** 2) / v; if (o.out60[k] <= 0) say = Math.min(0, say);     // a position inside never speaks for being outside
+    s = Math.max(0, s + Math.max(-clip, Math.min(clip, say))); inn = a; out = b; t = o.t[k];
+    return s > h && o.out60[k] > 0;
   };
 };
 const BUFFERS = [0, 5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 130], WAITS = [0, 10, 20, 30, 45, 60, 90, 120, 180, 240, 360], grid = (f, a, b) => a.flatMap((x) => b.map((y) => ({ at: [x, y], make: f(x, y) })));

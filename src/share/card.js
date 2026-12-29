@@ -14,7 +14,7 @@ const ORDER = ['kindergarten', 'primary', 'playground', 'library', 'school', 'ic
 export async function makeCard(world, { map = null, lang = current(), theme = 'light', square = false, showStreets = false, showHome = false } = {}) {
   const f = cardFacts(world, { showStreets, showHome }); if (!f) return null;
   const { el, g, c } = await sheet(square ? 1080 : 1350, theme), say = (k, v) => t(k, v, lang), num = (n) => new Intl.NumberFormat(lang).format(n);
-  const box = square ? { x: 50, y: 44, w: 980, h: 596 } : { x: 50, y: 60, w: 980, h: 760 }, top = square ? 690 : 880;
+  const box = square ? { x: 50, y: 44, w: 980, h: 570 } : { x: 50, y: 60, w: 980, h: 760 }, top = square ? 662 : 880;
   let s = 0;
   if (f.kind === 'home' && map?.toCanvas) { const h = top - 30; g.drawImage(map.toCanvas({ width: W, height: h, labels: true, home: true, theme, credit: false }), 0, 0, W, h); }
   else if (f.kind === 'drawing') drawing(g, c, box);
@@ -35,7 +35,7 @@ export async function makeCard(world, { map = null, lang = current(), theme = 'l
 
 // Today, and with one crossing. Both walks start at the street corner itself, so the picture says nothing about who asked for it.
 export async function makeChangeCard(world, crossing, { lang = current(), theme = 'light', square = false, wide = null } = {}) {
-  const s = cornerOf(world, crossing); if (!s) return null;
+  const s = cornerOf(world, crossing); if (!s || (s.gain <= 0 && !s.opens.length)) return null;      // nothing to show
   const { el, g, c } = await sheet(square ? 1080 : 1350, theme), say = (k, v) => t(k, v, lang), num = (n) => new Intl.NumberFormat(lang).format(n), H = el.height;
   let y = text(g, say('share.change.title'), 60, square ? 84 : 98, 960, { size: square ? 46 : 54, bold: true, colour: c.pageInk, most: 2 });
   y = text(g, [s.name, s.corner].filter(Boolean).join(' / '), 60, y + 2, 960, { size: 34, bold: true, colour: c.stop, most: 1 });
@@ -115,7 +115,7 @@ function pencil(g, c, p) { g.fillStyle = c.dark ? mix(c.beyond, '#ffffff', 0.04)
 function rug(g, c, p, k = 1) {
   g.save(); g.shadowColor = c.dark ? 'rgba(0,0,0,.7)' : 'rgba(30,50,30,.32)'; g.shadowBlur = 34 * k; g.shadowOffsetY = 12 * k; g.fillStyle = c.rug; g.fill(p, 'evenodd'); g.restore();
   g.save(); g.clip(p, 'evenodd');
-  stroke(g, p, c.rugHalo, 40 * k, [15 * k, 13 * k]); stroke(g, p, c.rug, 33 * k);                          // a row of stitches, a little way in
+  stroke(g, p, c.dark ? c.rugKerb : c.rugHalo, 40 * k, [15 * k, 13 * k]); stroke(g, p, c.rug, 33 * k);                          // a row of stitches, a little way in
   g.strokeStyle = fade(c.dark ? '#ffffff' : c.rugTree, c.dark ? 0.05 : 0.13); g.lineWidth = 2 * k; g.beginPath();
   const step = 9 * k; for (let y = 0; y < g.canvas.height; y += step) { g.moveTo(0, y); g.lineTo(W, y); } g.stroke();      // woven rows
   stroke(g, p, c.rugEdge, 13 * k); g.restore();

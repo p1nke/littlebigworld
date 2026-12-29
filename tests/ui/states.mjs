@@ -64,12 +64,13 @@ await scene('rules by keyboard', { find: false }, async (page) => {
 });
 await scene('a longer walk fetches more map', {}, async (page, { asked }) => { await says(page, '.home', 'Musterweg 1'); await page.locator('.lock').waitFor(); await page.focus('#rule-far'); await page.keyboard.press('End'); await says(page, '.rule-says', '1,500 m'); await page.locator('.lock').waitFor(); assert.equal(asked.length, 3); });
 await scene('picture and letter', { find: false }, async (page) => {
-  await says(page, '#crossing', 'Rathausstraße'); const button = page.locator('.take button', { hasText: 'Make a picture' }); await page.waitForTimeout(1500);
+  await page.locator('#crossing .cross-adds .road').first().waitFor(); const road = await page.locator('#crossing .cross-adds .road').first().innerText(), button = page.locator('.take button', { hasText: 'Make a picture' }); await page.waitForTimeout(1500);
   if (!(await button.isVisible())) { console.log('      (the share part is not here yet, so nothing is offered)'); return; }
   await button.click(); await page.locator('.desk img').waitFor(); assert.ok(await page.locator('.desk img').evaluate((i) => i.naturalWidth > 300));
-  await page.locator('.take button', { hasText: 'council' }).click(); await page.locator('#letter-body').waitFor(); assert.match(await page.inputValue('#letter-body'), /Rathausstra/);
+  await page.locator('.take button', { hasText: 'council' }).click(); await page.locator('#letter-body').waitFor(); assert.match(await page.inputValue('#letter-body'), new RegExp(road));
   await page.fill('#letter-body', 'my own words'); await page.fill('#letter-name', 'Kim'); assert.equal(await page.inputValue('#letter-body'), 'my own words');
 });
+await scene('lights that are there but not allowed', { find: false }, async (page) => { await page.locator('.examples a', { hasText: 'Heidelberg' }).click(); await says(page, '.home', 'Heidelberg'); await page.locator('.lock').waitFor(); await page.locator('.choices-cross .choice').first().click(); await says(page, '#crossing', 'There are traffic lights on'); assert.equal(await page.locator('[data-key=exists]').count(), 0); });
 await scene('tapping the map', { find: false }, async (page) => {
   const box = await page.locator('.rugmap-canvas').boundingBox(); let seen = '';
   for (let y = 60; y < box.height - 30 && !/km\/h|minute|no speed/.test(seen); y += 22) { await page.touchscreen.tap(195, box.y + y); await page.waitForTimeout(450); seen = await page.locator('.panel').innerText().catch(() => ''); }

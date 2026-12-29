@@ -1,5 +1,7 @@
 node_modules/
 dist/
+_site/
 *.pbf
 .DS_Store
 tests/browser/out/
+__pycache__/

@@ -18,23 +18,28 @@ export function cornerOf(world, crossing) {
 
 function look(world, crossing) {
   const { net, dist } = world, side = (r) => { for (let c = net.first[r], k = 0; k < net.roads[r].arms.length; k++, c++) if (dist[c] < Infinity) return k; return -1; };
-  const streets = streetsAt(net), names = new Set(crossing.names), here = net.roads[crossing.road]; let best = crossing.road, least = NEAR;
+  const streets = streetsAt(net), names = new Set(crossing.names), here = net.roads[crossing.road], near = [];
   net.roads.forEach((r, i) => {
-    const d = Math.hypot(r.x - here.x, r.y - here.y); if (d >= least || !streets.has(i) || !r.arms.length || mayCross(world.options.cross, r.control)) return;
+    const d = Math.hypot(r.x - here.x, r.y - here.y); if (d >= NEAR || !streets.has(i) || !r.arms.length || mayCross(world.options.cross, r.control)) return;
     if (names.size ? ![...r.names].some((n) => names.has(n)) : r.names.size) return;
     if (side(i) < 0 || ![...Array(r.arms.length).keys()].some((k) => dist[net.first[i] + k] === Infinity)) return;
-    best = i; least = d;
+    near.push([d, i]);
   });
-  const R = net.roads[best], k = side(best); if (k < 0) return null;
+  // the nearest corner where a crossing really opens something; if none does, the nearest corner; if there is no corner, the point itself
+  const tried = near.sort((a, b) => a[0] - b[0]).slice(0, 4).map(([, i]) => i).concat(crossing.road).map((i) => standAt(world, i, side(i), names, streets)).filter(Boolean);
+  return tried.find((c) => c.gain > 0 || c.opens.length) || tried[0] || null;
+}
+
+function standAt(world, r, k, names, streets) {
+  const { net } = world, R = net.roads[r]; if (k < 0) return null;
   // stand three metres into the child's own corner of the crossroads
   const a = R.arms[k].angle, b = R.arms[(k + 1) % R.arms.length].angle, mid = a + (((b - a + 2 * Math.PI) % (2 * Math.PI)) || 2 * Math.PI) / 2, from = net.proj.toLatLon(R.x + 3 * Math.cos(mid), R.y + 3 * Math.sin(mid));
-  const base = { ...world.options, extra: null }, before = worldAt(net, from, base), after = worldAt(net, from, { ...base, extra: new Set([best]) });
+  const base = { ...world.options, extra: null }, before = worldAt(net, from, base), after = worldAt(net, from, { ...base, extra: new Set([r]) });
   if (!before.ok || !after.ok) return null;
   before.places = placesIn(before, world.places || []); after.places = placesIn(after, world.places || []);
   const had = new Set(before.places.filter((p) => p.status === 'inside').map((p) => p.id)), opens = after.places.filter((p) => p.status === 'inside' && !had.has(p.id));
-  const all = [...R.names], road = all.find((n) => names.has(n)) || all[0] || '';
-  const corner = (streets.get(best) || []).find((n) => n !== road) || all.find((n) => n !== road) || '';
-  return { road: best, names: all, name: road, corner, ...net.proj.toLatLon(R.x, R.y), x: R.x, y: R.y, speed: R.speed, control: R.control, before, after, opens };
+  const all = [...R.names], road = all.find((n) => names.has(n)) || all[0] || '', corner = (streets.get(r) || []).find((n) => n !== road) || all.find((n) => n !== road) || '';
+  return { road: r, names: all, name: road, corner, ...net.proj.toLatLon(R.x, R.y), x: R.x, y: R.y, speed: R.speed, control: R.control, gain: after.hectares - before.hectares, before, after, opens };
 }
 
 // Named ordinary streets that meet a fast road, by point of the fast road.

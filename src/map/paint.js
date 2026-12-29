@@ -108,7 +108,7 @@ export function* paintRug(ctx, v, scene, dress, c, tex) {
   ctx.fillStyle = c.rug; flood(ctx, v);
   const wool = patternFor(ctx, tex.wool, s), waves = patternFor(ctx, tex.waves, s);
   const COLOUR = { grass: mix(c.rug, c.dark ? c.rugPark : '#ffffff', 0.18), park: c.rugPark, wood: c.rugWood, water: c.rugWater, sand: c.rugSand, play: c.rugSand, pitch: c.rugPitch, square: mix(c.rugStreet, c.rug, 0.35) };
-  const GROUNDS = { kindergarten: mix(c.rug, c.kinder, 0.42), primary: mix(c.rug, c.school, 0.4), school: mix(c.rug, c.school, 0.25) };
+  const pale = c.dark ? c.beyond : '#ffffff', GROUNDS = { kindergarten: mix(pale, c.kinder, 0.36), primary: mix(pale, c.school, 0.36), school: mix(pale, c.school, 0.2) };      // their own colour, so the whole ground helps to find them
   for (const a of scene.ground.areas) {
     if (!touches(a.box, box)) continue;
     ctx.fillStyle = COLOUR[a.kind] || GROUNDS[dress.kinds.get(a.id)] || GROUNDS.school; ctx.fill(a.path, 'evenodd');

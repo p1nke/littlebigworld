@@ -66,7 +66,7 @@ const SINGLE = `window.MLW_SINGLE_FILE = true;
   const real = window.fetch;
   window.fetch = (what, how) => {
     const id = /\\/demo\\/([\\w-]+)\\.json$/.exec(String(what.url || what)), box = id && document.getElementById('demo-' + id[1]);
-    if (!box) return real(what, how);
+    if (!box) return new URL(what.url || what, document.baseURI).protocol === 'file:' ? Promise.resolve(new Response(null, { status: 404 })) : real(what, how);      // no other files beside this one
     const bytes = Uint8Array.from(atob(box.textContent.trim()), (c) => c.charCodeAt(0));
     return Promise.resolve(new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')), { headers: { 'content-type': 'application/json' } }));
   };

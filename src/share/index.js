@@ -1,7 +1,7 @@
 // What people take away with them. Nothing here shows the home unless `showHome` is set. Why and how well: docs/PRIVACY-SHARING.md
 //
 //   await makeCard(world, { lang, theme, square, showStreets, showHome, map })   → canvas, with canvas.words = { alt, note, private }
-//   await makeChangeCard(world, crossing, { lang, theme, square, wide })         → canvas: today / with one crossing. Starts at the corner, not at the home
+//   await makeChangeCard(world, crossing, { lang, theme, square, wide })         → canvas: today / with one crossing. Starts at the corner, not at the home; null when the crossing adds nothing there
 //   makeLetter(world, crossing, { lang, senderName, city, wide })                → { subject, body }
 //   await shareCard(canvas, { blocked })                                         → 'sent' | 'saved' | 'shown' | 'cancelled'   (call it straight from a tap)
 //   await copyLetter(letter, { field })                                          → 'copied' | 'select'      mailto(letter, to) → link

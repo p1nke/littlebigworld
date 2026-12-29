@@ -77,6 +77,6 @@ export function straightWay(world, place) {
 function withCrossing(world, at) {
   const i = roadPointAt(world.net, at.x, at.y);
   if (i < 0) return world;
-  const roads = world.net.roads.slice(); roads[i] = { ...roads[i], control: 'signals' };
+  const roads = world.net.roads.slice(); for (const r of at.roads || [i]) roads[r] = { ...roads[r], control: 'signals' };      // a wide road has two halves
   return { ...world, net: { ...world.net, roads } };
 }
