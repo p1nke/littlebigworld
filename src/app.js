@@ -26,6 +26,8 @@ import { footView } from './ui/foot.js';
 import { waitView, WRONG } from './ui/wait.js';
 import { createPanel } from './ui/panel.js';
 import { walkText } from './ui/walk.js';
+import { dealView } from './ui/deal.js';
+import { cleanDeal, emptyDeal } from './ui/dealmodel.js';
 import { kidView, kidEntry } from './ui/kid.js';
 
 const GROW_MS = 2500, MORE_MS = 1500;                  // how long the map lets the colour spread: from nothing, and for ground that is added
@@ -38,7 +40,7 @@ const state = {
   mode: 'example', spot: null, asking: false,          // whose world
   world: null, base: null, tried: null, looking: false,// world is what is shown; base is the same without the crossing being tried
   options: cleanOptions(memory.get('options'), { limitM: DEFAULTS.limitM, cross: DEFAULTS.cross, fastFrom: DEFAULTS.fastFrom }),
-  corrections: cleanCorrections(memory.get('corrections')), selected: null, remembers: memory.lasts,
+  corrections: cleanCorrections(memory.get('corrections')), selected: null, remembers: memory.lasts, deal: emptyDeal(),
 };
 let explorer = null, map = null, turn = 0, stop = null, reach = Infinity, later = 0, tapped = null, lastDemo = demos[0].id;
 
@@ -55,10 +57,12 @@ const home = homeView({ onChange: () => { state.asking = true; update(); ask.foc
 const places = placesView({ onPlace: (id) => select(id), onFixCrossing: fixCrossingAt, routeOf: (p) => explorer.route(state.world, p, state.tried) });
 const crossing = crossingView({ onTry: tryOut, onExists: fixCrossingAt, onLetter: (c) => take.openLetter(c), canWrite: () => take.canWrite });
 const kid = kidView({ getMap: () => map, onOpen: () => { panel.close({ quietly: true }); if (state.tried) tryOut(null); map.showSigns(false); frameMap(); }, onClose: () => { map.showSigns(true); frameMap(); document.getElementById('kid-open').focus({ preventScroll: true }); } });
-const parts = [ask, home, answer, kidEntry(() => { if (map && state.world) kid.open(state.base); }), rulesView({ onChange: changeRules }), places, crossing, fixView({ onRoad: tapWay, onUndo: undo }), checksView(), take,
+const deal = dealView({ env, getMap: () => map, getOsm: () => explorer.osm, onOpen: () => { panel.close({ quietly: true }); if (state.tried) tryOut(null); if (state.selected) select(null); map.showSigns(false); frameMap(); }, onClose: () => { map.setMarks(null); map.showSigns(true); frameMap(); },
+  onChange: (d) => { state.deal = d; if (state.mode === 'home') memory.set('deal', { ...d, of: homeKey(state.spot) }); } });
+const parts = [ask, home, answer, kidEntry(() => { if (map && state.world) kid.open(state.base); }), rulesView({ onChange: changeRules }), places, crossing, fixView({ onRoad: tapWay, onUndo: undo }), checksView(), deal, take,
   footView({ env, onLanguage: (l) => { memory.set('lang', l); location.reload(); } })];
 document.body.prepend(h('a', { class: 'skip', href: '#answer-title', onclick: (e) => { e.preventDefault(); answer.big.tabIndex = -1; answer.big.focus(); } }, t('app.skip')),
-  h('main', { id: 'story' }, h('p', { class: 'brand' }, icon('house'), t('app.name')), parts.map((p) => p.el)), stage, panel.el, kid.el);
+  h('main', { id: 'story' }, h('p', { class: 'brand' }, icon('house'), t('app.name')), parts.map((p) => p.el)), stage, panel.el, kid.el, deal.over);
 function update() { document.body.classList.toggle('is-home', state.mode === 'home' && !state.asking); parts.forEach((p) => p.update(state)); }
 
 // the map keeps a small copy of the number, for as long as the big one is out of sight
@@ -66,6 +70,7 @@ new IntersectionObserver(([e]) => tag.classList.toggle('is-shown', !e.isIntersec
 function writeTag(n) { tag.hidden = !state.world; tagNumber.textContent = num(Math.max(1, n)); tagWords.textContent = t('app.answer.tag', { n: Math.max(1, n) }); }
 
 // ------------------------------------------------------------------------------------------------------------ opening a place
+const homeKey = (s) => `${s.lat},${s.lon}`;                   // stays on this device, only to notice that the home is another one
 const rules = () => ({ ...state.options, unsureIs: 'auto', overrides: overridesFrom(state.corrections) });
 
 function openDemo(id) {
@@ -86,6 +91,7 @@ async function open(spot, mode, load, homeOf, radiusOf) {
     const osm = await load(stop.signal); if (mine !== turn) return;
     wait.drawing(); const next = createExplorer(osm, homeOf(osm)); await next.build(rules()); if (mine !== turn) return;
     explorer = next; reach = radiusOf(osm);
+    const kept = mode === 'home' ? memory.get('deal') : null; state.deal = kept && kept.of === homeKey(spot) ? cleanDeal(kept) : emptyDeal();
     if (!explorer.world(rules()).ok) { explorer = null; wait.wrong('nowhere'); return; }
     if (mode === 'home') memory.set('home', cleanHome(spot));
     wait.done(); draw({ grow: true });
@@ -116,14 +122,14 @@ function draw({ grow = false, still = false } = {}) {
 }
 
 function startMap() {
-  map = createMap(mapBox, { onTapWay: (w) => (kid.isOpen ? w.cls !== 'slow' && kid.road() : tapWay(w)), onTapPlace: (p) => (kid.isOpen ? kid.go(p) : tapPlace(p.id)), onTapCrossing: (c) => kid.isOpen || tapCrossing(c), onPick: (s) => kid.isOpen || tapGround(s), reducedMotion: calm() });
+  map = createMap(mapBox, { onTapWay: (w) => (deal.isOpen ? deal.street(w) : kid.isOpen ? w.cls !== 'slow' && kid.road() : tapWay(w)), onTapPlace: (p) => (deal.isOpen ? deal.place(p) : kid.isOpen ? kid.go(p) : tapPlace(p.id)), onTapCrossing: (c) => kid.isOpen || deal.isOpen || tapCrossing(c), onPick: (s) => kid.isOpen || deal.isOpen || tapGround(s), reducedMotion: calm() });
   if (!env.links) for (const a of mapBox.querySelectorAll('a')) a.removeAttribute('href');
   frameMap(); window.addEventListener('resize', frameMap);
 }
 // In the child view the buttons lie over the map, so the world moves up out of their way.
 function frameMap() {
-  map.resize(); const low = kid.isOpen ? kid.el.querySelector('.kid-low').offsetHeight : 20;
-  map.fit('world', { padding: { top: kid.isOpen ? 64 : 40, bottom: low }, animate: false });
+  map.resize(); const low = document.querySelector('.kid:not([hidden]) .kid-low');
+  map.fit('world', { padding: { top: low ? 64 : 40, bottom: low?.offsetHeight ?? 20 }, animate: false });
 }
 
 // The best crossing and the things to check take a moment, so they come when the colour has settled.

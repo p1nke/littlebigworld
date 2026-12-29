@@ -10,6 +10,7 @@ import { readPalette, rgb } from './palette.js';
 import { texturesOf } from './textures.js';
 import { layoutOf, labelFor, createRoom } from './names.js';
 import { placeSprite, drawHome, drawSign, drawZebra, tintOf } from './icons.js';
+import { drawMarks } from './marks.js';
 import { drawWalker } from './walker.js';
 import { widthOf } from './roads.js';
 import { wayAt, markAt, signAt } from './hit.js';
@@ -32,11 +33,11 @@ export function createMap(element, on = {}) {
   canvas.setAttribute('role', 'application'); canvas.setAttribute('aria-label', t('map.label')); canvas.setAttribute('aria-describedby', help.id); hint.setAttribute('aria-hidden', 'true');
   foot.append(scale, credit); root.append(canvas, help, hint, foot); element.append(root);
 
-  const wantsCalm = matchMedia('(prefers-reduced-motion: reduce)'), night = matchMedia('(prefers-color-scheme: dark)');
+  const besideAt = (s) => Math.min(26, widthOf('fast', s) / 2 / s + 5), wantsCalm = matchMedia('(prefers-reduced-motion: reduce)'), night = matchMedia('(prefers-color-scheme: dark)');
   const calm = () => on.reducedMotion ?? wantsCalm.matches;
   let W = 0, H = 0, dpr = 1, family = 'sans-serif', theme = '', chosen = 'auto', colours, textures;
   let world = null, scene = null, dress = null, shape = null, layout = null, layoutAt = 0;
-  let cam = { x: 0, y: 0, s: 0.5 }, fitted = 'world', padding = {}, flight = null, slide = null, selection = null, picking = false, aim = false, walker = null, wantSigns = true;
+  let cam = { x: 0, y: 0, s: 0.5 }, fitted = 'world', padding = {}, flight = null, slide = null, selection = null, picking = false, aim = false, walker = null, wantSigns = true, marked = null;
   let sheet = null, job = null, overview = null, growth = null, frame = 0, busy = 0, dirty = true, gone = false;
 
   // ---- colours and size
@@ -132,6 +133,7 @@ export function createMap(element, on = {}) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = colours.beyond; ctx.fillRect(0, 0, canvas.width, canvas.height);
     if (!world) return;
     if (growth) drawGrowth(now); else { if (overview && !sheetCovers()) lay(ctx, overview, cam, W, H, dpr); if (sheet) lay(ctx, sheet, cam, W, H, dpr); }
+    if (marked) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.translate(W / 2 - cam.x * cam.s, H / 2 - cam.y * cam.s); drawMarks(ctx, marked, cam.s, besideAt(cam.s)); }
     const plan = layout; if (plan) drawTop(ctx, plan, { cam, w: W, h: H, ratio: dpr, c: colours, k: cam.s / layoutAt, front: growth?.front ?? Infinity, chosen: selection, home: true, signs: true, texts: growth ? growth.names : 1 });
     if (walker) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawWalker(ctx, (walker.x - cam.x) * cam.s + W / 2, (-walker.y - cam.y) * cam.s + H / 2, colours, walker, 1.5); }
     if (aim && document.activeElement === canvas) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.translate(W / 2, H / 2); const p = new Path2D('M-13 0H-4M4 0H13M0 -13V-4M0 4V13'); ctx.lineCap = 'round'; ctx.strokeStyle = colours.homeRing; ctx.lineWidth = 5; ctx.stroke(p); ctx.strokeStyle = colours.home; ctx.lineWidth = 2.2; ctx.stroke(p); }
@@ -281,7 +283,9 @@ export function createMap(element, on = {}) {
     // The little figure of the child view: { x, y, beat, left, still } or null.
     setWalker(next) { walker = next; dirty = true; wake(); },
     // Metres from the middle of a fast road to its pavement, as wide as the road is drawn right now.
-    get beside() { return Math.min(26, widthOf('fast', cam.s) / 2 / cam.s + 5); },
+    get beside() { return besideAt(cam.s); },
+    // The streets of a deal, from markLines(), or null.
+    setMarks(list) { marked = list; dirty = true; wake(); },
     showSigns(yes) { if (wantSigns === !!yes) return; wantSigns = !!yes; if (growth) endGrowth(); repaint(true); },
     setTheme(name) { chosen = name === 'dark' || name === 'light' ? name : 'auto'; if (growth) endGrowth(); dressUp(); },
     // 'world' = what they can reach, 'possible' = what they could reach if every road were easy to cross. `padding` = pixels covered by the page.
@@ -291,11 +295,12 @@ export function createMap(element, on = {}) {
     setPicking(yes) { picking = !!yes; canvas.style.cursor = picking ? 'crosshair' : ''; },
     resize,
     // A still picture. Private unless asked: no home, no names, and no suggested crossings, because those can sit right outside the door.
-    toCanvas({ width = 1200, height = 1200, labels = false, home = false, crossings = false, places = true, credit: signed = true, theme: name = theme, padding: p = {} } = {}) {
+    toCanvas({ width = 1200, height = 1200, labels = false, home = false, crossings = false, places = true, credit: signed = true, marks = null, theme: name = theme, padding: p = {} } = {}) {
       const el = canvasOf(width, height), g = el.getContext('2d', { alpha: false }); if (!world) return el;
       const ratio = clamp(Math.min(width, height) / 440, 0.5, 4), w = width / ratio, h = height / ratio, view = viewOf('world', w, h, p), v = { s: view.s, dpr: ratio, w: width, h: height, x: view.x - w / 2 / view.s, y: view.y - h / 2 / view.s }, kit = kitOf(name, ratio);
       drain(paintSketch(g, v, scene, kit.c, kit.tex)); drain(paintRug(g, v, scene, dress, kit.c, kit.tex)); drain(paintRoads(g, v, scene, dress, kit.c));
       const plan = layoutFor(v, { home, labels, signs: crossings }); if (!places) plan.marks = plan.marks.filter((m) => m.place.status === 'none'); drain(paintNames(g, v, plan, kit.c, family)); plan.s = v.s;
+      if (marks) { g.setTransform(ratio, 0, 0, ratio, 0, 0); g.translate(w / 2 - view.x * view.s, h / 2 - view.y * view.s); drawMarks(g, marks, view.s, besideAt(view.s)); }
       drawTop(g, plan, { cam: view, w, h, ratio, c: kit.c, k: 1, front: Infinity, chosen: null, home, signs: crossings, texts: places && labels ? 1 : 0 });
       if (signed) { g.setTransform(ratio, 0, 0, ratio, 0, 0); g.font = `10px ${family}`; g.textAlign = 'right'; g.textBaseline = 'alphabetic'; g.strokeStyle = kit.c.beyond; g.lineWidth = 4; g.fillStyle = kit.c.ink; g.strokeText(t('map.credit'), w - 8, h - 8); g.fillText(t('map.credit'), w - 8, h - 8); }
       kits.delete(name + ratio === theme + dpr ? '' : name + ratio); return el;

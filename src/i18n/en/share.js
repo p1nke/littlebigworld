@@ -44,6 +44,16 @@ export default {
   'print.speed': 'No speed on the map: {names}',
   'print.credit': 'My Little World. Map data © OpenStreetMap contributors.',
 
+  // the deal for the fridge
+  'deal.title': 'Our deal',
+  'deal.date': 'Date',
+  'deal.promise': 'We promise',
+  'deal.by': 'Home by {time}.',
+  'deal.child': 'Child',
+  'deal.grown': 'Grown-up',
+  'deal.again': 'We look at this again on',
+  'deal.alt': 'Our deal on one sheet: the map with the marked streets, the promises, and room for two names.',
+
   // the map to print and colour in
   'play.title': 'My little world',
   'play.owner': 'This map belongs to',
