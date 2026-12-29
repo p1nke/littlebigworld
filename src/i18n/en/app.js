@@ -55,6 +55,23 @@ export default {
   'field.extra': '{n} more with one new crossing',
   'field.all': '{n} if every road were easy to cross',
 
+  // the child view: for somebody who may not read yet, so short enough to be read aloud
+  'kid.open': 'Show it to your child',
+  'kid.leave': 'For grown-ups',
+  'kid.voice': 'Read aloud',
+  'kid.where': 'Where do you want to go?',
+  'kid.hello': 'This is your little world. Where do you want to go?',
+  'kid.nothing': 'This is your little world.',
+  'kid.behind': '{place}, behind a fast road',
+  'kid.wait.signals': 'Stop! Wait for the green light.',
+  'kid.wait.marked': 'Stop! Look left and right.',
+  'kid.wait.none': 'Stop! Look left and right.',
+  'kid.green': 'Green. Look, and walk.',
+  'kid.there': '{place}! About {n} steps.',
+  'kid.blocked': 'Stop! A fast road. Only with a grown-up.',
+  'kid.road': 'That is a fast road. Stop there.',
+  'kid.lost': 'The map does not know the way.',
+
   // the rules
   'rules.title': 'Your rules',
   'rules.far': 'How far they may walk',

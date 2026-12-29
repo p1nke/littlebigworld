@@ -52,12 +52,13 @@ export function createExplorer(osm, home, pause = breathe) {
 
 // The shortest walk if every road were easy to cross, read back from the distances the engine already has.
 // For a place that is cut off, this is the walk a child would want to take, so the road on it is the one in the way.
-export function straightWay(world, place) {
-  const { net, distIfSafe: far } = world;
+// With the child's own distances (`world.dist`) it is the shortest walk their rules allow.
+export function straightWay(world, place, far = world.distIfSafe) {
+  const { net } = world;
   let p = -1;
   for (const g of place.gates || []) if (far[g] < Infinity && (p < 0 || far[g] < far[p])) p = g;
   if (p < 0) return null;
-  const metres = Math.round(far[p]), crosses = [], line = [[net.x[p], net.y[p]]];
+  const metres = Math.round(far[p]), crosses = [], line = [[net.x[p], net.y[p]]], points = [p];
   while (far[p] > 0) {
     let next = -1;
     for (let e = net.head[p]; e < net.head[p + 1]; e++) if (Math.abs(far[net.to[e]] + net.len[e] - far[p]) < 0.02) { next = net.to[e]; break; }
@@ -68,9 +69,9 @@ export function straightWay(world, place) {
       if (next < 0) return null;
       crosses.push({ x: R.x, y: R.y, names: [...R.names], speed: R.speed, control: R.control });
     } else line.push([net.x[next], net.y[next]]);
-    p = next;
+    p = next; points.push(p);
   }
-  return { metres, line: line.reverse(), crosses: crosses.reverse() };
+  return { metres, line: line.reverse(), crosses: crosses.reverse(), points: points.reverse() };      // points = the same walk as numbers in the network
 }
 
 // The same world, but with traffic lights where the new crossing would be, so the walk uses it.

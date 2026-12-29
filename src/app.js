@@ -26,6 +26,7 @@ import { footView } from './ui/foot.js';
 import { waitView, WRONG } from './ui/wait.js';
 import { createPanel } from './ui/panel.js';
 import { walkText } from './ui/walk.js';
+import { kidView, kidEntry } from './ui/kid.js';
 
 const GROW_MS = 2500, MORE_MS = 1500;                  // how long the map lets the colour spread: from nothing, and for ground that is added
 const env = lookAround(), memory = createMemory(), demos = listDemos();
@@ -53,10 +54,11 @@ const ask = askView({ env, demos, onHome: openHome, onBack: () => { state.asking
 const home = homeView({ onChange: () => { state.asking = true; update(); ask.focus(); }, onForget: forget });
 const places = placesView({ onPlace: (id) => select(id), onFixCrossing: fixCrossingAt, routeOf: (p) => explorer.route(state.world, p, state.tried) });
 const crossing = crossingView({ onTry: tryOut, onExists: fixCrossingAt, onLetter: (c) => take.openLetter(c), canWrite: () => take.canWrite });
-const parts = [ask, home, answer, rulesView({ onChange: changeRules }), places, crossing, fixView({ onRoad: tapWay, onUndo: undo }), checksView(), take,
+const kid = kidView({ getMap: () => map, onOpen: () => { panel.close({ quietly: true }); if (state.tried) tryOut(null); map.showSigns(false); frameMap(); }, onClose: () => { map.showSigns(true); frameMap(); document.getElementById('kid-open').focus({ preventScroll: true }); } });
+const parts = [ask, home, answer, kidEntry(() => { if (map && state.world) kid.open(state.base); }), rulesView({ onChange: changeRules }), places, crossing, fixView({ onRoad: tapWay, onUndo: undo }), checksView(), take,
   footView({ env, onLanguage: (l) => { memory.set('lang', l); location.reload(); } })];
 document.body.prepend(h('a', { class: 'skip', href: '#answer-title', onclick: (e) => { e.preventDefault(); answer.big.tabIndex = -1; answer.big.focus(); } }, t('app.skip')),
-  h('main', { id: 'story' }, h('p', { class: 'brand' }, icon('house'), t('app.name')), parts.map((p) => p.el)), stage, panel.el);
+  h('main', { id: 'story' }, h('p', { class: 'brand' }, icon('house'), t('app.name')), parts.map((p) => p.el)), stage, panel.el, kid.el);
 function update() { document.body.classList.toggle('is-home', state.mode === 'home' && !state.asking); parts.forEach((p) => p.update(state)); }
 
 // the map keeps a small copy of the number, for as long as the big one is out of sight
@@ -114,9 +116,14 @@ function draw({ grow = false, still = false } = {}) {
 }
 
 function startMap() {
-  map = createMap(mapBox, { onTapWay: tapWay, onTapPlace: (p) => tapPlace(p.id), onTapCrossing: tapCrossing, onPick: tapGround, reducedMotion: calm() });
+  map = createMap(mapBox, { onTapWay: (w) => (kid.isOpen ? w.cls !== 'slow' && kid.road() : tapWay(w)), onTapPlace: (p) => (kid.isOpen ? kid.go(p) : tapPlace(p.id)), onTapCrossing: (c) => kid.isOpen || tapCrossing(c), onPick: (s) => kid.isOpen || tapGround(s), reducedMotion: calm() });
   if (!env.links) for (const a of mapBox.querySelectorAll('a')) a.removeAttribute('href');
-  const pad = () => map.fit('world', { padding: { top: 40, bottom: 20 }, animate: false }); pad(); window.addEventListener('resize', pad);
+  frameMap(); window.addEventListener('resize', frameMap);
+}
+// In the child view the buttons lie over the map, so the world moves up out of their way.
+function frameMap() {
+  map.resize(); const low = kid.isOpen ? kid.el.querySelector('.kid-low').offsetHeight : 20;
+  map.fit('world', { padding: { top: kid.isOpen ? 64 : 40, bottom: low }, animate: false });
 }
 
 // The best crossing and the things to check take a moment, so they come when the colour has settled.

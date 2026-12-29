@@ -74,6 +74,11 @@ async function useIt(seen) {
   await step('a map to print and colour in', async () => {
     await click('#take-play'); await page.waitForSelector('.desk .sheet', { timeout: 20000 }); const [w, h, dark] = await page.evaluate(() => { const i = document.querySelector('.desk .sheet'), c = document.createElement('canvas'); c.width = 200; c.height = Math.round((200 * i.naturalHeight) / i.naturalWidth); const g = c.getContext('2d'); g.drawImage(i, 0, 0, c.width, c.height); const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (d[k] < 160) n++; return [i.naturalWidth, i.naturalHeight, n / (d.length / 4)]; });
     must(Math.abs(Math.max(w, h) / Math.min(w, h) - 1.414) < 0.01, `${w} by ${h} is not an A4 shape`); must(dark > 0.02 && dark < 0.4, `${Math.round(dark * 100)}% of the sheet is dark`); await click('.desk > .round'); return `${w} by ${h}`; });
+  await step('the child view: a figure walks to a place, and stops at a road it may not cross', async () => {
+    await click('#kid-open'); await page.waitForSelector('.kid-place'); const says = (q) => page.waitForFunction((r) => new RegExp(r).test(document.querySelector('.kid-says').textContent), q, { timeout: 25000 });
+    must((await page.locator('main').isVisible()) === false, 'the page for grown-ups is still there'); const before = await picture(); await page.locator('.kid-place').first().click(); await says('steps'); must((await picture()) !== before, 'the figure did not move');
+    const cut = page.locator('.kid-place[aria-label*="behind"]'); if (await cut.count()) { await cut.first().click(); await says('grown-up'); }
+    await page.locator('#kid-leave').click(); must(await page.locator('main').isVisible(), 'no way back'); });
   await step('day and night look different', async () => {
     const colour = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor), day = await colour(), map = await picture();
     await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(700); must((await colour()) !== day, 'the page keeps its colour'); must((await picture()) !== map, 'the map keeps its colours');
