@@ -31,7 +31,7 @@ export function dealView({ env, getMap, getOsm, onOpen, onClose, onChange }) {
     try {
       const { makeDealSheet, printPicture } = await parts(), made = await makeDealSheet(state.base, deal, { map: getMap(), osm: getOsm(), lang: lang() }), blob = await new Promise((ok) => made.toBlob(ok, 'image/png')); if (mine !== turn) return; address = URL.createObjectURL(blob);
       const save = env.save && h('a', { class: 'plate', href: address, download: 'our-deal.png' }, t('app.take.save'));
-      swap(box, h('div', { class: 'desk' }, h('img', { class: 'sheet', src: address, alt: made.words.alt }), h('p', {}, h('strong', {}, t('app.take.playPrivate'))), h('p', { class: 'desk-do' }, env.print && h('button', { class: 'sign', type: 'button', onclick: () => printPicture(made, made.words.alt) }, t('app.take.print')), save), !save && h('p', { class: 'fine' }, t(env.touch ? 'app.take.hold' : 'app.take.rightClick')))); announce(made.words.alt);
+      swap(box, h('div', { class: 'desk' }, h('p', { class: 'desk-do' }, env.print && h('button', { class: 'sign', type: 'button', onclick: () => printPicture(made, made.words.alt) }, t('app.take.print')), save), !save && h('p', { class: 'fine' }, t(env.touch ? 'app.take.hold' : 'app.take.rightClick')), h('img', { class: 'sheet', src: address, alt: made.words.alt }), h('p', {}, h('strong', {}, t('app.take.playPrivate'))))); box.scrollIntoView({ block: 'start' }); announce(made.words.alt);
     } catch (e) { console.error(e); if (mine === turn) swap(box, h('p', {}, t('app.take.failed'))); }
   }
 

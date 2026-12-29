@@ -1,49 +1,5 @@
-// Words on the picture, the before-and-after card, the printed page, and the plain warnings beside the choices.
+// Words on the two sheets to print: our deal, and the map to colour in.
 export default {
-  name: 'My Little World',
-  'card.about': { one: 'About {n} football pitch', other: 'About {n} football pitches' },
-  'card.rule.none': 'That is how much a child can roam on foot here, up to {metres} m, without crossing a fast road.',
-  'card.rule.signals': 'That is how much a child can roam on foot here, up to {metres} m, crossing fast roads only at traffic lights.',
-  'card.rule.marked': 'That is how much a child can roam on foot here, up to {metres} m, crossing fast roads only at lights or zebra crossings.',
-  'card.rule.anywhere': 'That is how much a child can roam on foot here, up to {metres} m, when every road may be crossed.',
-  'card.held': { one: '{n} fast road holds them in.', other: '{n} fast roads hold them in.' },
-  'card.heldBy': 'What holds them in: {roads}.',
-  'card.free': 'No fast road holds them in.',
-  'card.noteSpot': 'Drawn from a spot in the neighbourhood, not from the home.',
-  'card.noteDrawing': 'The picture is just a drawing. It is not the real shape.',
-  'card.noteHome': 'This picture shows the home.',
-  'card.pitch': 'one football pitch',
-
-  'change.title': 'What one crossing could change',
-  'change.now': 'Today',
-  'change.then': 'With a crossing here',
-  'change.pitches': { one: '{n} football pitch', other: '{n} football pitches' },
-  'change.rule': 'How far a child can walk from this spot, up to {metres} m.',
-  'change.opens': 'It would open the way to:',
-  'change.more': { one: 'and {n} more', other: 'and {n} more' },
-  'change.gain': '{km} km of streets would gain a walk to a playground, kindergarten or primary school.',
-
-  'private.spot': 'Your home is not in this picture. It is drawn from a spot nearby, and the homes around that spot all get the same picture. Somebody who tries hard could still find out which neighbourhood it is.',
-  'private.drawing': 'The real shape could lead to your home here, because too few homes would share it. So this is only a drawing, with rough numbers.',
-  'warn.streets': 'With streets and road names, anybody can find your neighbourhood. Your home is still not marked.',
-  'warn.home': 'This shows where your child lives. Send it only to people who know that already.',
-
-  save: 'Save the picture',
-  hold: 'Press and hold the picture to save it.',
-  rightClick: 'Right-click the picture to save it.',
-  close: 'Close',
-  copyByHand: 'Copying is blocked here. Select the text and copy it yourself.',
-
-  'print.title': 'How far a child can roam from here',
-  'print.size': 'Size',
-  'print.inside': 'Within reach, no fast road in the way',
-  'print.cut': 'Near enough, but a fast road is in the way',
-  'print.nothing': 'Nothing on the map',
-  'print.checks': 'Please check on the spot',
-  'print.checksLead': 'The map can be old or wrong. Walk it together first.',
-  'print.speed': 'No speed on the map: {names}',
-  'print.credit': 'My Little World. Map data © OpenStreetMap contributors.',
-
   // the deal for the fridge
   'deal.title': 'Our deal',
   'deal.date': 'Date',

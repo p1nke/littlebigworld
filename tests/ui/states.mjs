@@ -64,9 +64,9 @@ await scene('rules by keyboard', { find: false }, async (page) => {
   await page.locator('.rules summary').click(); await page.locator('.choices-fast .choice').last().click(); await page.waitForTimeout(1500); assert.ok(await page.isChecked('input[name=rule-fast][value="60"]'));
 });
 await scene('a longer walk fetches more map', {}, async (page, { asked }) => { await says(page, '.home', 'Musterweg 1'); await page.locator('.lock').waitFor(); await tab(page, 'rules'); await page.focus('#rule-far'); await page.keyboard.press('End'); await says(page, '.rule-says', '1,500 m'); await page.locator('.lock').waitFor(); assert.equal(asked.length, 3); });
-await scene('picture and letter', { find: false }, async (page) => {
-  await page.locator('#crossing .cross-adds .road').first().waitFor(); const road = await page.locator('#crossing .cross-adds .road').first().innerText(), button = page.locator('.take button', { hasText: 'Make a picture' }); await tab(page, 'share'); await button.waitFor();
-  await button.click(); await page.locator('.desk img').waitFor(); assert.ok(await page.locator('.desk img').evaluate((i) => i.naturalWidth > 300));
+await scene('drawing and letter', { find: false }, async (page) => {
+  await page.locator('#crossing .cross-adds .road').first().waitFor(); const road = await page.locator('#crossing .cross-adds .road').first().innerText(), button = page.locator('.take button', { hasText: 'colour in' }); await tab(page, 'share'); await button.waitFor();
+  await button.click(); await page.locator('.desk img').waitFor(); assert.ok(await page.locator('.desk img').evaluate((i) => i.naturalWidth > 1600)); assert.ok(await page.locator('.desk .sign').evaluate((b) => { const r = b.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; }), 'Print is out of sight');
   await page.locator('.take button', { hasText: 'council' }).click(); await page.locator('#letter-body').waitFor(); assert.match(await page.inputValue('#letter-body'), new RegExp(road));
   await page.fill('#letter-body', 'my own words'); await page.fill('#letter-name', 'Kim'); assert.equal(await page.inputValue('#letter-body'), 'my own words');
 });
