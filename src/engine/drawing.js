@@ -96,7 +96,7 @@ function separateLevels(ways, pts) {
 function joinLooseEnds(ways, pts) {
   const arms = new Map(), place = new Map(); let n = 0;
   for (const w of ways) for (const r of w.runs) for (const p of [r[0], r[r.length - 1]]) {
-    const k = w.level.kind + w.level.z + ',' + Math.round(pts.x[p] * 20) + ',' + Math.round(pts.y[p] * 20), q = place.get(k); if (q === undefined) place.set(k, p); else pts.unite(q, p);
+    const k = (Math.round(pts.x[p] * 20) + 4e6) * 8e6 + Math.round(pts.y[p] * 20) + 4e6 + (w.level.z + (w.level.kind ? 0.5 : 0)) / 64, q = place.get(k); if (q === undefined) place.set(k, p); else pts.unite(q, p);
   }
   const roads = ways.filter((w) => w.cls === 'fast' || w.cls === 'motorway'), segs = [];
   for (const w of roads) for (const r of w.runs) for (let i = 1; i < r.length; i++) { const a = pts.real(r[i - 1]), b = pts.real(r[i]); segs.push([pts.x[a], pts.y[a], pts.x[b], pts.y[b], a, b, w, r, i]); arms.set(a, (arms.get(a) || 0) + 1); arms.set(b, (arms.get(b) || 0) + 1); }
@@ -130,7 +130,8 @@ function meetWhereTheyCross(ways, pts) {
   for (const w of ways) for (const r of w.runs) for (let i = 1; i < r.length; i++, seg++) {
     const a = real(r[i - 1]), b = real(r[i]); if (a === b) continue;
     const ax = x[a], ay = y[a], bx = x[b], by = y[b], pad = 2 * TOUCH;
-    for (const h of grid.along(Math.min(ax, bx) - pad, Math.min(ay, by) - pad, Math.max(ax, bx) + pad, Math.max(ay, by) + pad)) {
+    const close = grid.along(Math.min(ax, bx) - pad, Math.min(ay, by) - pad, Math.max(ax, bx) + pad, Math.max(ay, by) + pad); if (!close.length) continue;
+    for (const h of close) {
       if (w.cls !== 'slow' && h[7] <= seg) continue;                       // every pair once
       const ends = [a, b, h[4], h[5]], o = h[6]; if ((a === h[4] && b === h[5]) || (a === h[5] && b === h[4])) continue;
       if (w.wall && o.wall) continue;

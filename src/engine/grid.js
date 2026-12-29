@@ -35,7 +35,7 @@ export function segmentGrid(segs, size = 60) {
   return {
     // every segment that might touch the box around the line a–b
     along(ax, ay, bx, by) {
-      const out = [], xa = Math.min(ax, bx), xb = Math.max(ax, bx), ya = Math.min(ay, by), yb = Math.max(ay, by); turn++;
+      const xa = Math.min(ax, bx), xb = Math.max(ax, bx), ya = Math.min(ay, by), yb = Math.max(ay, by), out = []; turn++;
       table.each(xa, ya, xb, yb, (n) => { if (stamp[n] === turn) return; stamp[n] = turn; const s = segs[n]; if ((s[0] < xa && s[2] < xa) || (s[0] > xb && s[2] > xb) || (s[1] < ya && s[3] < ya) || (s[1] > yb && s[3] > yb)) return; out.push(s); });
       return out;
     },

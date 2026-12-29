@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Take the homes out of an OpenStreetMap .osm.pbf file, as far as the map can tell a home from a shed.
 
-  python3 -I tools/homes.py city.osm.pbf homes.json --name "Leipzig" --date "about 2016"
+  python3 -I tools/homes.py city.osm.pbf homes.json --name "Leipzig" --date "about 2014"
 
 The map draws buildings, not families. This is how a building gets kept:
 

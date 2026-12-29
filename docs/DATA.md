@@ -57,9 +57,9 @@ Cut with `python3 -I tools/extract.py <file.osm.pbf> <lat> <lon> <metres> demo/<
 
 | id | lat, lon, metres | Source | Map from |
 |---|---|---|---|
-| leipzig-suedvorstadt | 51.31569 12.37751 1300 | GraphHopper test file | about 2016 |
-| leipzig-south | 51.28064 12.36296 1300 | same | about 2016 |
-| leipzig-loessnig | 51.29782 12.38790 1300 | same | about 2016 |
+| leipzig-suedvorstadt | 51.31569 12.37751 1300 | GraphHopper test file | about 2014 |
+| leipzig-south | 51.28064 12.36296 1300 | same | about 2014 |
+| leipzig-loessnig | 51.29782 12.38790 1300 | same | about 2014 |
 | utrecht | 52.09521 5.12865 1300 | Valhalla test file | October 2015 |
 | heidelberg | 49.40568 8.68295 1300 | openrouteservice test file | about 2017, estimated from its newest object numbers |
 | helsinki-kallio | 60.18706 24.94653 1100 | r5py sample data | March 2022, streets only |
