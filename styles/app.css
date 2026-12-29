@@ -282,6 +282,8 @@ input[type='time'] { min-height: 52px; padding: 8px 14px; border: 2px solid var(
 @media (forced-colors: active) { .choice:has(:checked), .answer-pick.is-on { outline: 3px solid Highlight; outline-offset: -4px; } }
 
 /* one drawing on paper, and nothing of the page around it */
+.desk { scroll-margin-top: calc(clamp(236px, 44svh, 460px) + 90px); } #deal-sheet { scroll-margin-top: calc(clamp(236px, 44svh, 460px) + 90px); }
+@media (min-width: 900px), (min-width: 640px) and (max-height: 500px) { .desk, #deal-sheet { scroll-margin-top: 90px; } }
 .desk .sheet { border: 1px solid var(--line); background: #fff; }
 .print-picture { display: none; }
 @media print {

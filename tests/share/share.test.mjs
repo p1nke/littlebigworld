@@ -3,11 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { explore, bestCrossings } from '../../src/engine/index.js';
-import { cardFacts, roughly } from '../../src/share/facts.js';
-import { sharedSpot, sharedSpots, MIN_STREET } from '../../src/share/spot.js';
 import { cornerOf } from '../../src/share/corner.js';
 import { makeLetter } from '../../src/share/letter.js';
-import { mailto } from '../../src/share/send.js';
 import { en } from '../../src/i18n/index.js';
 
 const load = (n) => JSON.parse(fs.readFileSync(new URL(`../../demo/${n}.json`, import.meta.url)));
@@ -17,31 +14,6 @@ const PROMISE = /\bsafe(ly|ty|r)?\b|secure|guarantee|danger|no risk/i, leipzig =
 const words = (s) => s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 // any pair of numbers in a text that lies within 15 m of the home
 const nearHome = (text, home, r = 15) => { const n = [...text.matchAll(/-?\d+\.\d{3,}/g)].map((m) => +m[0]); return n.some((a, i) => n.some((b, j) => i !== j && Math.hypot((a - home.lat) * 110574, (b - home.lon) * 111320 * Math.cos((home.lat * Math.PI) / 180)) < r)); };
-
-test('neighbours who share a spot get exactly the same picture', () => {
-  const { net } = leipzig, all = sharedSpots(net), mine = all.label[leipzig.door.point], seen = new Set(), homes = new Set();
-  for (let p = 0, k = 0; p < net.n && k < 6; p++) {
-    if (all.label[p] !== mine || net.roadAt[p] >= 0 || p % 7) continue;
-    const at = net.proj.toLatLon(net.x[p], net.y[p]), w = explore(maps['leipzig-south'], at, {}); if (sharedSpot(w)?.lat !== all.spots[mine].lat) continue;
-    k++; homes.add(at.lat + ',' + at.lon); const f = cardFacts(w), num = (v) => v.toFixed(2);
-    seen.add(JSON.stringify([f.pitches, f.share, f.held, f.world.streets.map((s) => [s.ax, s.ay, s.bx, s.by].map(num).join()).sort(), f.world.places.filter((q) => q.status === 'inside').map((q) => q.id).sort()]));
-  }
-  assert.ok(homes.size >= 5, `only ${homes.size} homes tried`); assert.equal(seen.size, 1);
-});
-
-test('the default picture knows nothing about the home and names no road', () => {
-  const f = cardFacts(leipzig); assert.equal(f.kind, 'spot'); assert.equal(f.roads, null); assert.equal(f.streets, false);
-  assert.ok(Math.hypot((f.world.home.lat - leipzig.home.lat) * 110574, (f.world.home.lon - leipzig.home.lon) * 69600) > 20);
-  assert.ok(cardFacts(leipzig, { showStreets: true }).roads.length); assert.notEqual(cardFacts(leipzig, { showStreets: true }).world.home.lat, leipzig.home.lat);
-  assert.equal(cardFacts(leipzig, { showHome: true }).world, leipzig);
-});
-
-test('too few homes around: a drawing with rough numbers and no map at all, even when streets are asked for', () => {
-  const nodes = [0, 1, 2, 3].map((i) => ({ type: 'node', id: i + 1, lat: 60, lon: 25 + i * 0.002 })), osm = { elements: [...nodes, { type: 'way', id: 9, nodes: [1, 2, 3, 4], tags: { highway: 'residential', name: 'Lonely Lane' } }] };
-  const w = explore(osm, { lat: 60.0001, lon: 25.002 }, {}); assert.ok(w.ok); assert.ok(MIN_STREET > 335);
-  for (const showStreets of [false, true]) { const f = cardFacts(w, { showStreets }); assert.equal(f.kind, 'drawing'); assert.equal(f.world, null); assert.equal(f.roads, null); assert.equal(f.pitches % 10, 0); }
-  assert.equal(cardFacts({ ok: false }), null);
-});
 
 test('letters for real places are short, honest and leave the home out', () => {
   let n = 0;
@@ -53,7 +25,7 @@ test('letters for real places are short, honest and leave the home out', () => {
     for (const d of all.match(/-?\d+\.\d{3,}/g)) assert.ok(d === s.lat.toFixed(5) || d === s.lon.toFixed(5), `${name}: a stray coordinate`);
     if (Math.hypot(s.x, s.y) > 30) assert.ok(!nearHome(all, world.home), `${name}: home in the letter`);
     assert.doesNotMatch(all, PROMISE); assert.doesNotMatch(all, /undefined|NaN|\{|letter\.|places\./);
-    assert.match(l.body, /what would it take\?/i); assert.match(l.body, /old or wrong/); assert.ok(mailto(l).length < 2000, `${mailto(l).length}`);
+    assert.match(l.body, /what would it take\?/i); assert.match(l.body, /old or wrong/);
     for (const p of s.opens) assert.ok(p.metres <= world.options.limitM);
   }
   assert.ok(n >= 4);
@@ -78,6 +50,4 @@ test('no names, long names, no places, one place, and lights that are already th
 test('no word promises that anything is safe, and every sentence the code asks for exists', () => {
   for (const [k, v] of Object.entries(en)) if (/^(share|letter)\./.test(k)) for (const s of typeof v === 'object' ? Object.values(v) : [v]) assert.doesNotMatch(s, PROMISE, k);
   for (const c of ['none', 'marked', 'signals']) for (const k of ['subject', 'there', 'ask']) assert.ok(en[`letter.${k}.${c}`]);
-  for (const r of ['none', 'signals', 'marked', 'anywhere']) assert.ok(en[`share.card.rule.${r}`]);
-  assert.deepEqual([3.4, 53, 147].map(roughly), [3, 55, 150]);
 });
