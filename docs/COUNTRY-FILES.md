@@ -27,7 +27,7 @@ python3 tools/country.py hr croatia-latest.osm.pbf --poly croatia.poly --out map
 npm run build        # takes maps/ along into dist/site
 ```
 
-`docs/country-files-workflow.yml` is meant to do this on GitHub once a month: make the files, build the website and put both on a branch called `site`, which Vercel then shows. **It is not switched on.** It needs the owner's yes, because it may write to the repository. To switch it on, move it to `.github/workflows/country-files.yml` and press "Run workflow".
+`.github/workflows/country-files.yml` does this on GitHub once a month: it makes the files, builds the website and puts both on a branch called `site`, which Vercel can then show. The owner agreed to it on 29 December 2026. It writes to that branch and to nothing else. To run it at once: Actions, "Make the country files", "Run workflow".
 
 ## What we know about size
 
