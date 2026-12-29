@@ -30,7 +30,7 @@ Not yet, or not certain:
 
 - **Your own address** uses free map services. They can be slow or busy, and one of the two covers only Europe.
 - **Real phones.** Tested in Chrome on a computer that pretends to be a phone, not on a real Android phone or iPhone.
-- **Parent alarm.** An experiment, not something you can use. What is possible, and what is right, is in [docs/GUARDIAN.md](docs/GUARDIAN.md).
+- **Parent alarm.** Tested by simulation and dropped: it could not tell in time. The record is in [docs/GUARD-LAB.md](docs/GUARD-LAB.md).
 
 ## Where the maps come from
 

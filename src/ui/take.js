@@ -1,4 +1,4 @@
-// Ways out: a picture to send, a letter to the council, and the parent alarm. All of it stays in the page until the parent sends it.
+// Ways out: a picture to send, and a letter to the council. All of it stays in the page until the parent sends it.
 import { t, lang } from '../i18n/index.js';
 import { h, swap, announce } from './dom.js';
 import { icon } from './icons.js';
@@ -12,9 +12,7 @@ export function takeView({ env, getMap }) {
   const desk = h('div', { class: 'desk', id: 'desk', tabindex: '-1', hidden: true });
   const picture = way('picture', 'app.take.picture', 'app.take.pictureHint', openPicture), letter = way('letter', 'app.take.letter', 'app.take.letterHint', () => openLetter());
   const none = h('p', { class: 'fine' }, t('app.take.letterNone'));
-  const words = h('span', {}, h('strong', {}, t('app.take.alarm')), ' ', h('em', { class: 'tag-try' }, t('app.take.alarmTag')), h('span', { class: 'alarm-hint' }, t(env.links ? 'app.take.alarmSoon' : 'app.take.alarmPreview')));
-  const alarm = h('div', { class: 'take-way is-off' }, icon('bell'), words);
-  const el = h('section', { class: 'take', id: 'take', 'aria-labelledby': 'take-title' }, h('h2', { id: 'take-title' }, t('app.take.title')), picture, letter, none, desk, alarm);
+  const el = h('section', { class: 'take', id: 'take', 'aria-labelledby': 'take-title' }, h('h2', { id: 'take-title' }, t('app.take.title')), picture, letter, none, desk);
   let state = null, turn = 0, address = '', ready = false, asked = false;
 
   function way(mark, title, hint, onclick) { return h('button', { class: 'take-way', type: 'button', onclick }, icon(mark), h('span', {}, h('strong', {}, t(title)), h('span', {}, t(hint)))); }
