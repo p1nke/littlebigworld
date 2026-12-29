@@ -18,7 +18,7 @@ export async function build({ root, out, esbuild }) {
   const made = (r, test) => Object.keys(r.metafile.outputs).map((f) => basename(f)).find((f) => test.test(f)), app = made(js, /^app-.*\.js$/), style = made(css, /^style-.*\.css$/), font = made(css, /^andika-latin-700-normal-.*\.woff2$/);
   const maps = existsSync(join(root, 'maps')) ? readdirSync(join(root, 'maps')).filter((c) => existsSync(join(root, 'maps', c, 'index.json'))).sort() : [];       // the countries we have files for
   if (!app || !style) throw new Error('esbuild made no app or no style file.');
-  html = html.replace(/\s*<link rel="stylesheet" href="[^"]+">/g, '').replace(/assets\/fonts\/andika-latin-700-normal\.woff2/, `a/${font}`).replace('</head>', `  <link rel="stylesheet" href="a/${style}">\n  <meta name="mlw-packed" content="yes">\n${maps.length ? `  <meta name="mlw-maps" content="${maps.join(' ')}">\n` : ''}</head>`).replace('src="src/app.js"', `src="a/${app}"`);
+  html = html.replace(/\s*<link rel="stylesheet" href="[^"]+">/g, '').replace(/assets\/fonts\/andika-latin-700-normal\.woff2/, `a/${font}`).replace('</head>', `  <link rel="stylesheet" href="a/${style}">\n  <meta name="lbw-packed" content="yes">\n${maps.length ? `  <meta name="lbw-maps" content="${maps.join(' ')}">\n` : ''}</head>`).replace('src="src/app.js"', `src="a/${app}"`);
   if (html.includes('src/')) throw new Error('index.html still points into src/.');
   writeFileSync(join(out, 'index.html'), html);
   for (const f of AS_THEY_ARE) if (existsSync(join(root, f))) cpSync(join(root, f), join(out, f), { recursive: true });

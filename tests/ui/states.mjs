@@ -53,7 +53,7 @@ await scene('countryside, one road', { map: oneRoad }, async (page) => { await s
 await scene('location refused', { find: false }, async (page) => { await page.click('.ask-more > .quiet'); await says(page, '.ask-note', 'did not share'); });
 await scene('location given', { find: false, context: { permissions: ['geolocation'], geolocation: { longitude: HOME[0], latitude: HOME[1] } } }, async (page) => { await page.click('.ask-more > .quiet'); await says(page, '.home', 'Mitte, Testdorf'); await says(page, '.answer', "Your child's"); });
 await scene('storage blocked', { before: (p) => p.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); }) }, async (page) => { await says(page, '.home', 'does not let the page remember'); await page.locator('.wait').waitFor({ state: 'hidden' }); });
-await scene('preview', { find: false, before: (p) => p.addInitScript(() => { window.MLW_PREVIEW = true; }) }, async (page, { asked }) => {
+await scene('preview', { find: false, before: (p) => p.addInitScript(() => { window.LBW_PREVIEW = true; }) }, async (page, { asked }) => {
   await says(page, '.ask', 'only these example places'); assert.equal(await page.locator('#ask-text').count(), 0); assert.equal(await page.locator('main a:not([href^="#"])').count(), 0, 'dead links');
   await page.locator('.examples a', { hasText: 'Utrecht' }).click(); await says(page, '.home', 'Utrecht'); await page.locator('.lock').waitFor(); assert.equal(asked.length, 0);
 });

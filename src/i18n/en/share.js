@@ -11,7 +11,7 @@ export default {
   'deal.alt': 'Our deal on one sheet: the map with the marked streets, the promises, and room for two names.',
 
   // the map to print and colour in
-  'play.title': 'My little world',
+  'play.title': 'My little big world',
   'play.owner': 'This map belongs to',
   'play.home': 'Home',
   'play.stop': 'STOP',

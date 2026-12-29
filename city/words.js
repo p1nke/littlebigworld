@@ -36,5 +36,5 @@ export default {
   m4: 'The map may miss kindergartens, schools, crossings and speed limits. In Utrecht it shows hardly any zebra crossings.',
   legend: 'Small maps: the ring is the spot, dark lines are fast roads, green dots are the homes that gain, squares are the places they gain.',
   mapAlt: 'Small map of {road} with the homes that would gain',
-  source: 'Map data', data: 'All results as a file', loading: 'Loading…', failed: 'The results could not be loaded.', back: 'My Little World',
+  source: 'Map data', data: 'All results as a file', loading: 'Loading…', failed: 'The results could not be loaded.', back: 'Little Big World',
 };

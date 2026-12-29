@@ -1,4 +1,4 @@
-# My Little World
+# Little Big World
 
 How far can your child walk from home without crossing a fast road? This web page draws the answer as a play rug: everything they can reach is in colour, everything beyond the fast roads is only a pale sketch. It also shows what is in that world, which road holds them in, and which one new crossing would open the most.
 
@@ -18,7 +18,7 @@ Open http://localhost:8080. There is nothing to install.
 
 **On a phone in the same Wi-Fi.** Run `npm run serve -- --phone` and type the address it prints into the phone.
 
-**As one file.** Run `npm install` once, then `npm run bundle`. Send `dist/my-little-world.html` (about 3 MB) to an Android phone and open it with Chrome. It works on a computer too. iPhones usually only preview such files, so use the Wi-Fi way there.
+**As one file.** Run `npm install` once, then `npm run bundle`. Send `dist/littlebigworld.html` (about 3 MB) to an Android phone and open it with Chrome. It works on a computer too. iPhones usually only preview such files, so use the Wi-Fi way there.
 
 **As an app on the home screen, also without internet.** That needs a real web address. The app is ready for it, but it is not published.
 

@@ -1,12 +1,12 @@
 // Finds the two tools only developers need (esbuild, playwright-core). The app itself never uses them.
-// Looks in this project first, then in the folder MLW_DEV_MODULES names, for a machine that has them already.
+// Looks in this project first, then in the folder LBW_DEV_MODULES names, for a machine that has them already.
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 export function devTool(name) {
-  const places = [import.meta.url, process.env.MLW_DEV_MODULES && join(process.env.MLW_DEV_MODULES, 'x.js')].filter(Boolean);
-  for (const from of places) { try { return createRequire(from)(from === import.meta.url ? name : join(process.env.MLW_DEV_MODULES, name)); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; } }
+  const places = [import.meta.url, process.env.LBW_DEV_MODULES && join(process.env.LBW_DEV_MODULES, 'x.js')].filter(Boolean);
+  for (const from of places) { try { return createRequire(from)(from === import.meta.url ? name : join(process.env.LBW_DEV_MODULES, name)); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; } }
   return null;
 }
 export function needed(name) {

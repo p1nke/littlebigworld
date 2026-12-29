@@ -1,7 +1,7 @@
 // Words of the page itself. {x} is filled in with a word or a number. <x/> and <x>…</x> mark a spot for something drawn,
 // like the big number or a road name: a translation may move them, but has to keep them.
 export default {
-  'name': 'My Little World',
+  'name': 'Little Big World',
   'skip': 'Skip to the answer',
 
   // the question
@@ -69,8 +69,8 @@ export default {
   'kid.leave': 'For grown-ups',
   'kid.voice': 'Read aloud',
   'kid.where': 'Where do you want to go?',
-  'kid.hello': 'This is your little world. Where do you want to go?',
-  'kid.nothing': 'This is your little world.',
+  'kid.hello': 'This is your little big world. Where do you want to go?',
+  'kid.nothing': 'This is your little big world.',
   'kid.behind': '{place}, behind a fast road',
   'kid.wait.signals': 'Stop! Wait for the green light.',
   'kid.wait.marked': 'Stop! Look left and right.',
