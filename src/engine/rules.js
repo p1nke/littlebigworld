@@ -59,6 +59,8 @@ export function parseSpeed(tags) {
   for (const key of ['zone:maxspeed', 'maxspeed:type', 'source:maxspeed', 'zone:traffic']) if (tags[key]) { const n = highest(tags[key]); if (n !== null) return n; }
   return null;
 }
+// A main road signed slow in one direction only: the map is silent about the other half, and that half may be fast.
+const oneWaySigned = (t) => !t.maxspeed && !t['maxspeed:forward'] !== !t['maxspeed:backward'] && !/^(yes|true|1|-1|reverse)$/.test(t.oneway || '') && t.junction !== 'roundabout';
 const changingSigns = (t) => /signals|variable/.test(t.maxspeed || '') || (t['maxspeed:variable'] && t['maxspeed:variable'] !== 'no');
 
 // At what height does a way run? Two ways that cross on the drawing without sharing a point really meet, unless this says otherwise.
@@ -88,7 +90,7 @@ export function classifyWay(tags, opts = DEFAULTS, ctx = {}) {
   if (tags.area === 'yes' && !PATH.has(h)) return null;
   const footOk = /^(yes|designated|permissive|destination)$/.test(tags.foot || ''), shut = /^(no|private)$/.test(tags.foot || '') || (/^(no|private|military|permit)$/.test(tags.access || '') && !footOk);
   if (PATH.has(h) && tags.motorroad !== 'yes') return shut || tags.indoor === 'yes' ? null : { cls: 'slow', wall: false, speed: null, speedKnown: true, unsure: false, path: true, pave: [true, true] };
-  const speed = parseSpeed(tags), known = speed !== null, said = opts.overrides?.ways?.[ctx.id];
+  const read = parseSpeed(tags), speed = h in MAIN && read < MAIN[h] && oneWaySigned(tags) ? null : read, known = speed !== null, said = opts.overrides?.ways?.[ctx.id];
   if (h === 'motorway' || h === 'raceway') return { cls: 'motorway', wall: true, speed, speedKnown: known, unsure: false, pave: none };
   if (h === 'motorway_link' || tags.motorroad === 'yes') return { cls: 'motorway', wall: false, speed: speed ?? 80, speedKnown: known, unsure: false, pave: none };
   if (h in MAIN || STREET.has(h) || h in BUS_ONLY) {
