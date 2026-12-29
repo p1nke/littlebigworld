@@ -12,6 +12,7 @@
 const SCOPE = new URL('./', self.location.href).href;
 const APP = 'my-little-world app ', PLACES = 'my-little-world places', STATE = 'my-little-world state';     // other projects can live on the same host, so the names say whose they are
 const COMPLETE = SCOPE + '__complete', IN_USE = SCOPE + '__in-use';
+const PACKED = 'name="mlw-packed"', NAMED = /\/a\/[\w-]+-[A-Z0-9]{8}\.\w+$/;       // marks of the packed site (tools/build.mjs)
 const PATIENCE = 4000;                                     // ms a reload waits for the server before it shows the copy
 
 const plain = (url) => url.replace(/[?#].*$/, '');
@@ -55,7 +56,7 @@ async function collect(known) {
   const files = new Map(), seen = new Set();
   const get = async (url) => {
     if (seen.has(url)) return; seen.add(url);
-    const res = await fetch(url, { cache: 'no-cache', credentials: 'same-origin' });       // the server answers "unchanged" to most of these
+    const res = await fetch(url, { cache: NAMED.test(url) ? 'default' : 'no-cache', credentials: 'same-origin' });       // the server answers "unchanged" to most of these
     if (res.status === 404 || res.status === 410) { if (url === SCOPE) throw new Gone(); return; }
     if (!res.ok || res.redirected) throw new Error(`${url} answered ${res.status}`);
     const type = res.headers.get('content-type') || '', body = await res.arrayBuffer();
@@ -73,9 +74,11 @@ const equal = (a, b) => { if (a.byteLength !== b.byteLength) return false; const
 let looking = null;
 const refresh = () => (looking ||= look().finally(() => { looking = null; }));
 async function look() {
-  const name = await newest(), old = name && (await caches.open(name)), known = old ? (await old.keys()).map((r) => r.url).filter((u) => u !== COMPLETE) : [];
+  const name = await newest(), old = name && (await caches.open(name)), known = old ? (await old.keys()).map((r) => r.url).filter((u) => u !== COMPLETE && !NAMED.test(u)) : [];
+  // The packed site names every file after its contents, so a page that has not changed means nothing has: one request, not one per file.
+  if (old) { const res = await fetch(SCOPE, { cache: 'no-cache' }), had = await old.match(SCOPE); if (res.ok && !res.redirected && had) { const now = await res.arrayBuffer(); if (new TextDecoder().decode(now).includes(PACKED) && equal(now, await had.arrayBuffer())) return false; } }
   let files; try { files = await collect(known); } catch (e) { if (e instanceof Gone) await leave(); throw e; }
-  let changed = !old || files.size !== known.length;
+  let changed = !old || files.size !== (await old.keys()).length - 1;
   if (!changed) for (const [url, f] of files) { const had = await old.match(url); if (!had || !equal(await had.arrayBuffer(), f.body)) { changed = true; break; } }
   if (!changed) return false;
   const next = await caches.open(APP + String(Date.now()).padStart(15, '0'));
@@ -136,6 +139,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(opened.then((o) => o.page)); event.waitUntil(opened.then((o) => o.look).catch(() => {}));
     return;
   }
+  if (path.startsWith('maps/')) return;                                                            // src/data keeps the maps it needs itself
   if (isPlace(path)) samplePlace(event); else event.respondWith(appFile(event));
 });
 self.addEventListener('message', (event) => {

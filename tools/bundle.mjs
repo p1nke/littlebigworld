@@ -16,7 +16,7 @@ const SEARCH = 'My Little World is a map toy for parents. Pick an example neighb
   + 'Change how far they may walk and where they may cross, tap a place to see the walk, and try out one new crossing. Also known as a walkability or free-range map for children.';
 
 // Every file keeps thinking it lives where it lives in the project, so its relative addresses still work after packing.
-const ownAddress = (root) => ({
+export const ownAddress = (root) => ({
   name: 'own-address',
   setup(build) {
     // a part that is only loaded on demand and not written yet: pack the rest, say so, and let the app show its own message
