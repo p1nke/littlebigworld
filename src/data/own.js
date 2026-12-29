@@ -226,7 +226,7 @@ async function inCountries(codes, asked) {
 function tidyList(list) {
   const out = [], seen = new Set();
   for (const r of list) {
-    const place = [r.part !== r.town && r.part, r.town].filter(Boolean).join(', '), detail = [place, countryName(r.code)].filter(Boolean).join(', '), key = fold(r.label + '|' + detail); if (seen.has(key)) continue;
+    const town = r.town.replace(/^(?:Grad|Općina) /, ''), place = [r.part !== town && r.part, town !== r.label && town].filter(Boolean).join(', '), detail = [place, countryName(r.code)].filter(Boolean).join(', '), key = fold(r.label + '|' + detail); if (seen.has(key)) continue;
     seen.add(key); out.push({ label: r.label, detail, lat: Math.round(r.lat * 1e6) / 1e6, lon: Math.round(r.lon * 1e6) / 1e6, doorless: r.doorless, sure: r.sure });
   }
   return out;
