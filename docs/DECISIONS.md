@@ -31,11 +31,11 @@ Made by Claude while you were away. Each one says why, and how to undo it. **Nee
 16. **A 40 km/h residential street counts as slow, a 40 km/h main road as fast.** My judgement, because main roads carry more traffic. The studies we found do not support the difference, so a parent can change it.
 17. **Kindergartens and primary schools come first,** with a pink teddy and a violet satchel. Most maps do not say what level a school is. Then it says "school" and never guesses.
 18. **The home is asked for only as a 300 m square.** The map service never learns the exact address. The address search does see what you type.
-19. **Pictures do not show the real outline of the home's world.** The outline alone gave away the right area for 99% of Leipzig homes. Shared pictures start from a spot shared by many homes instead.
-20. **The letter starts at a street corner,** never at the home.
+19. **The shared picture is gone** (the owner's decision, 29 December). The map to print replaces it. Worth knowing if it ever returns: the outline alone gave away the right area for 99% of Leipzig homes.
+20. **The letter to the council is gone** (the owner's decision, 29 December). Before, it started at a street corner, never at the home.
 21. **Traffic lights are the default, not a claim about children.** One study found children only cross as reliably as adults at about 14.
 22. **Sample cities are old maps** (2014 to 2022), and say so. The live app would use today's map.
-23. **English only for now.** Built for Finnish, Swedish and German, but not translated.
+23. **Eight languages.** English, Finnish, Croatian, Danish, German, Swedish, French and Spanish. The seven were written by a machine and nobody who speaks them has checked them.
 
 ## Usability round (29 December 2026)
 
@@ -45,10 +45,20 @@ Made by Claude while you were away. Each one says why, and how to undo it. **Nee
 - **Shorter page.** Three buttons: Places, Rules, Do together. The new crossing sits under Places, because it opens the way to them. The longest page on a phone went from 6,368 to 4,180 px.
 - **Not tested** with a real parent or child, on paper from a real printer, or with a phone's reading voice.
 
+## Getting ready for the internet (29 December 2026)
+
+- **A few packed files** (`npm run build`). A first visit asked for 194 files; now about 30. A return visit asks for 3.
+- **Own map and address files, country by country,** Finland and Croatia first (the owner's choice). Photon and the Overpass services stay as the backup for the rest of the world. How it works: [COUNTRY-FILES.md](COUNTRY-FILES.md).
+- **Why not our own Photon:** it needs a server that is always on. Files cost nothing and nothing has to be kept running. If many countries join, look at it again.
+- **OpenStreetMap addresses only, to begin with.** Finland's official register of buildings is open (CC BY 4.0) and the tool can read it, but mixing its licence with OpenStreetMap's needs a careful look first. Croatia's register page speaks of access limits.
+- **"Fast road" is not translated word for word** where that means something else. Croatian says "prometna cesta" (a "brza cesta" is an expressway) and Finnish "vilkas tie". Both mean a road with much traffic, while the app goes by the speed limit. People who speak the languages should decide.
+- **The map can be wrong** stands under every answer for a real home, and the privacy text is one tap away at the bottom, or at `#privacy`.
+
 ## Known weak spots
 
 - Never tried on a real phone, in Safari or with a screen reader.
-- The live map service answered a hand-made request. The address search has not been tried live, nor the whole app with live data.
+- The owner tried the live address search and map in Chrome on 29 December, and both worked. Nobody has tried them under many visitors.
+- The files for Finland and Croatia have not been made yet. The tool was tried on Helsinki's centre, Utrecht and Leipzig.
 - Panning is not smooth on slow phones in our slowed-down test (33–50 ms a frame).
 - In Utrecht some traffic lights are drawn so that they do not join their street, which makes worlds too small.
 - Nothing was checked on the street.

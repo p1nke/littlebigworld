@@ -105,7 +105,7 @@ test('sample places', async () => {
   const { listDemos } = await import('../../src/data/demo.js'), { explore } = await import('../../src/engine/index.js'); let total = 0;
   globalThis.fetch = async (u) => { const b = readFileSync(u); total += b.length; assert.ok(b.length < 2.5e6, u); return new Response(b); };
   const share = {};
-  for (const d of listDemos()) { const map = await loadDemo(d.id), w = explore(map, map.home, {}); assert.ok(d.note.length > 20 && d.name === map.name && d.mapDate === map.mapDate, d.id); assert.ok(w.ok && !w.door.onFastRoad && w.door.metres < 15, d.id); share[d.id] = w.share;
+  for (const d of listDemos()) { const map = await loadDemo(d.id), w = explore(map, map.home, {}); assert.ok(d.note.length > 20 && d.name === map.name && d.mapDate === map.mapDate.replace('about', '≈'), d.id); assert.ok(w.ok && !w.door.onFastRoad && w.door.metres < 15, d.id); share[d.id] = w.share;
     if (d.id === 'helsinki-kallio') assert.match(d.note, /streets only/); else assert.ok(w.places.some((p) => p.status === 'cut-off'), d.id); assert.ok(!(w.crossings[0] && w.crossings[0].gain > 10 && w.crossings[0].metres < 25), d.id + ' starts at the crossing'); }
   assert.ok(total < 9e6); assert.ok(share.utrecht > 0.8 && share['leipzig-loessnig'] < 0.3, JSON.stringify(share));
   globalThis.fetch = async () => { throw new TypeError('no'); }; await fails(loadDemo('utrecht'), 'blocked'); await assert.rejects(loadDemo('../x'), RangeError);

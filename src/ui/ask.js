@@ -3,6 +3,7 @@ import { t } from '../i18n/index.js';
 import { h, swap, announce } from './dom.js';
 import { icon } from './icons.js';
 import { searchAddress, reverse } from '../data/geocode.js';
+import { ownCountries } from '../data/own.js';
 
 // onHome({lat, lon, label, detail}) when an address was chosen, onBack() to close the form without choosing.
 export function askView({ env, demos, onHome, onBack, near }) {
@@ -18,8 +19,10 @@ export function askView({ env, demos, onHome, onBack, near }) {
   const back = h('button', { class: 'quiet', type: 'button', onclick: onBack }, t('app.ask.back'));
   const links = demos.map((d) => h('a', { href: '#' + d.id, 'data-key': 'demo-' + d.id }, d.name));
   const examples = h('details', { class: 'examples', open: env.preview }, h('summary', {}, t('app.ask.examples')), h('ul', {}, links.map((a) => h('li', {}, a))));
+  const quiet = h('p', { class: 'fine ask-private' }, t('app.ask.private'));
+  if (!env.preview) ownCountries().then((c) => { if (c.length) quiet.textContent = t('app.ask.privateOwn', { countries: new Intl.ListFormat(document.documentElement.lang || 'en').format(c) }); }).catch(() => {});
   const el = h('section', { class: 'ask', 'aria-labelledby': 'ask-title' }, title, lead,
-    env.preview ? h('p', { class: 'ask-preview' }, t('app.ask.examplesOnly')) : [form, h('p', { class: 'fine ask-private' }, t('app.ask.private')), note, found], h('div', { class: 'ask-more' }, !env.preview && env.locate && here, examples), back);
+    env.preview ? h('p', { class: 'ask-preview' }, t('app.ask.examplesOnly')) : [form, quiet, note, found], h('div', { class: 'ask-more' }, !env.preview && env.locate && here, examples), back);
   // the note comes when somebody starts to type and then stays: if it went away again, the found places would jump from under the finger
   field.addEventListener('focus', () => el.classList.add('is-typing'));
   let turn = 0, stop = null;
@@ -27,22 +30,23 @@ export function askView({ env, demos, onHome, onBack, near }) {
   const say = (text, busy = false) => { note.textContent = text; note.classList.toggle('is-busy', busy); };
   function clear() { turn++; stop?.abort(); stop = null; say(''); swap(found); }
 
-  async function look() {
+  async function look(everywhere = false) {
     const text = field.value.trim(); clear();
     if (text.length < 3) { say(t('app.ask.empty')); field.focus(); return; }
     const mine = turn; stop = new AbortController(); say(t('app.ask.searching'), true);
     try {
-      const places = await searchAddress(text, { lang: document.documentElement.lang, near: near(), signal: stop.signal });
+      const places = await searchAddress(text, { lang: document.documentElement.lang, near: near(), signal: stop.signal, everywhere });
       if (mine !== turn) return;
       if (!places.length) { say(t('app.ask.none', { text })); field.select(); return; }
-      if (places.length === 1) { say(''); choose(places[0]); return; }
+      if (places.length === 1 && !places[0].doorless && (!places.own || places[0].sure)) { say(''); choose(places[0]); return; }
       offer(places);
     } catch (e) { if (mine === turn && e.name !== 'AbortError') fail(e); }
   }
 
   function offer(places) {
-    say(''); announce(t('app.ask.found', { n: places.length }));
-    swap(found, h('p', {}, t('app.ask.which', { n: places.length })), h('ul', {}, places.map((p) => h('li', {}, h('button', { class: 'pick', type: 'button', onclick: () => choose(p) }, h('strong', {}, p.label), p.detail && h('span', {}, p.detail))))));
+    say(places[0].doorless ? t('app.ask.noNumber') : ''); announce(t('app.ask.found', { n: places.length }));
+    swap(found, h('p', {}, t('app.ask.which', { n: places.length })), h('ul', {}, places.map((p) => h('li', {}, h('button', { class: 'pick', type: 'button', onclick: () => choose(p) }, h('strong', {}, p.label), p.detail && h('span', {}, p.detail))))),
+      places.own && h('button', { class: 'quiet', type: 'button', id: 'ask-world', onclick: () => look(true) }, icon('find'), t('app.ask.world')));
     found.scrollIntoView({ block: 'nearest' });
   }
   function choose(p) { clear(); field.blur(); onHome({ lat: p.lat, lon: p.lon, label: p.label, detail: p.detail || '' }); }

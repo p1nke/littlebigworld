@@ -9,7 +9,7 @@ import { metresText, num, roadName, roadSigns } from './words.js';
 const STRIPES = 9;
 const isNew = (c) => !c.control || c.control === 'none';      // nothing there yet
 
-export function crossingView({ onTry, onExists, onLetter, canWrite }) {
+export function crossingView({ onTry, onExists }) {
   const el = h('section', { class: 'crossing', id: 'crossing', 'aria-labelledby': 'crossing-title', tabindex: '-1' });
   const roadsOf = (c) => () => roadSigns(c.names.length ? c.names : [''], 2);
 
@@ -42,7 +42,6 @@ export function crossingView({ onTry, onExists, onLetter, canWrite }) {
       swap(el, h('h2', { id: 'crossing-title' }, t('app.cross.title')), stripes, adds(main),
         h('p', { class: 'cross-now' }, painted && t('app.cross.now', { now: num(pitches(world.hectares)), before: num(pitches(base.hectares)) })),
         h('p', { class: 'cross-do' }, h('button', { class: painted ? 'plate' : 'sign', type: 'button', 'data-key': 'try', onclick: () => onTry(painted ? null : main) }, t(painted ? 'app.cross.undo' : 'app.cross.try')),
-          painted && isNew(main) && canWrite() && h('button', { class: 'sign', type: 'button', 'data-key': 'ask', onclick: () => onLetter(main) }, t('app.cross.letter')),
           !painted && isNew(main) && h('button', { class: 'quiet', type: 'button', 'data-key': 'exists', onclick: () => onExists(main) }, t('app.cross.exists'))),
         opens(main, painted),
         rest.length > 0 && h('div', { class: 'others' }, h('p', {}, t('app.cross.others')), h('ul', {}, rest.map(other))));

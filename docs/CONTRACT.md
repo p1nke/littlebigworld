@@ -8,7 +8,7 @@ Everyone builds against this page. Adding to it is fine. Breaking it is not: if 
 - The engine (`src/engine`) never touches the page, the network or the clock. It runs the same in Node and in the browser.
 - Coordinates inside the engine are metres east/north of the home (`x` right, `y` up). Screens flip `y`.
 - Words for people go through `t('key')` (see Languages). Short, plain, no jargon, and **never a promise that something is safe**.
-- The exact home stays on the device. It goes to the free map services only as far as needed to fetch the map, and never into a link, a picture or a letter unless the parent chooses that.
+- The exact home stays on the device. It goes to the free map services only as far as needed to fetch the map, and never into a link.
 - Every number shown must come from the engine. No made-up examples presented as real.
 
 ## Files and owners
@@ -20,7 +20,7 @@ Everyone builds against this page. Adding to it is fine. Breaking it is not: if 
 | `src/data/{overpass,geocode,demo,cache}.js` | getting the map |
 | `src/map/*` | drawing the map |
 | `index.html`, `src/app.js`, `src/ui/*`, `styles/*` | the app |
-| `src/share/*` | picture and letter |
+| `src/share/*` | the two sheets to print |
 | `src/guard/*`, `tools/guard-lab/*` | parent alarm |
 | `src/i18n/*` | words |
 | `tools/*`, `docs/*`, `tests/<part>/*.test.mjs` | tools, notes, tests (`npm test`) |
@@ -110,7 +110,6 @@ Colours come from CSS variables in `styles/tokens.css`.
 
 ```js
 await makeCard(world, { map, lang, showStreets: false, showHome: false }) // → canvas/Blob, private by default
-makeLetter(world, crossing, { lang, senderName?, city? })                  // → { subject, body } plain text
 ```
 
 ## Parent alarm (`src/guard`)
@@ -119,7 +118,7 @@ makeLetter(world, crossing, { lang, senderName?, city? })                  // �
 
 ## Languages (`src/i18n`)
 
-`t(key, vars)`, `setLang(code)`, `langs`. One file per language, `en.js` is the source. Keys are grouped by part: `app.*`, `map.*`, `places.*`, `share.*`, `letter.*`, `guard.*`. Put your part's English words in `src/i18n/en/<part>.js`; they are merged in `src/i18n/index.js`.
+`t(key, vars)`, `setLang(code)`, `langs`. One file per language, `en/` is the source, the others are one file each (`fi.js`). Keys are grouped by part: `app.*`, `map.*`, `places.*`, `share.*`, . Put your part's English words in `src/i18n/en/<part>.js`; they are merged in `src/i18n/index.js`.
 
 ## Look
 

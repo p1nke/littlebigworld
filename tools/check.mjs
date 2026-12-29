@@ -38,6 +38,7 @@ const PROMISES = [
   /\b(?:caminho|rota|zona|lugar|rua|bairro|mundo)s?\ssegur[oa]s?\b|\bsem (?:perigo|risco)s?\b/i,
   /\bturvalli\w+|\bvaarat(?:on|tom)\w*/i,
   /(?<!\p{L})(?:säker|säkra|säkert|trygg|trygt|tryggt|sikker|sikkert|sikre)\s(?:väg|vej|vei|rutt?e?|plats|plass|sted|område|gata|gade|gate|zon|zone)\p{L}*/iu,
+  /(?<!\p{L})sigurn\p{L}*\s(?:put|cest|ulic|rut|kvart|mjest|podru|zon|svijet)\p{L}*|(?<!\p{L})(?:bez|nema)\s(?:opasnosti|rizika)|(?<!\p{L})(?:garantira|jamči)\p{L}*/iu,
   /\bbezpieczn\w+\s(?:drog|tras|miejsc|ulic|okolic|stref|świat)\w*/i,
 ];
 // "not a safe route", "never promises that …": the opposite of a promise. A comma or colon starts a new thought.
@@ -164,7 +165,8 @@ async function texts(ctx) {
     const m = f.match(/^src\/i18n\/(?!en[/.]|index\.js)([\w-]+)(?:\/(\w+))?\.js$/); if (!m) continue;
     let table; try { table = (await import(pathToFileURL(join(ctx.root, f)).href)).default; } catch { continue; }
     if (!table || typeof table !== 'object') continue;
-    for (const [k, v] of Object.entries(table)) {
+    const whole = !m[2] && parts.every((p) => typeof table[p] === 'object' && !('other' in table[p]));            // one file per language, with the parts inside
+    for (const [k, v] of whole ? Object.entries(table).flatMap(([p, words]) => Object.entries(words).map(([q, w]) => [`${p}.${q}`, w])) : Object.entries(table)) {
       if (v && typeof v === 'object' && !m[2] && !('other' in v)) continue;
       const key = m[2] && parts.includes(m[2]) ? `${m[2]}.${k}` : k, src = ctx.read(f), at = Math.max(0, src.search(new RegExp(`['"]?${k.replace(/[.$]/g, '\\$&')}['"]?\\s*:`)));
       if (!(key in en)) ctx.problem(f, lineFinder(src)(at), `has the text "${key}", which English does not have.`);

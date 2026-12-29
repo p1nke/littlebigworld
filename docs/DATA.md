@@ -1,6 +1,8 @@
 # Where the map comes from
 
-**Not tested against the real services.** They could not be reached while this was built. Everything below was tested with made-up answers, in Node and in Chrome. Before going public, try the request at the end of this page.
+**First our own files** (`src/data/own.js`, [COUNTRY-FILES.md](COUNTRY-FILES.md)), for the countries in `src/data/countries.js`. This page is about everywhere else.
+
+**Tried once for real,** by the owner in Chrome on 29 December 2026. Everything else was tested with made-up answers, because the services could not be reached while this was built.
 
 ## Who is asked, and why them
 
