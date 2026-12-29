@@ -33,3 +33,12 @@ export async function printPage(world, options = {}) {
   document.querySelector('body > .print-sheet')?.remove(); document.body.append(page); addEventListener('afterprint', () => page.remove(), { once: true });
   try { window.print(); return true; } catch { page.remove(); return false; }
 }
+
+// One drawing on one sheet of paper, nothing else. Its style is in styles/app.css.
+export async function printPicture(canvas, alt) {
+  document.querySelector('body > .print-picture')?.remove();
+  const wide = canvas.width > canvas.height, img = new Image(), rule = document.createElement('style'), box = h('div', '', 'print-picture'); img.alt = alt; img.src = canvas.toDataURL('image/png');
+  rule.textContent = `@media print { @page { size: A4 ${wide ? 'landscape' : 'portrait'}; margin: 0; } }`; box.append(rule, img); document.body.append(box); await img.decode().catch(() => {});
+  addEventListener('afterprint', () => box.remove(), { once: true });
+  try { window.print(); return true; } catch { box.remove(); return false; }
+}

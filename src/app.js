@@ -48,7 +48,7 @@ const panel = createPanel({ onClose: () => { tapped = null; if (state.selected) 
 const stage = h('section', { class: 'map', id: 'map', 'aria-label': t('app.map.label') }, h('p', { class: 'unseen' }, t('app.map.words')), mapBox, tag, wait.el);
 
 const answer = answerView({ onCrossing: (e) => { e.preventDefault(); crossing.el.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); crossing.el.focus({ preventScroll: true }); } });
-const take = takeView({ env, getMap: () => map });
+const take = takeView({ env, getMap: () => map, getOsm: () => explorer.osm });
 const ask = askView({ env, demos, onHome: openHome, onBack: () => { state.asking = false; update(); }, near: () => (state.mode === 'home' ? explorer?.home : null) });
 const home = homeView({ onChange: () => { state.asking = true; update(); ask.focus(); }, onForget: forget });
 const places = placesView({ onPlace: (id) => select(id), onFixCrossing: fixCrossingAt, routeOf: (p) => explorer.route(state.world, p, state.tried) });

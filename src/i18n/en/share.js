@@ -43,4 +43,15 @@ export default {
   'print.checksLead': 'The map can be old or wrong. Walk it together first.',
   'print.speed': 'No speed on the map: {names}',
   'print.credit': 'My Little World. Map data © OpenStreetMap contributors.',
+
+  // the map to print and colour in
+  'play.title': 'My little world',
+  'play.owner': 'This map belongs to',
+  'play.home': 'Home',
+  'play.stop': 'STOP',
+  'play.legend': 'Been there? Tick it and colour it in.',
+  'play.stopNote': 'STOP: a fast road. My world ends here.',
+  'play.crossNote': 'Stripes: here I may cross.',
+  'play.draw': 'Draw something of your own on the map: a friend’s house, a good tree, a cat you know.',
+  'play.alt': 'A map to print and colour in: the streets, parks and places this child can walk to.',
 };

@@ -6,6 +6,7 @@ export function lookAround(w = globalThis) {
     preview,                                           // only the example places, no outside requests, no links away
     locate: !preview && !!w.isSecureContext && !!nav.geolocation && allowed('geolocation'),
     save: !preview,                                    // downloads
+    print: !preview && typeof w.print === 'function',
     mail: !preview,                                    // mailto: links
     links: !preview,
     touch: !!w.matchMedia?.('(pointer: coarse)').matches,

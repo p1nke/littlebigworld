@@ -12,3 +12,5 @@ export { makeLetter } from './letter.js';
 export { cornerOf, gainOf } from './corner.js';
 export { shareCard, copyLetter, mailto } from './send.js';
 export { printPage, printSheet } from './print.js';
+export { makePlayMap, playPlaces } from './playmap.js';
+export { printPicture } from './print.js';

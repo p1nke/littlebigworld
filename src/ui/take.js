@@ -8,21 +8,22 @@ import { answerOf, worthTrying } from './model.js';
 const canAsk = (c) => worthTrying(c) && (!c.control || c.control === 'none');      // no letter for lights that are already there
 const parts = () => import('../share/index.js');      // only fetched when somebody wants it
 
-export function takeView({ env, getMap }) {
+export function takeView({ env, getMap, getOsm }) {
   const desk = h('div', { class: 'desk', id: 'desk', tabindex: '-1', hidden: true });
   const picture = way('picture', 'app.take.picture', 'app.take.pictureHint', openPicture), letter = way('letter', 'app.take.letter', 'app.take.letterHint', () => openLetter());
+  const play = way('pencil', 'app.take.play', 'app.take.playHint', openPlay);
   const none = h('p', { class: 'fine' }, t('app.take.letterNone'));
-  const el = h('section', { class: 'take', id: 'take', 'aria-labelledby': 'take-title' }, h('h2', { id: 'take-title' }, t('app.take.title')), picture, letter, none, desk);
+  const el = h('section', { class: 'take', id: 'take', 'aria-labelledby': 'take-title' }, h('h2', { id: 'take-title' }, t('app.take.title')), play, picture, letter, none, desk);
   let state = null, turn = 0, address = '', ready = false, asked = false;
 
-  function way(mark, title, hint, onclick) { return h('button', { class: 'take-way', type: 'button', onclick }, icon(mark), h('span', {}, h('strong', {}, t(title)), h('span', {}, t(hint)))); }
+  function way(mark, title, hint, onclick) { return h('button', { class: 'take-way', id: 'take-' + title.split('.').pop(), type: 'button', onclick }, icon(mark), h('span', {}, h('strong', {}, t(title)), h('span', {}, t(hint)))); }
   // Buttons appear once what they need is known to be there, so none of them can turn out to be dead.
   async function lookForParts() {
     asked = true; ready = await parts().then(() => true, () => false); if (state) show();
   }
   function show() {
     const can = state.base.crossings.some(canAsk);
-    picture.hidden = !ready; letter.hidden = !ready || !can; none.hidden = !ready || can || state.looking;
+    picture.hidden = play.hidden = !ready; letter.hidden = !ready || !can; none.hidden = !ready || can || state.looking;
   }
   function close() { turn++; if (address) URL.revokeObjectURL(address); address = ''; desk.hidden = true; swap(desk); }
   function open(...kids) { desk.hidden = false; swap(desk, h('button', { class: 'round', type: 'button', 'aria-label': t('app.take.close'), onclick: close }, icon('close')), kids); }
@@ -39,6 +40,17 @@ export function takeView({ env, getMap }) {
       const send = env.sendsFiles() && h('button', { class: 'sign', type: 'button', onclick: () => navigator.share({ files: [file] }).catch(() => {}) }, t('app.take.send'));
       const save = env.save && h('a', { class: send ? 'plate' : 'sign', href: address, download: file.name }, t('app.take.save'));
       open(h('img', { src: address, alt: made.words?.alt || t('app.take.pictureAlt', { n: num(answerOf(state.world).now) }) }), made.words?.private && h('p', { class: 'fine' }, made.words.private), h('p', { class: 'fine' }, t('app.take.screenshot')), h('p', { class: 'desk-do' }, send, save), !save && h('p', { class: 'fine' }, t(env.touch ? 'app.take.hold' : 'app.take.rightClick')));
+    } catch (e) { if (mine === turn) failed(e); }
+  }
+
+  // The map to print. Printing from here needs a print window; without one the picture can still be kept and printed from the phone.
+  async function openPlay() {
+    close(); const mine = turn; open(h('p', { class: 'is-busy' }, t('app.take.making'))); desk.focus();
+    try {
+      const { makePlayMap, printPicture } = await parts(), made = await makePlayMap(state.world, { osm: getOsm(), lang: lang() }); if (!made) throw new Error('nothing to draw');
+      const blob = await new Promise((ok) => made.toBlob(ok, 'image/png')); if (mine !== turn) return; address = URL.createObjectURL(blob);
+      const print = env.print && h('button', { class: 'sign', type: 'button', onclick: () => printPicture(made, made.words.alt) }, t('app.take.print')), save = env.save && h('a', { class: 'plate', href: address, download: 'my-little-world-to-colour.png' }, t('app.take.save'));
+      open(h('img', { class: 'sheet', src: address, alt: made.words.alt }), h('p', {}, h('strong', {}, t('app.take.playPrivate'))), h('p', { class: 'desk-do' }, print, save), !save && h('p', { class: 'fine' }, t(env.touch ? 'app.take.hold' : 'app.take.rightClick')));
     } catch (e) { if (mine === turn) failed(e); }
   }
 

@@ -168,6 +168,10 @@ export default {
 
   // what to do with it
   'take.title': 'Take it with you',
+  'take.play': 'Print a map to colour in',
+  'take.playHint': 'Their own streets and places on one sheet of paper, with boxes to tick.',
+  'take.playPrivate': 'This sheet shows your home. Keep it in the family.',
+  'take.print': 'Print',
   'take.picture': 'Make a picture',
   'take.screenshot': 'A screenshot of the map shows your home. This picture does not.',
   'take.pictureHint': 'To show or send. Your home and street names are left out.',

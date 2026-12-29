@@ -75,3 +75,11 @@ export function drawSign(g, x, y, c, size = 1) {
   g.fillStyle = g.strokeStyle = '#ffffff'; g.lineWidth = 1.5; const tri = new Path2D('M0 -9L9.4 8H-9.4z'); g.fill(tri); g.stroke(tri);
   g.fillStyle = g.strokeStyle = '#1c222b'; g.lineWidth = 1.7; g.fill(new Path2D(disc(1.6, 0.4, -3.6))); g.stroke(new Path2D('M0.2 -1.2L-0.2 2.4L-2.6 6.4M-0.2 2.4L2.6 6.4M-3 1L0.2 -0.9L3 1')); g.restore();
 }
+
+// The same drawings as bare outlines, to print and colour in. Only eyes and other small dark spots are filled.
+export function drawOutline(g, kind, x, y, size) {
+  const d = ICONS[kind] || ICONS.shop; g.save(); g.translate(x, y); g.scale(size / 32, size / 32); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = '#000000';
+  const shape = new Path2D(d.shape); g.lineWidth = 6; g.save(); g.strokeStyle = '#ffffff'; g.stroke(shape); g.restore(); g.lineWidth = 2.4; g.stroke(shape); g.fillStyle = '#ffffff'; g.fill(shape);
+  for (const [path, how, role] of d.parts) { const p = new Path2D(path); if (how !== 'fill') { g.lineWidth = Math.min(1.6, how); g.stroke(p); } else if (role === 'ink') { g.fillStyle = '#000000'; g.fill(p); } else { g.fillStyle = '#ffffff'; g.fill(p); g.lineWidth = 1; g.stroke(p); } }
+  g.restore();
+}
