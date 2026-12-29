@@ -7,7 +7,8 @@ import { areaOf } from '../../src/engine/index.js';
 import { reach } from '../../src/engine/reach.js';
 import { groundOf, spread } from '../../src/guard/walks.js';
 import { random } from '../../src/guard/noise.js';
-import { args, readJson, openMap, homesOnDemo, at, mean, pct, seedOf, distanceField, REPO, DEMOS } from './lib.mjs';
+import { toNearest } from '../../src/guard/monitor.js';
+import { args, readJson, openMap, homesOnDemo, at, mean, pct, seedOf, REPO, DEMOS } from './lib.mjs';
 
 const STEP = 5, HA = (STEP * STEP) / 10000;
 
@@ -52,7 +53,7 @@ function splitter(world, area, [hx, hy], cover) {
     const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 2) || 1;
     for (let k = 0; k <= n; k++) { const i = Math.round((ax + ((bx - ax) * k) / n - x0) / STEP), j = Math.round((ay + ((by - ay) * k) / n - y0) / STEP); if (i >= 0 && j >= 0 && i < w && j < w) road[j * w + i] = 1; }
   }
-  const gap = distanceField(road, w, w, STEP);
+  const gap = toNearest(road, 1, w, w).map((d) => d * STEP);
   const split = ([cx, cy], radius) => {
     const n = [0, 0, 0, 0, 0], i0 = Math.max(0, Math.floor((cx - radius - x0) / STEP)), i1 = Math.min(w - 1, Math.ceil((cx + radius - x0) / STEP)), j0 = Math.max(0, Math.floor((cy - radius - y0) / STEP)), j1 = Math.min(w - 1, Math.ceil((cy + radius - y0) / STEP));
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (Math.hypot(X(i) - cx, Y(j) - cy) <= radius) n[kind[j * w + i]]++;

@@ -7,7 +7,7 @@ import { pointGrid } from '../../src/engine/grid.js';
 import { random, normal, SPREAD } from '../../src/guard/noise.js';
 
 export const SMART = {
-  guesses: 300,         // on each side of the fence; both sides always keep some, so that a rare crossing is not overlooked
+  guesses: 150,         // on each side of the fence; both sides always keep some, so that a rare crossing is not overlooked
   crossing: 0.001,      // chance of a forbidden crossing each time a child passes a point where it could
   comingBack: 0.02,     // the same, for the way back
   drift: 60,            // seconds: how long the error keeps its size and direction

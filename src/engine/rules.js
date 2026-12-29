@@ -3,6 +3,7 @@
 // Two groups of roads, because the same number on a sign means different things:
 //   through roads (trunk … tertiary)  fast from `fastFrom`; fast when the map gives no speed
 //   local streets (residential, …)    fast from `fastFrom` + 10; slow when the map gives no speed
+// Miles: 30 mph is 48 km/h, so at the default a British main road at 30 is fast and a street of houses at 30 is slow; 25 mph is 40.
 // The odd one out is `unclassified` with no speed: slow inside a town, fast in the countryside, and always marked `unsure`.
 // A parent knows their own streets better than any map, so `overrides` beats every rule here.
 
@@ -21,47 +22,87 @@ export const LOCAL_EXTRA = 10;
 
 const MAIN = { trunk: 80, trunk_link: 80, primary: 50, primary_link: 50, secondary: 50, secondary_link: 50, tertiary: 50, tertiary_link: 50 };
 const STREET = new Set(['residential', 'living_street', 'service', 'road', 'unclassified']);
-const PATH = new Set(['pedestrian', 'footway', 'path', 'track', 'cycleway', 'steps', 'bridleway', 'corridor']);
-const NAMED_SPEED = { walk: 7, none: 130, living_street: 7, urban: 50, rural: 80, motorway: 120, zone30: 30, 'zone:30': 30, zone20: 20, school: 30 };
+const PATH = new Set(['pedestrian', 'footway', 'path', 'track', 'cycleway', 'steps', 'bridleway', 'corridor', 'platform']);
+const BUS_ONLY = { busway: 50, bus_guideway: 80 };          // no pavement, but people do cross them at lights
+const RAIL = new Set(['rail', 'light_rail', 'narrow_gauge', 'subway', 'preserved', 'funicular']);
 
-export function parseSpeed(tags) {
-  for (const key of ['maxspeed', 'zone:maxspeed', 'maxspeed:type', 'source:maxspeed', 'zone:traffic']) {
-    let v = tags[key];
-    if (!v) continue;
-    v = String(v).split(';')[0].trim().toLowerCase().replace(/^[a-z]{2}:/, '');
-    if (v in NAMED_SPEED) return NAMED_SPEED[v];
-    const m = v.match(/^(?:zone:?)?(\d+(?:\.\d+)?)\s*(mph)?/);
-    if (m) return Math.round(m[2] ? m[1] * 1.609 : +m[1]);
-  }
-  return null;
+// Speeds. A sign may say a number, a word or a country's rule (`FI:urban`). Whenever there is a choice, the highest one counts:
+// the other direction, other lanes, other hours. So a limit that holds only in school hours never makes a road slow.
+const MPH = 1.609;
+const WORD = { walk: 7, living_street: 7, pedestrian: 7, pedestrian_zone: 20, bicycle_road: 30, urban: 50, built_up: 50, rural: 90, extraurban: 90, trunk: 110, expressway: 110, motorway: 130, none: 130, national: 97, nsl_restricted: 48, nsl_single: 97, nsl_dual: 113 };
+const URBAN = { ru: 60, gb: 48, uk: 48, us: 48 }, RURAL = { de: 100, at: 100, gb: 97, uk: 97, us: 89, se: 70, nl: 80, fi: 80, dk: 80, no: 80, fr: 80, ch: 80, ie: 80 };
+const inMiles = (country) => country === 'gb' || country === 'uk' || country === 'us';
+
+// One sign: '50', '30 mph', 'FI:urban', 'DE:zone:30', 'zone20', 'walk' → km/h, or null when it says nothing about speed ('sign', '2011 survey')
+function readLimit(text, country = '') {
+  let v = text.trim().toLowerCase(); const c = v.match(/^([a-z]{2})(?:[-_][a-z]{2,3})?:\s*(.+)$/);
+  if (c) { country = c[1]; v = c[2].trim(); }
+  const m = v.match(/^(zone)?[\s:_]*(\d{1,3}(?:\.\d+)?)\s*(mph|km\/h|kmh|kph)?$/);
+  if (m) { const n = +m[2]; return n > 0 ? Math.round(m[3] === 'mph' || (!m[3] && inMiles(country)) ? n * MPH : n) : null; }
+  if (v === 'urban') return URBAN[country] || WORD.urban;
+  if (v === 'rural') return RURAL[country] || WORD.rural;
+  return WORD[v] ?? null;
+}
+function highest(value, country) {
+  let always = null, sometimes = null;
+  for (const s of String(value).replace(/\([^)]*\)/g, '').split(/[;|,]/)) { const n = readLimit(s.replace(/@.*/, ''), country); if (n === null) continue; if (s.includes('@')) sometimes = Math.max(sometimes, n); else always = Math.max(always, n); }
+  return always === null ? null : Math.max(always, sometimes);
 }
 
-// → null (ignore) or { cls: 'slow'|'fast'|'rail'|'motorway', speed, speedKnown, unsure, pave: [left, right] }
+export function parseSpeed(tags) {
+  const from = (tags['maxspeed:type'] || tags['source:maxspeed'] || tags['zone:maxspeed'] || '').match(/^([A-Za-z]{2}):/), country = from ? from[1].toLowerCase() : '';
+  let top = null;
+  for (const key of ['maxspeed', 'maxspeed:forward', 'maxspeed:backward', 'maxspeed:lanes']) if (tags[key]) { const n = highest(tags[key], country); if (n !== null && (top === null || n > top)) top = n; }
+  // at some hours it may be faster than the plain sign says; slower hours change nothing
+  if (top !== null && tags['maxspeed:conditional']) { top = Math.max(top, highest(String(tags['maxspeed:conditional']).replace(/\([^)]*\)/g, '').replace(/@[^;|]*/g, ''), country)); }
+  if (top !== null) return top;
+  for (const key of ['zone:maxspeed', 'maxspeed:type', 'source:maxspeed', 'zone:traffic']) if (tags[key]) { const n = highest(tags[key]); if (n !== null) return n; }
+  return null;
+}
+const changingSigns = (t) => /signals|variable/.test(t.maxspeed || '') || (t['maxspeed:variable'] && t['maxspeed:variable'] !== 'no');
+
+// At what height does a way run? Two ways that cross on the drawing without sharing a point really meet, unless this says otherwise.
+const LEVELS = new Map();
+export function levelOf(t) {
+  const under = /^(underground|underwater)$/.test(t.location || ''), over = /^(roof|overhead|elevated|bridge)$/.test(t.location || '');
+  const kind = (t.bridge && !/^(no|boardwalk|low_water_crossing)$/.test(t.bridge)) || over ? 'bridge' : (t.tunnel && !/^(no|building_passage|passage|culvert|avalanche_protector)$/.test(t.tunnel)) || under ? 'tunnel'
+    : /passage/.test(t.tunnel || '') ? 'passage' : (t.covered && t.covered !== 'no') || t.tunnel === 'avalanche_protector' ? 'covered' : '';
+  const layer = parseFloat(t.layer), z = Number.isFinite(layer) ? layer : kind === 'bridge' ? 1 : kind === 'tunnel' ? -1 : 0, floor = /^-?\d+(\.\d+)?$/.test(t.level || '') ? +t.level : 0;
+  const key = kind + z + '/' + floor; let l = LEVELS.get(key); if (!l) LEVELS.set(key, l = { kind, z, floor }); return l;
+}
+// Is `other` clearly above or below the road or railway `road`? A road that runs through a building has paths on top of it;
+// a path that goes through a building and then meets a road outside is on the ground.
+export function apart(road, other) {
+  if (road === other) return false;
+  if (road.z !== other.z || road.floor !== other.floor) return true;
+  return road.kind !== (other.kind === 'passage' && road.kind !== 'passage' ? '' : other.kind);
+}
+
+// → null (ignore) or { cls: 'slow'|'fast'|'rail'|'motorway', wall, speed, speedKnown, unsure, pave: [left, right] }
+// wall: never to be crossed on the ground, not even at lights. Slip roads and expressways are fast roads nobody may walk along.
 // ctx: { id, builtUp } – the way's id (for overrides) and whether it runs through a dense street network
 export function classifyWay(tags, opts = DEFAULTS, ctx = {}) {
-  const h = tags.highway, r = tags.railway;
-  if (!h) {
-    if ((r === 'rail' || r === 'light_rail' || r === 'narrow_gauge') && !isTunnel(tags)) return { cls: 'rail', speed: null, speedKnown: false, unsure: false, pave: [false, false] };
-    return null;
-  }
+  const h = tags.highway, r = tags.railway, none = [false, false];
+  if (!h) return RAIL.has(r) && levelOf(tags).kind !== 'tunnel' ? { cls: 'rail', wall: true, speed: null, speedKnown: false, unsure: false, pave: none } : null;
   if (tags.area === 'yes' && !PATH.has(h)) return null;
-  const speed = parseSpeed(tags), known = speed !== null;
-  if (h.startsWith('motorway') || tags.motorroad === 'yes' || h === 'busway' || h === 'raceway') return { cls: 'motorway', speed, speedKnown: known, unsure: false, pave: [false, false] };
-  const shut = /^(no|private)$/.test(tags.foot || '') || (/^(no|private)$/.test(tags.access || '') && !/^(yes|designated|permissive|destination)$/.test(tags.foot || ''));
-  if (h in MAIN || STREET.has(h)) {
-    const main = h in MAIN, unsure = !known && h === 'unclassified', said = opts.overrides?.ways?.[ctx.id];
-    const v = known ? speed : main ? MAIN[h] : unsure ? (ctx.builtUp ? 30 : 80) : 30;
+  const speed = parseSpeed(tags), known = speed !== null, said = opts.overrides?.ways?.[ctx.id];
+  if (h === 'motorway' || h === 'raceway') return { cls: 'motorway', wall: true, speed, speedKnown: known, unsure: false, pave: none };
+  if (h === 'motorway_link' || tags.motorroad === 'yes') return { cls: 'motorway', wall: false, speed: speed ?? 80, speedKnown: known, unsure: false, pave: none };
+  const footOk = /^(yes|designated|permissive|destination)$/.test(tags.foot || ''), shut = /^(no|private)$/.test(tags.foot || '') || (/^(no|private|military|permit)$/.test(tags.access || '') && !footOk);
+  if (h in MAIN || STREET.has(h) || h in BUS_ONLY) {
+    const bus = h in BUS_ONLY, main = h in MAIN || bus, unsure = !known && !changingSigns(tags) && (h === 'unclassified' || h === 'road');
+    const v = known ? speed : changingSigns(tags) ? 80 : bus ? BUS_ONLY[h] : main ? MAIN[h] : unsure ? (ctx.builtUp ? 30 : 80) : 30;
     let fast = v >= opts.fastFrom + (main ? 0 : LOCAL_EXTRA);
     if (unsure && opts.unsureIs !== 'auto') fast = opts.unsureIs === 'fast';
     if (said) fast = said === 'fast';
-    if (fast) return { cls: 'fast', speed: v, speedKnown: known, unsure: unsure && !said, pave: pavements(tags, v) };
-    if (shut) return null;
-    return { cls: 'slow', speed: v, speedKnown: known, unsure: unsure && !said, pave: [true, true] };
+    if (fast) return { cls: 'fast', wall: false, speed: v, speedKnown: known, unsure: unsure && !said, pave: bus && !tags.sidewalk ? none : pavements(tags, v) };
+    if (shut || bus && !footOk) return null;
+    if (h === 'service' && levelOf(tags).kind === 'tunnel' && !footOk) return null;    // the way down to a garage, not a walk under the road
+    return { cls: 'slow', wall: false, speed: v, speedKnown: known, unsure: unsure && !said, pave: [true, true] };
   }
-  if (PATH.has(h)) return shut || tags.indoor === 'yes' ? null : { cls: 'slow', speed: null, speedKnown: true, unsure: false, path: true, pave: [true, true] };
+  if (PATH.has(h)) return shut || tags.indoor === 'yes' ? null : { cls: 'slow', wall: false, speed: null, speedKnown: true, unsure: false, path: true, pave: [true, true] };
   return null;
 }
-const isTunnel = (t) => t.tunnel === 'yes' || t.tunnel === 'building_passage' || +t.layer < 0;
 
 // May a child walk along each side of this fast road? No pavement on the map means yes in town, no at 70 and above.
 function pavements(tags, speed) {
@@ -77,9 +118,12 @@ function pavements(tags, speed) {
 
 // What helps you cross at this point on a road? signals | marked | none
 export function crossingControl(tags = {}) {
-  const c = (tags.crossing || '') + ';' + (tags.crossing_ref || '');
-  if (tags.highway === 'traffic_signals' || /traffic_signals|traffic_lights|pelican|toucan|puffin/.test(c) || tags['crossing:signals'] === 'yes') return 'signals';
-  if (/zebra|uncontrolled|(^|;)marked/.test(c) || (tags['crossing:markings'] && tags['crossing:markings'] !== 'no')) return 'marked';
+  const c = ((tags.crossing || '') + ';' + (tags.crossing_ref || '')).toLowerCase(), lights = tags['crossing:signals'], lines = tags['crossing:markings'];
+  if (saysNoHelp(tags)) return 'none';
+  if (lights !== 'no' && ((tags.highway === 'traffic_signals' && !NOT_FOR_WALKERS.test(tags.traffic_signals || '')) || /traffic_signals|traffic_lights|pelican|toucan|puffin|pegasus/.test(c) || (lights && lights !== 'no'))) return 'signals';
+  if (lines !== 'no' && (/zebra|tiger|uncontrolled|(^|;)(marked|controlled)/.test(c) || lines)) return 'marked';
   return 'none';
 }
+const NOT_FOR_WALKERS = /emergency|ramp_meter|blink|level_crossing|priority/;      // lights that never stop cars for someone on foot
+export const saysNoHelp = (tags) => /^(no|unmarked)$/.test(tags.crossing || '');
 export const strongest = (a, b) => (CONTROL_RANK[a] <= CONTROL_RANK[b] ? a : b);

@@ -42,13 +42,13 @@ export function fixView({ onRoad, onUndo }) {
 }
 
 // What the panel says about a road that was tapped, with the two answers drawn as they will look on the map.
-export function roadPanel(way, corrections, { onSay, onUndo, onCrossing }) {
+export function roadPanel(way, corrections, { onSay, onUndo }) {
   if (way.path) return [h('p', {}, t('app.fix.path'))];
   if (way.cls === 'motorway' || way.cls === 'rail') return [h('p', {}, t(`app.fix.${way.cls}`))];
   const said = findCorrection(corrections, 'way', way.id), is = said ? said.says : way.cls;
   const ask = way.speedKnown && way.speed ? t('app.fix.askSpeed', { speed: num(way.speed) }) : t((said ? said.was : way.cls) === 'fast' ? 'app.fix.askFast' : 'app.fix.askSlow');
   return [h('p', {}, ask), h('div', { class: 'answers', role: 'group' }, ['slow', 'fast'].map((v) => answer(v, is === v, h('span', { class: `answer-street answer-${v}` }), t(`app.fix.${v}`), t(`app.fix.${v}Hint`), onSay))),
-    said && undoLine(said, onUndo), onCrossing && is === 'fast' && h('p', {}, h('button', { class: 'quiet', type: 'button', onclick: onCrossing }, t('app.cross.exists')))];
+    said && undoLine(said, onUndo)];
 }
 
 export function crossingPanel(spot, corrections, { onSay, onUndo }) {

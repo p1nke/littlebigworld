@@ -3,7 +3,6 @@
 export default {
   'name': 'My Little World',
   'skip': 'Skip to the answer',
-  'noscript': 'This page draws a map on your own device, and it needs JavaScript for that.',
 
   // the question
   'ask.title': "How big is your child's world?",
@@ -11,7 +10,7 @@ export default {
   'ask.label': 'Your street and town',
   'ask.find': 'Find',
   'ask.here': 'Use my location',
-  'ask.private': 'We never see your address. Only the free map services get it, to find your streets.',
+  'ask.private': 'We never see your address. Only a free search service does.',
   'ask.searching': 'Looking for this address',
   'ask.which': { one: 'One place found', other: 'Which one is it?' },
   'ask.found': { one: 'One place found.', other: '{n} places found. Choose one.' },
@@ -69,8 +68,6 @@ export default {
   'rules.fast': 'A main road counts as fast from',
   'rules.fastNote': 'Small streets count as fast from 10 km/h more.',
   'rules.speed': '{n} km/h',
-  'rules.working': 'Drawing it again',
-  'rules.moreMap': 'Getting more of the map',
 
   // what is in it
   'in.title': 'In their world',
@@ -80,7 +77,6 @@ export default {
   'place.how': { one: '{metres} m, about {n} minute', other: '{metres} m, about {n} minutes' },
   'place.kindHow': '{kind}, {how}',
   'place.roads': { one: '<roads/> is in the way', other: '<roads/> are in the way' },
-  'place.someRoad': 'A fast road',
   'place.moreRoads': { one: '{n} more road', other: '{n} more roads' },
   'place.missing.kindergarten': 'No kindergarten within {metres} m on this map.',
   'place.missing.primary': 'No school marked as a primary school within {metres} m on this map.',
@@ -178,6 +174,7 @@ export default {
   'take.alarm': 'Parent alarm',
   'take.alarmTag': 'an experiment',
   'take.alarmHint': 'Your phone tells you when your child goes past the edge. We are still testing it.',
+  'take.alarmSoon': 'Not ready yet. One day your phone could tell you when your child goes past the edge.',
   'take.alarmPreview': 'The alarm does not run in this preview.',
   'take.making': 'Drawing the picture',
   'take.failed': 'That did not work. Please try again.',
@@ -218,7 +215,7 @@ export default {
   'wrong.other': 'Something went wrong',
   'wrong.otherHelp': 'The map could not be drawn. Try once more.',
   'wrong.nowhere': 'No street near this spot',
-  'wrong.nowhereHelp': 'The map shows no street or path within 120 m that can be reached on foot. Tap the map where the door is, or try another address.',
+  'wrong.nowhereHelp': 'The map shows no street or path within 120 m that can be reached on foot. Try a house number, or an address close by.',
   'wrong.again': 'Try again',
   'wrong.example': 'Look at an example',
 
@@ -229,8 +226,7 @@ export default {
   'about.fast': 'Main roads count as fast from {main} km/h, small streets from {small} km/h. If the map gives no speed, main roads count as fast and small streets as slow.',
   'about.map': 'The map is made by volunteers. It can be old, and it can be wrong.',
   'about.credit': 'Map data © OpenStreetMap contributors',
-  'about.creditShort': '© OpenStreetMap',
-  'about.keep': 'Your home, your rules and your corrections stay on this device. There is no account and no tracking.',
+  'about.keep': 'Your home, your rules and your corrections stay on this device. There is no account and no tracking. The search service gets the address you type; the map service learns only which part of town to send.',
   'about.language': 'Language',
   'map.label': 'Map',
   'map.words': 'Everything on this map is also written on the page.',

@@ -39,6 +39,7 @@ test('imports that lead nowhere', async (t) => {
   only(await problemsWith(t, { 'src/ui.js': "\nimport { nope } from './data/demo.js';\n" }), /^src\/ui\.js:2 imports "nope" from \.\/data\/demo\.js, but that file does not export it/);
   only(await problemsWith(t, { 'src/ui.js': "import x from 'leaflet';\n" }), /^src\/ui\.js:\d+ imports "leaflet"\. A browser cannot find that/);
 });
+test('a part loaded on demand that is not there', async (t) => only(await problemsWith(t, { 'src/ui.js': "\nexport const later = () => import('./gone.js');\n" }), /^src\/ui\.js:2 loads \.\/gone\.js, which does not exist/));
 test('broken data, styles and pointers', async (t) => {
   only(await problemsWith(t, { 'manifest.webmanifest': '{"name": }' }), /^manifest\.webmanifest:0 is not valid JSON/);
   only(await problemsWith(t, { 'styles/a.css': 'a { color: red;\nb { color: blue; }\n' }), /^styles\/a\.css:1 has a \{ that is never closed/);
@@ -49,8 +50,8 @@ test('broken data, styles and pointers', async (t) => {
 test('outside hosts nobody agreed to', async (t) => {
   only(await problemsWith(t, { 'src/ui.js': "// fine: https://cdn.example.com/a.js\nfetch('https://cdn.example.com/a.js');\n" }), /^src\/ui\.js:2 names the outside host cdn\.example\.com/);
   only(await problemsWith(t, { 'src/ui.js': 'export const u = (h) => fetch(`https://${h}/api`);\n' }), /^src\/ui\.js:1 puts a web address together while running/);
-  only(await problemsWith(t, { 'src/ui.js': "fetch('https://overpass-api.de/api/interpreter');\n" }), /^src\/ui\.js:1 names overpass-api\.de, which only src\/data\/ may use/);
-  only(await problemsWith(t, { 'src/data/overpass.js': "export const S = ['https://overpass-api.de/api/interpreter',\n  'https://maps.example.net/api'];\n" }), /^src\/data\/overpass\.js:2 names the outside host maps\.example\.net/);
+  only(await problemsWith(t, { 'src/ui.js': "fetch('https://overpass.private.coffee/api/interpreter');\n" }), /^src\/ui\.js:1 names overpass\.private\.coffee, which only src\/data\/ may use/);
+  only(await problemsWith(t, { 'src/data/overpass.js': "export const S = ['https://overpass.private.coffee/api/interpreter',\n  'https://maps.example.net/api'];\n" }), /^src\/data\/overpass\.js:2 names the outside host maps\.example\.net/);
   only(await problemsWith(t, { 'styles/a.css': "@import url('https://fonts.googleapis.com/css2?family=Andika');" }), /^styles\/a\.css:1 names the outside host fonts\.googleapis\.com/);
   only(await problemsWith(t, { 'index.html': GOOD['index.html'].replace('</head>', '<script src="//tracker.example/x.js"></script></head>') }), /^index\.html:3 names the outside host tracker\.example/);
   only(await problemsWith(t, { 'src/ui.js': "new WebSocket('wss://live.example.org');\n" }), /names the outside host live\.example\.org/);

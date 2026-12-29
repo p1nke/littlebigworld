@@ -3,7 +3,7 @@ import { t } from '../i18n/index.js';
 import { h, rich, swap } from './dom.js';
 import { icon, placeMark } from './icons.js';
 import { listPlaces, shortList, roadsInTheWay, missingKinds } from './model.js';
-import { howFar, metresText, placeName, roadSigns, num } from './words.js';
+import { howFar, metresText, roadSigns, num } from './words.js';
 import { straightWay } from './explorer.js';
 import { walkText } from './walk.js';
 
@@ -41,4 +41,3 @@ export function placesView({ onPlace, onFixCrossing, routeOf }) {
 
   return { el, update: draw, fold() { all.inside = all['cut-off'] = false; } };
 }
-export { placeName };

@@ -12,7 +12,7 @@
   /* marks */
   --home: #1c222b; --home-ring: #ffffff; --play: #ffc21a; --school: #6b46c8; --kinder: #dc3f8c; --library: #0f8a8a; --other: #4d5763; --new: #1c5fd8; --mark-ink: #1c222b; --mark-ring: #ffffff;
   /* page */
-  --page: #f4f6f7; --card: #ffffff; --ink: #1c222b; --ink-2: #55606b; --line: #dbe1e5; --go: #1f7a34; --cut: #b8371f; --act: #1c5fd8; --act-ink: #ffffff; --focus: #1c5fd8;
+  --page: #ffffff; --card: #ffffff; --ink: #1c222b; --ink-2: #525d68; --line: #dbe1e5; --pencil: #84909b; --picked: #dcf0cc; --go: #1f7a34; --cut: #b8371f; --act: #1c5fd8; --act-ink: #ffffff; --focus: #1c5fd8;
   --font: 'Andika', ui-rounded, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 :root[data-theme='dark'], [data-rug='dark'] {
@@ -22,7 +22,7 @@
   --rug-edge: #ffd27a; --rug-ink: #fff6df; --rug-halo: #142a1d;
   --tarmac: #04060a; --tarmac-line: #7c8694; --tarmac-edge: #3c4654; --stop: #ff5a3c; --stop-gap: #ffe9dd; --rail: #64707d; --lamp: #ffd27a;
   --home: #ffffff; --home-ring: #12161c; --play: #ffcf4a; --school: #b497ff; --kinder: #ff8cc4; --library: #58d3cf; --other: #aab4bf; --new: #7fb0ff; --mark-ink: #12161c; --mark-ring: #12161c;
-  --page: #0d1015; --card: #171c23; --ink: #eef2f5; --ink-2: #a5b0bb; --line: #2a323c; --go: #7ddc8e; --cut: #ff9a83; --act: #7fb0ff; --act-ink: #0d1015; --focus: #7fb0ff;
+  --page: #0d1015; --card: #171c23; --ink: #eef2f5; --ink-2: #a5b0bb; --line: #2a323c; --pencil: #667381; --picked: #23452f; --go: #7ddc8e; --cut: #ff9a83; --act: #7fb0ff; --act-ink: #0d1015; --focus: #7fb0ff;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
@@ -32,6 +32,6 @@
     --rug-edge: #ffd27a; --rug-ink: #fff6df; --rug-halo: #142a1d;
     --tarmac: #04060a; --tarmac-line: #7c8694; --tarmac-edge: #3c4654; --stop: #ff5a3c; --stop-gap: #ffe9dd; --rail: #64707d; --lamp: #ffd27a;
     --home: #ffffff; --home-ring: #12161c; --play: #ffcf4a; --school: #b497ff; --kinder: #ff8cc4; --library: #58d3cf; --other: #aab4bf; --new: #7fb0ff; --mark-ink: #12161c; --mark-ring: #12161c;
-    --page: #0d1015; --card: #171c23; --ink: #eef2f5; --ink-2: #a5b0bb; --line: #2a323c; --go: #7ddc8e; --cut: #ff9a83; --act: #7fb0ff; --act-ink: #0d1015; --focus: #7fb0ff;
+    --page: #0d1015; --card: #171c23; --ink: #eef2f5; --ink-2: #a5b0bb; --line: #2a323c; --pencil: #667381; --picked: #23452f; --go: #7ddc8e; --cut: #ff9a83; --act: #7fb0ff; --act-ink: #0d1015; --focus: #7fb0ff;
   }
 }

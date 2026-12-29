@@ -8,7 +8,7 @@ export function createPanel({ onClose }) {
   const el = h('section', { class: 'panel', role: 'dialog', 'aria-labelledby': 'panel-title', tabindex: '-1', hidden: true },
     h('header', {}, title, h('button', { class: 'round', type: 'button', 'aria-label': t('app.take.close'), onclick: () => close() }, icon('close'))), body);
   let from = null;
-  el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 
   function close({ quietly = false } = {}) {
     if (el.hidden) return;
@@ -21,8 +21,9 @@ export function createPanel({ onClose }) {
     get isOpen() { return !el.hidden; },
     // `again` = the same subject with fresh facts, so the keyboard stays where it is
     show(heading, content, { again = false } = {}) {
+      if (again && el.hidden) return;                  // closed while the map was being worked out again
       swap(title, heading); swap(body, content);
-      if (again && !el.hidden) return;
+      if (again && !el.hidden) { if (document.activeElement === document.body) el.focus({ preventScroll: true }); return; }   // the button used may be gone
       if (!el.contains(document.activeElement)) from = document.activeElement;
       el.hidden = false; el.focus({ preventScroll: true });
     },

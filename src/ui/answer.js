@@ -13,11 +13,11 @@ export function answerView({ onCrossing }) {
 
   // The sentence around the number. The number and its unit form one block, wherever a language puts them.
   function write(n, hectares, mode) {
-    const tiny = n < 1, key = (mode === 'example' ? 'app.answer.example' : 'app.answer.yours') + (tiny ? 'Tiny' : '');
+    const key = n < 1 ? (mode === 'example' ? 'app.answer.exampleTiny' : 'app.answer.yoursTiny') : mode === 'example' ? 'app.answer.example' : 'app.answer.yours';
     const unit = (words) => h('span', { class: 'unit' }, words, h('small', {}, t('app.answer.hectares', { n: num(hectares) })));
     const parts = rich(t(key, { n: num(n) }), { big: () => big.el, unit });
     const lock = h('span', { class: 'lock' }), out = [];
-    for (const p of parts) if (p === big.el || p.className === 'unit') { if (!lock.parentNode && !out.includes(lock)) out.push(lock); lock.append(p); } else out.push(h('span', { class: 'answer-words' }, p));
+    for (const p of parts) if (p === big.el || p.className === 'unit') { if (!out.includes(lock)) out.push(lock); lock.append(p); } else out.push(h('span', { class: 'answer-words' }, p));
     swap(line, out);
   }
 
@@ -44,7 +44,7 @@ export function answerView({ onCrossing }) {
       const reached = growthOf(world, before), t0 = performance.now(); big.walk(true);
       const tick = (now) => {
         if (mine !== run) return;
-        const p = Math.min(1, (now - t0) / ms); show(p < 1 ? reached(p) : end);
+        const p = Math.min(1, (now - t0) / ms); show(p < 1 ? reached(p * (1 + 0.55 * (1 - p))) : end);      // the same pace as the colour on the map
         if (p < 1) requestAnimationFrame(tick); else { run = 0; big.walk(false); }
       };
       requestAnimationFrame(tick);

@@ -4,6 +4,8 @@ const ROAD_WIDTH = 12;      // metres added when crossing
 
 export function reach(net, start, { limitM = net.opts.limitM, cross = net.opts.cross, extra = null } = {}) {
   const dist = new Float32Array(net.n).fill(Infinity), order = [];
+  // a new crossing on one half of a wide road is built across both halves
+  const open = extra && new Set([...extra].flatMap((r) => (net.roads[r]?.across >= 0 ? [r, net.roads[r].across] : [r])));
   const starts = Array.isArray(start) ? start : [start];
   const heapD = [], heapP = [];
   const push = (d, p) => { let i = heapD.length; heapD.push(d); heapP.push(p); while (i) { const j = (i - 1) >> 1; if (heapD[j] <= d) break; heapD[i] = heapD[j]; heapP[i] = heapP[j]; i = j; } heapD[i] = d; heapP[i] = p; };
@@ -17,7 +19,7 @@ export function reach(net, start, { limitM = net.opts.limitM, cross = net.opts.c
     const go = (q, w) => { const nd = d + w; if (nd <= limitM && nd < dist[q]) { dist[q] = nd; push(nd, q); } };
     for (let e = net.head[p]; e < net.head[p + 1]; e++) go(net.to[e], net.len[e]);
     const r = net.roadAt[p];
-    if (r >= 0 && (mayCross(cross, net.roads[r].control) || (extra && extra.has(r)))) {
+    if (r >= 0 && (mayCross(cross, net.roads[r].control) || (open && open.has(r)))) {
       const f = net.first[r], k = net.roads[r].arms.length;
       for (let c = f; c < f + k; c++) if (c !== p) go(c, ROAD_WIDTH);
     }

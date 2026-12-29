@@ -14,17 +14,19 @@ import { worldAt } from '../engine/world.js';
 
 export const GRID = 250;          // one spot per 250 m square of the globe, and per side of a fast road
 export const NEAR = 400;          // a home belongs to the nearest spot within this many metres of walking
-export const MIN_STREET = 600;    // at least this many metres of lived-in street must share a spot, or it is not used
+export const MIN_STREET = 750;    // at least this many metres of lived-in street must share a spot, or it is not used
 const SIDE = 500;                 // points of one square that can walk to each other within this distance are on the same side
 const ROAD_WIDTH = 12;
 const LIVED_IN = /^(residential|living_street|pedestrian)$/;
-const STREET = /^(residential|living_street|pedestrian|unclassified|tertiary|secondary|primary)$/;
+const STREET = /^(residential|living_street|pedestrian|unclassified|tertiary)$/;
 
 // Every spot near (x, y), dropped where too few homes would share it. `label[p]` = which spot network point p belongs to, or -1.
 export function sharedSpots(net, { x = 0, y = 0, r = Infinity, cross = net.opts.cross } = {}) {
   let spots = findSpots(net, x, y, r), who = nearestSpot(net, spots, cross);
-  spots = spots.filter((s, i) => who.street[i] >= MIN_STREET);
-  who = nearestSpot(net, spots, cross);                         // homes of a dropped spot move to the next one
+  for (const least of [MIN_STREET / 3, (MIN_STREET * 2) / 3, MIN_STREET]) {      // smallest first, so that neighbours can take over their homes
+    spots = spots.filter((s, i) => who.street[i] >= least);
+    who = nearestSpot(net, spots, cross);
+  }
   return { spots: spots.map((s, i) => ({ ...s, street: Math.round(who.street[i]) })), label: who.label, dist: who.dist };
 }
 
@@ -37,7 +39,7 @@ export function sharedSpot(world) {
 
 // The same world object as the engine gives, but for the shared spot. Nothing in it depends on the home any more.
 export function worldFromSpot(world, spot, options = {}) {
-  const net = recentre(world.net, spot), w = worldAt(net, { lat: spot.lat, lon: spot.lon }, { ...world.options, ...options });
+  const net = recentre(world.net, spot), w = worldAt(net, { lat: spot.lat, lon: spot.lon }, { ...world.options, extra: null, ...options });
   return w.ok ? w : null;
 }
 
@@ -47,7 +49,7 @@ export function recentre(net, origin) {
   const x = new Float64Array(net.n), y = new Float64Array(net.n);
   for (let i = 0; i < net.n; i++) [x[i], y[i]] = move(net.x[i], net.y[i]);
   return {
-    ...net, proj, x, y, _points: null, _barriers: null,
+    ...net, proj, x, y, _points: null, _barriers: null, _spans: null,
     roads: net.roads.map((r) => { const [a, b] = move(r.x, r.y); return { ...r, x: a, y: b }; }),
     barriers: net.barriers.map((b) => [...move(b[0], b[1]), ...move(b[2], b[3]), b[4], b[5]]),
     ways: net.ways.map((w) => ({ ...w, line: w.line.map(([a, b]) => move(a, b)) })),
@@ -58,7 +60,7 @@ export function recentre(net, origin) {
 function findSpots(net, cx, cy, r) {
   const cells = new Map(), onStreet = streetPoints(net, STREET);
   for (let p = 0; p < net.n; p++) {
-    if (!onStreet[p] || Math.abs(net.x[p] - cx) > r || Math.abs(net.y[p] - cy) > r) continue;
+    if (!onStreet[p] || net.roadAt[p] >= 0 || Math.abs(net.x[p] - cx) > r || Math.abs(net.y[p] - cy) > r) continue;
     const { lat, lon } = net.proj.toLatLon(net.x[p], net.y[p]), c = squareOf(lat, lon);
     if (!cells.has(c.key)) cells.set(c.key, []);
     cells.get(c.key).push({ point: p, lat, lon, off: c.off });

@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Map test page</title>
+<link rel="stylesheet" href="/styles/tokens.css"><link rel="stylesheet" href="/styles/map.css">
+<style>@font-face{font-family:Andika;src:url(/assets/fonts/andika-latin-400-normal.woff2)}@font-face{font-family:Andika;font-weight:700;src:url(/assets/fonts/andika-latin-700-normal.woff2)}
+body{margin:0;background:var(--page);color:var(--ink);font:14px var(--font)}#m{height:100vh}.bar{position:fixed;top:4px;left:4px;z-index:2;display:flex;gap:4px;flex-wrap:wrap}.tall #m{height:70vh}.tall #more{height:1200px}</style></head>
+<body><div class="bar" id="bar"></div><div id="m"></div><div id="more"></div>
+<!-- ?demo= &theme= &cross= &limit= &animate=0 &z=pixels per metre &x= &y= &sel=place|cut|crossing &tall=1 &bare=1 &still=WxH&labels=1 -->
+<script type="module">
+import { buildNetwork, worldAt, findPlaces, placesIn, bestCrossings, routeTo } from '/src/engine/index.js';
+import { createMap } from '/src/map/index.js';
+const q = new URLSearchParams(location.search), $ = (id) => document.getElementById(id), log = (window.log = []);
+if (q.has('tall')) document.body.className = 'tall';
+if (q.get('theme')) document.documentElement.dataset.theme = q.get('theme');
+const map = (window.map = createMap($('m'), { onTapWay: (w) => log.push(['way', w.name, w.cls, w.path]), onTapPlace: (p) => { log.push(['place', p.kind, p.name]); map.setSelection({ place: p, route: routeTo(world, p) }); }, onTapCrossing: (c) => { log.push(['crossing', c.names.join()]); map.setSelection({ crossing: c }); }, onPick: (p) => log.push(['pick', p.lat, p.lon]), onView: (v) => log.push(['view', v.atWorld]) }));
+let osm, net, all, world, demo, options = { limitM: +(q.get('limit') || 800), cross: q.get('cross') || 'signals' };
+const make = (extra) => { const w = worldAt(net, osm.home, { ...options, extra }); w.places = placesIn(w, all); w.crossings = bestCrossings(w, w.places); return w; };
+window.load = async (name, animate = true) => { demo = name; osm = await (await fetch(`/demo/${name}.json`)).json(); net = buildNetwork(osm, osm.home, options); all = findPlaces(osm, net); window.world = world = make(null); const t = performance.now(), p = map.setWorld(world, { osm, animate }); window.setMs = performance.now() - t; await p; };
+window.tryCrossing = (i = 0) => { window.world = world = make(new Set([world.crossings[i].road])); return map.setWorld(world, { animate: true }); };
+await load(q.get('demo') || 'utrecht', q.get('animate') !== '0');
+if (q.get('z')) { map.zoomBy(1); }
+const pick = q.get('sel'); if (pick) { const p = world.places.filter((x) => (pick === 'cut' ? x.status === 'cut-off' : x.status === 'inside')).sort((a, b) => /primary|kinder/.test(b.kind) - /primary|kinder/.test(a.kind) || b.metres - a.metres)[0]; map.setSelection(pick === 'crossing' ? { crossing: world.crossings[0] } : { place: p, route: routeTo(world, p) }); }
+if (q.get('still')) { const [width, height] = q.get('still').split('x').map(Number), c = map.toCanvas({ width, height, labels: q.has('labels'), home: q.has('home') }); c.style.width = '100%'; document.body.replaceChildren(c); }
+if (!q.has('bare') && !q.get('still')) for (const [n, f] of [...['leipzig-south', 'utrecht', 'heidelberg', 'helsinki-kallio'].map((d) => [d, () => load(d)]), ['light', () => map.setTheme('light')], ['dark', () => map.setTheme('dark')], ['my world', () => map.fit('world')], ['possible', () => map.fit('possible')], ['try crossing', () => tryCrossing()], ['nothing', () => map.setSelection(null)]]) { const b = document.createElement('button'); b.textContent = n; b.onclick = f; $('bar').append(b); }
+window.ready = true;
+</script></body></html>

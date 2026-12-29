@@ -1,7 +1,7 @@
 // The walk to one place in words: how long, and every fast road on it, with or without lights. The map shows the same line.
 import { t } from '../i18n/index.js';
-import { h, rich } from './dom.js';
-import { howFar, metresText, roadSigns } from './words.js';
+import { h } from './dom.js';
+import { metresText, roadSigns } from './words.js';
 
 export function walkText(place, route, { tried }, onFixCrossing) {
   if (!route) return h('p', {}, t('app.walk.noWay'));
@@ -15,4 +15,3 @@ export function walkText(place, route, { tried }, onFixCrossing) {
       h('span', { class: 'cross-how' }, isNew(c) ? t('app.walk.new') : t(`app.walk.${c.control}`)), ' ',
       !isNew(c) && c.control === 'none' && h('button', { class: 'quiet', type: 'button', onclick: () => onFixCrossing(c) }, t('app.walk.fixCrossing')))))];
 }
-export { howFar, rich };

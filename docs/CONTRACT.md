@@ -76,6 +76,8 @@ world.crossings = bestCrossings(world, world.places)
 
 `Check` (things a map cannot vouch for, inside the world): `{ kind:'water'|'rail'|'tram'|'unsure-speed'|'no-pavement'|'map-gap'|…, name, metres, x, y, wayIds? }`
 
+Also: `place.level` (`'unknown'` when the map does not say), `crossing.roads` (both halves of a dual carriageway), `crossing.control` (`'signals'` or `'marked'` when lights or stripes are already there and the chosen rule forbids using them), and `whoElse(net, crossing, places, options)` → street kilometres and names that would gain a walk. For `whoElse`, load the map around the crossing (about 1,600 m), not around the home.
+
 **Trying out a new crossing:** `worldAt(net, home, { ...options, extra: new Set([crossing.road]) })` is the world if that crossing existed.
 
 `areaOf(world, {pad, step})` → `{ rings:[[[x,y]]], hectares, contains(x,y), … }`, `toGeoJSON(world, area)`: the world as a shape on the ground.

@@ -14,7 +14,7 @@ export function distanceOut(area, { margin = 150 } = {}) {
 }
 
 // For every square: how many squares to the nearest one with this value. Exact, after Felzenszwalb and Huttenlocher.
-function toNearest(on, value, w, h) {
+export function toNearest(on, value, w, h) {
   const f = new Float64Array(w * h), n = Math.max(w, h), v = new Int32Array(n), z = new Float64Array(n + 1), g = new Float64Array(n);
   for (let i = 0; i < f.length; i++) f[i] = on[i] === value ? 0 : 1e12;
   const sweep = (m, at) => {

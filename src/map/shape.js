@@ -79,7 +79,8 @@ function streetSeeds(streets, { x0, y0, w, h, step }, { cut, hit }) {
     const mx = s.ax + dx / 2 + nx * 0.2, my = s.ay + dy / 2 + ny * 0.2;
     if (s.side && hit(mx, my, mx + nx * MEDIAN, my + ny * MEDIAN) >= 0) continue;      // the strip inside a dual carriageway is no place to colour in
     for (let k = 0; k <= n; k++) {
-      const t = k / n; let x = s.ax + dx * t, y = s.ay + dy * t;
+      // never right at an end: that may be a point on a fast road, and rounding would pick a side at random
+      const t = Math.max(Math.min(0.3 / L, 0.5), Math.min(1 - Math.min(0.3 / L, 0.5), k / n)); let x = s.ax + dx * t, y = s.ay + dy * t;
       if (s.side) { const v = [VERGE, 1].find((m) => hit(mx, my, x + nx * m, y + ny * m) < 0); if (!v) continue; x += nx * v; y += ny * v; }
       const d = Math.min(s.da + t * L, s.db + (1 - t) * L), i = Math.floor((x - x0) / step), j = Math.floor((y - y0) / step), c = j * w + i;
       const free = !((cut[c] & 7) || (cut[c + 1] & 10) || (cut[c + w] & 1));     // no barrier passes through this little square

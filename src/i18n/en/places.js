@@ -42,7 +42,7 @@ export default {
 
   'status.inside': 'No fast road in the way',
   'status.cut-off': 'A fast road is in the way',
-  'status.far': 'Too far to walk',
+  'status.far': 'Further than the longest walk',
 
   'check.water': 'Open water',
   'check.rail': 'Railway tracks',

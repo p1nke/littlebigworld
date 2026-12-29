@@ -1,14 +1,26 @@
 // Small lookup grids, so "what is near here?" stays quick even for a whole city.
-const key = (i, j) => i * 73856093 + j * 19349663;
+
+// Which squares hold something? A plain table when the area is small enough, so looking up costs next to nothing.
+function cellTable(x0, y0, x1, y1, size) {
+  while (((x1 - x0) / size + 1) * ((y1 - y0) / size + 1) > 400000) size *= 2;
+  const w = Math.max(1, Math.floor((x1 - x0) / size) + 1), h = Math.max(1, Math.floor((y1 - y0) / size) + 1), cells = new Array(w * h);
+  const col = (x) => Math.max(0, Math.min(w - 1, Math.floor((x - x0) / size))), row = (y) => Math.max(0, Math.min(h - 1, Math.floor((y - y0) / size)));
+  return {
+    put(xa, ya, xb, yb, n) { for (let j = row(ya); j <= row(yb); j++) for (let i = col(xa); i <= col(xb); i++) { const c = cells[j * w + i]; if (c) c.push(n); else cells[j * w + i] = [n]; } },
+    each(xa, ya, xb, yb, see) { for (let j = row(ya), J = row(yb); j <= J; j++) for (let i = col(xa), I = col(xb); i <= I; i++) { const c = cells[j * w + i]; if (c) for (let k = 0; k < c.length; k++) see(c[k]); } },
+  };
+}
 
 export function pointGrid(xs, ys, size = 60) {
-  const cells = new Map();
-  for (let i = 0; i < xs.length; i++) { const k = key(Math.floor(xs[i] / size), Math.floor(ys[i] / size)); const c = cells.get(k); if (c) c.push(i); else cells.set(k, [i]); }
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; const n = xs.length;
+  for (let i = 0; i < n; i++) { if (xs[i] < x0) x0 = xs[i]; if (xs[i] > x1) x1 = xs[i]; if (ys[i] < y0) y0 = ys[i]; if (ys[i] > y1) y1 = ys[i]; }
+  const table = cellTable(n ? x0 : 0, n ? y0 : 0, n ? x1 : 0, n ? y1 : 0, size);
+  for (let i = 0; i < n; i++) table.put(xs[i], ys[i], xs[i], ys[i], i);
   return {
     // every point within r metres of (x, y): [[metres, index], ...], nearest first
     near(x, y, r) {
-      const out = [], i0 = Math.floor((x - r) / size), i1 = Math.floor((x + r) / size), j0 = Math.floor((y - r) / size), j1 = Math.floor((y + r) / size);
-      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) for (const p of cells.get(key(i, j)) || []) { if (Math.floor(xs[p] / size) !== i || Math.floor(ys[p] / size) !== j) continue; const d = Math.hypot(xs[p] - x, ys[p] - y); if (d <= r) out.push([d, p]); }
+      const out = [];
+      table.each(x - r, y - r, x + r, y + r, (p) => { const d = Math.hypot(xs[p] - x, ys[p] - y); if (d <= r) out.push([d, p]); });
       return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     },
   };
@@ -16,17 +28,16 @@ export function pointGrid(xs, ys, size = 60) {
 
 // segs: [ax, ay, bx, by, ...anything]
 export function segmentGrid(segs, size = 60) {
-  const cells = new Map();
-  segs.forEach((s, n) => {
-    const i0 = Math.floor(Math.min(s[0], s[2]) / size), i1 = Math.floor(Math.max(s[0], s[2]) / size), j0 = Math.floor(Math.min(s[1], s[3]) / size), j1 = Math.floor(Math.max(s[1], s[3]) / size);
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = key(i, j), c = cells.get(k); if (c) c.push(n); else cells.set(k, [n]); }
-  });
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const s of segs) { x0 = Math.min(x0, s[0], s[2]); x1 = Math.max(x1, s[0], s[2]); y0 = Math.min(y0, s[1], s[3]); y1 = Math.max(y1, s[1], s[3]); }
+  const some = segs.length > 0, table = cellTable(some ? x0 : 0, some ? y0 : 0, some ? x1 : 0, some ? y1 : 0, size), stamp = new Uint32Array(segs.length); let turn = 0;
+  segs.forEach((s, n) => table.put(Math.min(s[0], s[2]), Math.min(s[1], s[3]), Math.max(s[0], s[2]), Math.max(s[1], s[3]), n));
   return {
     // every segment that might touch the box around the line a–b
     along(ax, ay, bx, by) {
-      const seen = new Set(), i0 = Math.floor(Math.min(ax, bx) / size), i1 = Math.floor(Math.max(ax, bx) / size), j0 = Math.floor(Math.min(ay, by) / size), j1 = Math.floor(Math.max(ay, by) / size);
-      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) for (const n of cells.get(key(i, j)) || []) seen.add(n);
-      return [...seen].map((n) => segs[n]);
+      const out = [], xa = Math.min(ax, bx), xb = Math.max(ax, bx), ya = Math.min(ay, by), yb = Math.max(ay, by); turn++;
+      table.each(xa, ya, xb, yb, (n) => { if (stamp[n] === turn) return; stamp[n] = turn; const s = segs[n]; if ((s[0] < xa && s[2] < xa) || (s[0] > xb && s[2] > xb) || (s[1] < ya && s[3] < ya) || (s[1] > yb && s[3] > yb)) return; out.push(s); });
+      return out;
     },
   };
 }

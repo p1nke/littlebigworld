@@ -44,4 +44,9 @@ for (const f of sources.keys()) {
     fresh();
   }
 }
+// Parts that are loaded on demand: `import('./x.js')`. Joining does not look at these.
+for (const [f, code] of sources) {
+  if (!f.startsWith('src/')) continue;
+  const js = readJs(code); for (const s of js.strings) if (/\bimport\(\s*$/.test(js.code.slice(0, s.at)) && !s.values.length && !existsSync(join(root, posix.join(posix.dirname(f), s.text)))) problems.push({ file: f, line: s.line, text: `loads ${s.text}, which does not exist.` });
+}
 process.stdout.write(JSON.stringify(problems));

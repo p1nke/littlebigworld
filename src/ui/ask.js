@@ -50,13 +50,13 @@ export function askView({ env, demos, onHome, onBack, near }) {
       if (mine !== turn) return;
       const spot = { lat: p.coords.latitude, lon: p.coords.longitude, label: t('app.home.here'), detail: '' };
       // the name of the street is nice to have, but nobody should wait for it
-      const name = await Promise.race([Promise.resolve().then(() => reverse(spot)).catch(() => null), new Promise((ok) => setTimeout(ok, 2500, null))]);
+      const name = await Promise.race([Promise.resolve().then(() => reverse({ ...spot, lang: document.documentElement.lang })).catch(() => null), new Promise((ok) => setTimeout(ok, 2500, null))]);
       if (mine === turn) choose({ ...spot, label: name?.label || spot.label });
     }, (e) => { if (mine === turn) { say(t(e.code === 1 ? 'app.ask.refused' : 'app.ask.lost')); field.focus(); } }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
   }
 
   return {
-    el, clear,
+    el, clear, tell: (text) => say(text),
     focus: () => (env.preview ? links[0] : field).focus(),
     update({ mode, asking, spot }) {
       el.classList.toggle('is-asking', mode === 'example' || asking); back.hidden = mode === 'example';

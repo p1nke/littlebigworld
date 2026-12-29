@@ -14,7 +14,7 @@ import { args, readJson, openMap, homesOnDemo, seedOf, REPO, DEMOS } from './lib
 
 export const ERRORS = [5, 10, 20], EVERY = [5, 15, 30, 60, 180];
 export const COLUMNS = ['outing', 'setting', 't', 'out60', 'out25', 'cover', 'small', 'accuracy', 'doing', 'walked', 'gone', 'smart'];
-export const SIZES = { tune: 16, test: 32, cities: 15 }, PLAN = { quiet: 40 /* hours per home */, on: 30, back: 20, far: 10 /* leavings per home */ };
+export const SIZES = { tune: 10, test: 16, cities: 6 }, PLAN = { quiet: 40 /* hours per home */, on: 20, back: 15, far: 5 /* leavings per home */ };
 
 // Homes with a fast road close by that holds them in: at least 200 m of it, first metres within 500 m on foot, at least 5 places to step over.
 const usable = (world) => { if (!world.ok || world.hectares < 8 || world.walls.reduce((s, w) => s + w.metres, 0) < 200) return null; const ground = groundOf(world); return ground.spots.length >= 5 && Math.min(...ground.spots.map((s) => s.metres)) < 500 ? ground : null; };

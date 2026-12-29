@@ -1,5 +1,6 @@
 // Streets, fast roads and railways as lines to draw, name and tap. No page and no canvas here.
 import { mayCross } from '../engine/rules.js';
+import { spanOf } from '../engine/span.js';
 
 const LANE = /^(service|living_street|pedestrian|track|road)$/;
 export const lookOf = (w) => (w.cls === 'slow' ? (w.path ? 'path' : LANE.test(w.highway) ? 'lane' : 'street') : w.cls);
@@ -104,11 +105,11 @@ export function headingOf(net, road) {
 
 // The crossings this child's world really uses: places where the walk outward goes over a fast road.
 export function usedCrossings(world, apart = 16) {
-  const { net, dist, options } = world, out = [];
+  const { net, dist, options } = world, out = [], built = new Set([...(options.extra || [])].flatMap((r) => spanOf(net, r).roads));      // a new crossing goes over both halves of a wide road
   net.roads.forEach((r, i) => {
-    const extra = options.extra?.has?.(i); if (!extra && (r.control === 'none' || !mayCross(options.cross, r.control))) return;
+    const extra = built.has(i); if (!extra && (r.control === 'none' || !mayCross(options.cross, r.control))) return;
     const d = []; for (let c = net.first[i]; c < net.first[i] + r.arms.length; c++) if (dist[c] < Infinity) d.push(dist[c]);
-    const near = Math.min(...d); if (d.length < 2 || !d.some((v) => Math.abs(v - near - 12) < 0.01)) return;
+    const near = Math.min(...d); if (!extra && (d.length < 2 || !d.some((v) => Math.abs(v - near - 12) < 0.01))) return;
     if (extra || !out.some((o) => Math.hypot(o.x - r.x, o.y - r.y) < apart)) out.push({ x: r.x, y: r.y, road: i, metres: near, control: r.control, added: !!extra, heading: headingOf(net, i) });
   });
   return out;

@@ -17,7 +17,8 @@ import { readJs, lineFinder } from './lib/read-js.mjs';
 // Hosts the app may name, and in which part ('' = anywhere, for links a visitor taps).
 // Adding one is a decision about people's privacy: write it into README.md under "Privacy" as well.
 export const HOSTS = {
-  'overpass-api.de': 'src/data/', 'nominatim.openstreetmap.org': 'src/data/',
+  'overpass.private.coffee': 'src/data/', 'ovp.dresel.systems': 'src/data/',      // maps
+  'photon.komoot.io': 'src/data/',                                               // address search
   'www.openstreetmap.org': '', 'openstreetmap.org': '',
   'www.w3.org': '',          // the name of the SVG format; nothing is ever fetched from there
 };
