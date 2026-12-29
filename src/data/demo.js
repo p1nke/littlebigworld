@@ -3,11 +3,11 @@ import { DataError, cancelled, isOffline } from './errors.js';
 import { t } from '../i18n/index.js';
 
 const DEMOS = [
-  { id: 'leipzig-suedvorstadt', name: 'Leipzig, Südvorstadt', mapDate: 'about 2014', note: 'A school and a playground are within reach, but most other places lie across two busy roads.' },
-  { id: 'leipzig-south', name: 'Markkleeberg near Leipzig', mapDate: 'about 2014', note: 'A quiet estate with a kindergarten, closed in by busy roads: the library is just out of reach.' },
-  { id: 'leipzig-loessnig', name: 'Leipzig, Lößnig', mapDate: 'about 2014', note: 'A tiny world: a few streets between fast roads, with every playground on the other side.' },
+  { id: 'leipzig-suedvorstadt', name: 'Leipzig, Südvorstadt', mapDate: '≈ 2014', note: 'A school and a playground are within reach, but most other places lie across two busy roads.' },
+  { id: 'leipzig-south', name: 'Markkleeberg, Leipzig', mapDate: '≈ 2014', note: 'A quiet estate with a kindergarten, closed in by busy roads: the library is just out of reach.' },
+  { id: 'leipzig-loessnig', name: 'Leipzig, Lößnig', mapDate: '≈ 2014', note: 'A tiny world: a few streets between fast roads, with every playground on the other side.' },
   { id: 'utrecht', name: 'Utrecht', mapDate: '2015-10', note: 'A big world: slow streets almost everywhere, with schools, parks and playgrounds in it.' },
-  { id: 'heidelberg', name: 'Heidelberg', mapDate: 'about 2017', note: 'A lively world where one school and two playgrounds are cut off by a busy road.' },
+  { id: 'heidelberg', name: 'Heidelberg', mapDate: '≈ 2017', note: 'A lively world where one school and two playgrounds are cut off by a busy road.' },
   { id: 'helsinki-kallio', name: 'Helsinki, Kallio', mapDate: '2022-03', note: 'A map with streets only: it shows how far a child can walk, but no playgrounds or schools.' },
 ];
 // Another language may bring its own sentence as `data.demo.<id>`.

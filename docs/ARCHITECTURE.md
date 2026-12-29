@@ -11,7 +11,7 @@ flowchart LR
   data --> demo[(demo/<br>sample places)]
   app --> engine[src/engine<br>works out the world]
   engine --> map[src/map<br>draws it]
-  engine --> share[src/share<br>picture and letter]
+  engine --> share[src/share<br>sheets to print]
   words[src/i18n<br>all words] --> app
   offline[src/offline.js, sw.js<br>opens without internet] -.-> app
   guard[src/guard<br>parent alarm, experiment] -.-> engine

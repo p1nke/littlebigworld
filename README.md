@@ -40,9 +40,9 @@ All map data is © [OpenStreetMap contributors](https://www.openstreetmap.org/co
 
 1. No account, no tracking, no adverts, no server of ours.
 2. Your home and your rules stay on your device. "Forget this home" removes the home and its map.
-3. When you search for an address, the search service Photon (photon.komoot.io) receives what you typed.
-4. To get your streets, a map service (overpass.private.coffee or ovp.dresel.systems) is asked for a wide area around your home. It learns which 300 m square the home is in, never the address or the exact spot.
-5. Pictures and letters leave out your home. Sample places ask nobody anything.
+3. In the countries this website has its own files for, your address is looked up on your device and sent to nobody. Elsewhere, or when it is not found, the search service Photon (photon.komoot.io) receives what you typed.
+4. In the same countries the streets come from this website too. Elsewhere a map service (overpass.private.coffee or ovp.dresel.systems) is asked for a wide area around your home. It learns which 300 m square the home is in, never the address or the exact spot.
+5. The sheets to print show your home and go nowhere by themselves. Sample places ask nobody anything.
 
 ## Tests
 

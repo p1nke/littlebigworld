@@ -10,9 +10,10 @@ import { distance } from './spot.js';
 const PATIENCE = 15000, MOST_TILES = 40, KEPT = 24;
 let elsewhere = null; const base = () => elsewhere || new URL('../../maps/', import.meta.url);
 export const filesAt = (url) => { elsewhere = url && new URL(url); forgetOwn(); };                // for tests
-const possible = () => { try { return !globalThis.window?.MLW_PREVIEW && /^https?:$/.test(base().protocol); } catch { return false; } };
+// The build writes into the page which countries it brought along (tools/build.mjs), so nobody asks for files that are not there.
+const brought = () => (elsewhere ? Object.keys(COUNTRIES) : (globalThis.document?.querySelector('meta[name="mlw-maps"]')?.content || '').split(' ').filter((c) => COUNTRIES[c]));
 export const inBox = ([s, w, n, e], lat, lon) => lat > s && lat < n && lon > w && lon < e;
-export const countryAt = (lat, lon) => Object.keys(COUNTRIES).filter((c) => inBox(COUNTRIES[c].box, lat, lon));
+export const countryAt = (lat, lon) => brought().filter((c) => inBox(COUNTRIES[c].box, lat, lon));
 
 // ---------------------------------------------------------------------------------------------------------------- fetching
 
@@ -39,7 +40,6 @@ function remember(map, key, make) {
 }
 // Not tied to one visitor's "cancel": the next question needs the same file. → index or null
 function indexOf(code) {
-  if (!possible()) return Promise.resolve(null);
   return remember(indexes, code, async () => { const i = JSON.parse(text(await get(`${code}/index.json`))); if (!i.tiles || typeof i.shards !== 'string') throw new Error('not an index'); i.shards = new Set(i.shards.split(' ')); return i; }).catch(() => null);
 }
 
@@ -197,9 +197,22 @@ export function findDoor(flat, { n, long }) {
 
 // → [{ label, detail, lat, lon }], best first. [] when our countries do not know it. Never throws, except when cancelled.
 export async function ownSearch(q, { near, signal, most = 6 } = {}) {
-  const asked = understand(q); if (!asked.words.length || !possible()) return [];
-  const found = (await Promise.all(Object.entries(COUNTRIES).map(async ([code, land]) => {
-    const index = await indexOf(code); if (!index) return [];
+  const asked = understand(q); if (!asked.words.length) return [];
+  // The country the visitor is probably in comes first. The others are only looked at when it knows nothing, so more countries never make a search heavier.
+  const all = brought(), here = all.filter((c) => likely(c, asked, near)), rest = all.filter((c) => !here.includes(c));
+  let found = await inCountries(here, asked); if (!found.length) found = await inCountries(rest, asked);
+  if (signal?.aborted) throw cancelled();
+  const far = (r) => (near ? Math.min(6, distance(near, r) / 20000) : 0), top = Math.max(0, ...found.map((r) => r.score));
+  return tidyList(found.filter((r) => r.score >= top - 4).map((r) => ({ ...r, rank: r.score * 2 + r.size / 2 - far(r) })).sort((a, b) => b.rank - a.rank)).slice(0, most);
+}
+function likely(code, asked, near) {
+  const { zone, box } = COUNTRIES[code], named = Object.keys(COUNTRIES).find((c) => asked.words.some(({ w }) => COUNTRIES[c].names.split(' ').includes(w)));
+  if (named) return named === code; if (near) return inBox(box, near.lat, near.lon);
+  return new Intl.DateTimeFormat().resolvedOptions().timeZone === zone;
+}
+async function inCountries(codes, asked) {
+  return (await Promise.all(codes.map(async (code) => {
+    const land = COUNTRIES[code], index = await indexOf(code); if (!index) return [];
     const country = new Set(land.names.split(' ')), dull = new Set(land.dull.split(' ').filter(Boolean)), telling = asked.words.filter(({ w }) => !dull.has(w) && !country.has(w));
     const search = (telling.length ? telling : asked.words).slice(0, 5), seen = new Set(), out = [], look = async (keys) => {
       const lists = await Promise.all([...new Set(keys)].map((k) => shard(code, k).catch(() => [])));
@@ -209,9 +222,6 @@ export async function ownSearch(q, { near, signal, most = 6 } = {}) {
     if (!out.length) await look(search.filter(({ w }) => w.length >= 5).slice(0, 2).flatMap(({ w }) => shardsNear(index.shards, w)));
     return out;
   }))).flat();
-  if (signal?.aborted) throw cancelled();
-  const far = (r) => (near ? Math.min(6, distance(near, r) / 20000) : 0), top = Math.max(0, ...found.map((r) => r.score));
-  return tidyList(found.filter((r) => r.score >= top - 4).map((r) => ({ ...r, rank: r.score * 2 + r.size / 2 - far(r) })).sort((a, b) => b.rank - a.rank)).slice(0, most);
 }
 function tidyList(list) {
   const out = [], seen = new Set();
@@ -235,4 +245,4 @@ export async function ownReverse({ lat, lon }) {
 }
 
 // The countries this website really has files for, by name in the language of the page
-export async function ownCountries() { const there = await Promise.all(Object.keys(COUNTRIES).map(async (c) => (await indexOf(c)) && countryName(c))); return there.filter(Boolean); }
+export async function ownCountries() { const there = await Promise.all(brought().map(async (c) => (await indexOf(c)) && countryName(c))); return there.filter(Boolean); }

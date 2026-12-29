@@ -1,6 +1,6 @@
 // The page: keeps what is known in one place, lets the engine work, and tells every part of the page when something changed.
 import './offline.js';
-import { t, langs, setLang } from './i18n/index.js';
+import { t, langs, loadLang, setLang } from './i18n/index.js';
 import { DEFAULTS } from './engine/index.js';
 import { createMap } from './map/index.js';
 import { listDemos, loadDemo } from './data/demo.js';
@@ -34,7 +34,7 @@ import { kidView, kidEntry } from './ui/kid.js';
 const GROW_MS = 2500, MORE_MS = 1500;                  // how long the map lets the colour spread: from nothing, and for ground that is added
 const env = lookAround(), memory = createMemory(), demos = listDemos();
 
-document.documentElement.lang = setLang(memory.get('lang') || (navigator.languages || []).map((l) => l.split('-')[0]).find((l) => langs.includes(l)) || 'en');
+document.documentElement.lang = setLang(await loadLang(memory.get('lang') || (navigator.languages || []).map((l) => l.split('-')[0]).find((l) => langs.includes(l)) || 'en'));
 document.title = t('app.name');
 
 const state = {
@@ -56,13 +56,14 @@ const take = takeView({ env, getMap: () => map, getOsm: () => explorer.osm });
 const ask = askView({ env, demos, onHome: openHome, onBack: () => { state.asking = false; update(); }, near: () => (state.mode === 'home' ? explorer?.home : null) });
 const home = homeView({ onChange: () => { state.asking = true; update(); ask.focus(); }, onForget: forget });
 const places = placesView({ onPlace: (id) => select(id), onFixCrossing: fixCrossingAt, routeOf: (p) => explorer.route(state.world, p, state.tried) });
-const crossing = crossingView({ onTry: tryOut, onExists: fixCrossingAt, onLetter: (c) => { tabs.show(take); take.openLetter(c); }, canWrite: () => take.canWrite });
+const crossing = crossingView({ onTry: tryOut, onExists: fixCrossingAt });
 const kid = kidView({ getMap: () => map, onOpen: () => { panel.close({ quietly: true }); if (state.tried) tryOut(null); map.showSigns(false); frameMap(); }, onClose: () => { map.showSigns(true); frameMap(); document.getElementById('kid-open').focus({ preventScroll: true }); } });
 const deal = dealView({ env, getMap: () => map, getOsm: () => explorer.osm, onOpen: () => { panel.close({ quietly: true }); if (state.tried) tryOut(null); if (state.selected) select(null); map.showSigns(false); frameMap(); }, onClose: () => { map.setMarks(null); map.showSigns(true); frameMap(); },
   onChange: (d) => { state.deal = d; if (state.mode === 'home') memory.set('deal', { ...d, of: homeKey(state.spot) }); } });
 const entry = kidEntry(() => { if (map && state.world) kid.open(state.base); }), rulesPart = rulesView({ onChange: changeRules }), fix = fixView({ onRoad: tapWay, onUndo: undo }), checks = checksView();
 const tabs = tabsView([{ id: 'places', icon: 'place', parts: [places, crossing, checks] }, { id: 'rules', icon: 'rules', parts: [rulesPart, fix] }, { id: 'share', icon: 'pencil', parts: [deal, take] }]);
-const page = [ask, home, answer, entry, tabs, footView({ env, onLanguage: (l) => { memory.set('lang', l); location.reload(); } })], parts = [...page, places, crossing, checks, rulesPart, fix, deal, take];
+const careful = { el: h('p', { class: 'careful' }, h('span', {}, t('app.about.careful'))), update: (s) => { careful.el.hidden = s.mode !== 'home'; } };
+const page = [ask, home, answer, entry, careful, tabs, footView({ env, onLanguage: (l) => { memory.set('lang', l); location.reload(); } })], parts = [...page, places, crossing, checks, rulesPart, fix, deal, take];
 document.body.prepend(h('a', { class: 'skip', href: '#answer-title', onclick: (e) => { e.preventDefault(); answer.big.tabIndex = -1; answer.big.focus(); } }, t('app.skip')),
   h('main', { id: 'story' }, h('p', { class: 'brand' }, icon('house'), t('app.name')), page.map((p) => p.el)), stage, panel.el, kid.el, deal.over);
 function update() { document.body.classList.toggle('is-home', state.mode === 'home' && !state.asking); parts.forEach((p) => p.update(state)); }

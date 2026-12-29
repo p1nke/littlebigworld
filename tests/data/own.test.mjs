@@ -70,3 +70,4 @@ test('words and doors', () => {
   const flat = [1, 1, 1, '3a', 1, 1, '3b', 1, 1, 5, 1, 1]; assert.equal(findDoor(flat, { n: '3', long: '3b' }).n, '3b'); assert.equal(findDoor(flat, { n: '3' }).n, '3a'); assert.deepEqual(findDoor(flat, { n: '5' }), { n: '5', y: 4, x: 4, exact: true }); assert.equal(findDoor(flat, { n: '9' }), null);
 });
 test('stopping a search stops it', async () => { const c = new AbortController(); c.abort(); await assert.rejects(searchAddress('Koulutie', { signal: c.signal }), { name: 'AbortError' }); await assert.rejects(ownMap(boxOf(squareOf(HOME), 500), c.signal), { name: 'AbortError' }); });
+test('the country somebody names is the first and, when it knows the answer, the only one looked at', async () => { await searchAddress('Hämeentie 3 Suomi'); assert.ok(asked.some((u) => u.startsWith('/fi/'))); assert.ok(!asked.some((u) => u.startsWith('/hr/'))); });

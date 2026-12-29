@@ -1,0 +1,35 @@
+# NOT SWITCHED ON. See docs/COUNTRY-FILES.md.
+# Makes the map and address files of each country, builds the website, and puts both on the branch `site`. That branch only ever
+# has one commit, so the repository does not grow. It writes to that branch and to nothing else.
+name: Make the country files
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 4 * *'      # once a month, at night
+concurrency: { group: country-files }
+permissions:
+  contents: write
+env:
+  COUNTRIES: 'fi hr'
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, package-manager-cache: false }
+      - run: sudo apt-get install -y osmium-tool && pip install osmium==4.4.0 shapely==2.2.0 numpy && npm ci
+      - run: npm run check && npm test
+      - run: |
+          for c in $COUNTRIES; do
+            path=$(node -e "import('./src/data/countries.js').then((m) => console.log(m.COUNTRIES['$c'].extract))")
+            curl -fsSL "https://download.geofabrik.de/$path-latest.osm.pbf" -o "/tmp/$c.pbf"; curl -fsSL "https://download.geofabrik.de/$path.poly" -o "/tmp/$c.poly"
+            python3 -I tools/country.py "$c" "/tmp/$c.pbf" --poly "/tmp/$c.poly" --out maps; rm "/tmp/$c.pbf"; cat "maps/$c/about.json"
+          done
+      - run: npm run build && cp vercel.json dist/site/ && du -sh dist/site && find dist/site -type f | wc -l
+      - env: { TOKEN: '${{ github.token }}' }
+        run: |
+          cd dist/site; git init -q -b site; git config user.name "country files"; git config user.email country-files@users.noreply.github.com
+          git add -A; git commit -qm "Website and country files, $(date +%F)"; git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" site
