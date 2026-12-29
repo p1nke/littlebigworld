@@ -11,13 +11,15 @@ export function askView({ env, demos, onHome, onBack, near }) {
   const find = h('button', { class: 'sign sign-square', type: 'submit', 'aria-label': t('app.ask.find') }, icon('find'));
   const form = h('form', { role: 'search', class: 'ask-form', onsubmit: (e) => { e.preventDefault(); look(); } },
     h('label', { for: 'ask-text' }, t('app.ask.label')), h('div', { class: 'ask-line' }, field, find));
-  const here = h('button', { class: 'plate', type: 'button', onclick: locate }, icon('here'), t('app.ask.here'));
+  const here = h('button', { class: 'quiet', type: 'button', onclick: locate }, icon('here'), t('app.ask.here'));
   const note = h('p', { class: 'ask-note', id: 'ask-note', role: 'status' }), found = h('div', { class: 'ask-found' });
   const back = h('button', { class: 'quiet', type: 'button', onclick: onBack }, t('app.ask.back'));
   const links = demos.map((d) => h('a', { href: '#' + d.id, 'data-key': 'demo-' + d.id }, d.name));
-  const examples = h('nav', { class: 'examples', 'aria-labelledby': 'examples-title' }, h('p', { id: 'examples-title' }, t('app.ask.examples')), h('ul', {}, links.map((a) => h('li', {}, a))));
+  const examples = h('details', { class: 'examples', open: env.preview }, h('summary', {}, t('app.ask.examples')), h('ul', {}, links.map((a) => h('li', {}, a))));
   const el = h('section', { class: 'ask', 'aria-labelledby': 'ask-title' }, title, lead,
-    env.preview ? h('p', { class: 'ask-preview' }, t('app.ask.examplesOnly')) : [form, env.locate && here, note, found, h('p', { class: 'fine' }, t('app.ask.private'))], examples, back);
+    env.preview ? h('p', { class: 'ask-preview' }, t('app.ask.examplesOnly')) : [form, h('p', { class: 'fine ask-private' }, t('app.ask.private')), note, found], h('div', { class: 'ask-more' }, !env.preview && env.locate && here, examples), back);
+  // the note comes when somebody starts to type and then stays: if it went away again, the found places would jump from under the finger
+  field.addEventListener('focus', () => el.classList.add('is-typing'));
   let turn = 0, stop = null;
 
   const say = (text, busy = false) => { note.textContent = text; note.classList.toggle('is-busy', busy); };

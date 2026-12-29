@@ -25,6 +25,7 @@ import { takeView } from './ui/take.js';
 import { footView } from './ui/foot.js';
 import { waitView, WRONG } from './ui/wait.js';
 import { createPanel } from './ui/panel.js';
+import { tabsView } from './ui/tabs.js';
 import { walkText } from './ui/walk.js';
 import { dealView } from './ui/deal.js';
 import { cleanDeal, emptyDeal } from './ui/dealmodel.js';
@@ -50,19 +51,20 @@ const wait = waitView({ onStop: goBack, onExample: () => openDemo(lastDemo) });
 const panel = createPanel({ onClose: () => { tapped = null; if (state.selected) select(null); } });
 const stage = h('section', { class: 'map', id: 'map', 'aria-label': t('app.map.label') }, h('p', { class: 'unseen' }, t('app.map.words')), mapBox, tag, wait.el);
 
-const answer = answerView({ onCrossing: (e) => { e.preventDefault(); crossing.el.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); crossing.el.focus({ preventScroll: true }); } });
+const answer = answerView({ onCrossing: (e) => { e.preventDefault(); tabs.show(crossing); crossing.el.focus({ preventScroll: true }); } });
 const take = takeView({ env, getMap: () => map, getOsm: () => explorer.osm });
 const ask = askView({ env, demos, onHome: openHome, onBack: () => { state.asking = false; update(); }, near: () => (state.mode === 'home' ? explorer?.home : null) });
 const home = homeView({ onChange: () => { state.asking = true; update(); ask.focus(); }, onForget: forget });
 const places = placesView({ onPlace: (id) => select(id), onFixCrossing: fixCrossingAt, routeOf: (p) => explorer.route(state.world, p, state.tried) });
-const crossing = crossingView({ onTry: tryOut, onExists: fixCrossingAt, onLetter: (c) => take.openLetter(c), canWrite: () => take.canWrite });
+const crossing = crossingView({ onTry: tryOut, onExists: fixCrossingAt, onLetter: (c) => { tabs.show(take); take.openLetter(c); }, canWrite: () => take.canWrite });
 const kid = kidView({ getMap: () => map, onOpen: () => { panel.close({ quietly: true }); if (state.tried) tryOut(null); map.showSigns(false); frameMap(); }, onClose: () => { map.showSigns(true); frameMap(); document.getElementById('kid-open').focus({ preventScroll: true }); } });
 const deal = dealView({ env, getMap: () => map, getOsm: () => explorer.osm, onOpen: () => { panel.close({ quietly: true }); if (state.tried) tryOut(null); if (state.selected) select(null); map.showSigns(false); frameMap(); }, onClose: () => { map.setMarks(null); map.showSigns(true); frameMap(); },
   onChange: (d) => { state.deal = d; if (state.mode === 'home') memory.set('deal', { ...d, of: homeKey(state.spot) }); } });
-const parts = [ask, home, answer, kidEntry(() => { if (map && state.world) kid.open(state.base); }), rulesView({ onChange: changeRules }), places, crossing, fixView({ onRoad: tapWay, onUndo: undo }), checksView(), deal, take,
-  footView({ env, onLanguage: (l) => { memory.set('lang', l); location.reload(); } })];
+const entry = kidEntry(() => { if (map && state.world) kid.open(state.base); }), rulesPart = rulesView({ onChange: changeRules }), fix = fixView({ onRoad: tapWay, onUndo: undo }), checks = checksView();
+const tabs = tabsView([{ id: 'places', icon: 'place', parts: [places, crossing, checks] }, { id: 'rules', icon: 'rules', parts: [rulesPart, fix] }, { id: 'share', icon: 'pencil', parts: [deal, take] }]);
+const page = [ask, home, answer, entry, tabs, footView({ env, onLanguage: (l) => { memory.set('lang', l); location.reload(); } })], parts = [...page, places, crossing, checks, rulesPart, fix, deal, take];
 document.body.prepend(h('a', { class: 'skip', href: '#answer-title', onclick: (e) => { e.preventDefault(); answer.big.tabIndex = -1; answer.big.focus(); } }, t('app.skip')),
-  h('main', { id: 'story' }, h('p', { class: 'brand' }, icon('house'), t('app.name')), parts.map((p) => p.el)), stage, panel.el, kid.el, deal.over);
+  h('main', { id: 'story' }, h('p', { class: 'brand' }, icon('house'), t('app.name')), page.map((p) => p.el)), stage, panel.el, kid.el, deal.over);
 function update() { document.body.classList.toggle('is-home', state.mode === 'home' && !state.asking); parts.forEach((p) => p.update(state)); }
 
 // the map keeps a small copy of the number, for as long as the big one is out of sight
@@ -171,7 +173,7 @@ function tapPlace(id) {
 function tapWay(way) { tapped = { way }; showTapped(); }
 function tapCrossing(c) {
   const best = state.base.crossings.find((b) => b === c || (Math.abs(b.x - c.x) < 1 && Math.abs(b.y - c.y) < 1));
-  if (best && best !== state.tried) { crossing.el.scrollIntoView({ block: 'nearest' }); tryOut(best); } else fixCrossingAt(c);
+  if (best && best !== state.tried) { tabs.show(crossing); tryOut(best); } else fixCrossingAt(c);
 }
 function fixCrossingAt(c) {
   const { net } = explorer; let i = roadPointAt(net, c.x, c.y); if (i < 0 || net.roads[i].id <= 0) i = crossingSpotNear(net, c.x, c.y); if (i < 0) return;

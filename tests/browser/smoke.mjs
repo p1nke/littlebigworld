@@ -40,7 +40,9 @@ async function size() {
   throw new Error(`no size appeared within 40 seconds. The page says: ${(await page.innerText('body')).replace(/\s+/g, ' ').slice(0, 200)}`);
 }
 const picture = () => page.evaluate((q) => document.querySelector(q).toDataURL(), ui.canvas);
-const click = async (q) => { const el = page.locator(q).first(); await el.scrollIntoViewIfNeeded(); await el.click(); };
+// Opens the tab or the fold something is kept in, then taps it.
+const show = (el) => el.evaluate((n) => { const p = n.closest('[role=tabpanel]'); if (p?.hidden) document.getElementById(p.getAttribute('aria-labelledby')).click(); for (let d = n.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; });
+const click = async (q) => { const el = page.locator(q).first(); await show(el); await el.scrollIntoViewIfNeeded(); await el.click(); };
 
 // Everything that goes wrong or goes out, for as long as the page is open.
 async function open(context, own) {
@@ -60,7 +62,7 @@ async function useIt(seen) {
   let first;
   await step('a sample place grows', async () => { await click(ui.demo); await page.waitForFunction((id) => location.hash === '#' + id, DEMO); first = await size(); return `${first} pitches`; });
   await step('a longer walk and stricter crossing change the size', async () => {
-    const far = page.locator(ui.far); await far.focus(); for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight'); const more = await size(); must(more > first, `300 m more gave ${more}, was ${first}`);
+    const far = page.locator(ui.far); await show(far); await far.focus(); for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight'); const more = await size(); must(more > first, `300 m more gave ${more}, was ${first}`);
     for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowLeft'); must((await size()) === first, 'going back does not give the first size again');
     await page.locator(ui.cross('none')).check({ force: true }); const less = await size(); must(less < first, `no crossing at all gave ${less}, was ${first}`);
     await page.locator(ui.cross('signals')).check({ force: true }); must((await size()) === first, 'going back to traffic lights does not give the first size again'); return `${less} < ${first} < ${more}`;
@@ -69,7 +71,7 @@ async function useIt(seen) {
     const before = await picture(); await click(ui.place); await page.waitForSelector(ui.walk, { timeout: 5000 }); const words = (await page.innerText(ui.walk)).trim(); must(words.length > 5, 'the walk has no words');
     await page.waitForTimeout(1200); must((await picture()) !== before, 'the map did not change'); return words.split('\n')[0]; });
   await step('trying a crossing makes the world bigger', async () => {
-    const before = await size(); await page.waitForSelector(ui.try, { timeout: 60000 }); await click(ui.try); await page.waitForSelector(ui.painted, { timeout: 15000 }); const after = await size(); must(after > before, `${after} with the crossing, ${before} without`);
+    const before = await size(); await page.waitForSelector(ui.try, { timeout: 60000, state: 'attached' }); await click(ui.try); await page.waitForSelector(ui.painted, { timeout: 15000 }); const after = await size(); must(after > before, `${after} with the crossing, ${before} without`);
     await click(ui.try); must((await size()) === before, 'taking it away does not give the old size back'); return `${before} → ${after}`; });
   await step('a map to print and colour in', async () => {
     await click('#take-play'); await page.waitForSelector('.desk .sheet', { timeout: 20000 }); const [w, h, dark] = await page.evaluate(() => { const i = document.querySelector('.desk .sheet'), c = document.createElement('canvas'); c.width = 200; c.height = Math.round((200 * i.naturalHeight) / i.naturalWidth); const g = c.getContext('2d'); g.drawImage(i, 0, 0, c.width, c.height); const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (d[k] < 160) n++; return [i.naturalWidth, i.naturalHeight, n / (d.length / 4)]; });

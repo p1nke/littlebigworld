@@ -37,6 +37,14 @@ Made by Claude while you were away. Each one says why, and how to undo it. **Nee
 22. **Sample cities are old maps** (2014 to 2022), and say so. The live app would use today's map.
 23. **English only for now.** Built for Finnish, Swedish and German, but not translated.
 
+## Usability round (29 December 2026)
+
+- **Printed play map.** Black outlines to colour in, a tick box for up to nine places, STOP signs along fast roads and stripes where crossing is allowed. It shows the home, and says so.
+- **Child view.** At most two places of a kind. A figure walks there, on the pavement, and is on a fast road only at crossings the parent allows. Reading aloud is off until the speaker is tapped.
+- **Our deal.** Three kinds of line: alone, with a friend, only with us. Tapping a place marks only the walk there. Kept on the device and deleted with the home.
+- **Shorter page.** Three buttons: Places, Rules, Do together. The new crossing sits under Places, because it opens the way to them. The longest page on a phone went from 6,368 to 4,180 px.
+- **Not tested** with a real parent or child, on paper from a real printer, or with a phone's reading voice.
+
 ## Known weak spots
 
 - Never tried on a real phone, in Safari or with a screen reader.
