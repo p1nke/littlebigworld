@@ -123,7 +123,7 @@ function list(g, rows, x, y, w, across, say, lang, crosses) {
   let end = y + Math.ceil(rows.length / across) * tall + 34; g.textBaseline = 'alphabetic'; g.font = `400 28px ${FONT}`;
   for (const k of ['stopNote', crosses && 'crossNote', 'draw']) if (k) { for (const l of wrapped(g, say(k), w)) { g.fillText(l, x, end); end += 38; } if (across === 1) end += 16; }
 }
-function wrapped(g, text, w, most = 4) {
+export function wrapped(g, text, w, most = 4) {
   const out = ['']; for (const word of text.split(' ')) { const l = out.at(-1), next = l ? l + ' ' + word : word; if (l && g.measureText(next).width > w) out.push(word); else out[out.length - 1] = next; }
   if (out.length > most) { out.length = most; let l = out[most - 1]; while (l && g.measureText(l + '…').width > w) l = l.slice(0, -1); out[most - 1] = l + '…'; } return out;
 }

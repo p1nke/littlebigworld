@@ -130,6 +130,17 @@ main > .kid-entry { margin-top: 20px; }
 .kid-place.is-there { animation: there .7s ease-out; } @keyframes there { 0%, 100% { transform: none; } 30% { transform: translateY(-12px) scale(1.12); } 60% { transform: translateY(0) scale(.96); } }
 @media (max-height: 500px) { .kid-low { max-width: 24rem; margin-left: auto; border: 3px solid var(--ink); border-radius: 22px; margin-right: 12px; } }
 
+/* our deal */
+.stamp { flex: none; width: 48px; height: 14px; fill: none; stroke-width: 6.5; }
+.stamp-alone { stroke: #1b6e2f; stroke-linecap: round; } .stamp-friend { stroke: #1c5fd8; stroke-dasharray: 11 8; } .stamp-us { stroke: #c9540a; stroke-linecap: round; stroke-dasharray: .1 9.5; }
+:root[data-theme='dark'] .stamp { filter: brightness(1.7); } @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .stamp { filter: brightness(1.7); } }
+.deal > p, .deal h3 { margin-top: 10px; } .deal h3 { margin-top: 24px; }
+.deal-lists li { display: flex; align-items: flex-start; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); line-height: 1.4; } .deal-lists .stamp { margin-top: 6px; } .deal-lists span span, .deal-lists strong { display: block; } .deal-lists span span { color: var(--ink-2); }
+.tick { display: flex; align-items: center; gap: 12px; min-height: 48px; line-height: 1.35; } .tick input { flex: none; width: 26px; height: 26px; accent-color: var(--act); }
+input[type='time'] { min-height: 52px; padding: 8px 14px; border: 2px solid var(--ink); border-radius: 10px; background: var(--card); }
+.deal-over .kid-says { font-size: 1.125rem; } .deal-over .kid-talk { min-height: 52px; }
+.deal-do { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; } .deal-do [disabled] { opacity: .45; }
+
 /* the rules */
 .rule { margin-top: 18px; }
 .rule > label, .rule legend { font-weight: 700; }

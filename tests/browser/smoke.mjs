@@ -79,6 +79,10 @@ async function useIt(seen) {
     must((await page.locator('main').isVisible()) === false, 'the page for grown-ups is still there'); const before = await picture(); await page.locator('.kid-place').first().click(); await says('steps'); must((await picture()) !== before, 'the figure did not move');
     const cut = page.locator('.kid-place[aria-label*="behind"]'); if (await cut.count()) { await cut.first().click(); await says('grown-up'); }
     await page.locator('#kid-leave').click(); must(await page.locator('main').isVisible(), 'no way back'); });
+  await step('our deal: mark a walk, and get a sheet for the fridge', async () => {
+    await click('#deal-open'); await page.waitForSelector('#deal-done'); await page.waitForTimeout(800); const before = await picture(), box = await page.locator(ui.canvas).boundingBox(), said = () => page.innerText('.deal-says'), ask = await said(); let hit = false;
+    for (let i = 0; i < 40 && !hit; i++) { await page.touchscreen.tap(box.x + box.width * (0.3 + 0.1 * (i % 5)), box.y + 120 + 45 * Math.floor(i / 5)); await page.waitForTimeout(450); hit = await page.locator('#deal-undo').isEnabled(); }
+    must(hit, `no street could be marked: ${ask}`); must((await picture()) !== before, 'the mark is not on the map'); await click('#deal-done'); await click('#deal-make'); await page.waitForSelector('#deal .sheet', { timeout: 20000 }); });
   await step('day and night look different', async () => {
     const colour = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor), day = await colour(), map = await picture();
     await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(700); must((await colour()) !== day, 'the page keeps its colour'); must((await picture()) !== map, 'the map keeps its colours');

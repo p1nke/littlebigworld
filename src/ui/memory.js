@@ -13,7 +13,7 @@ export function createMemory(storage = openStorage()) {
     get: (name) => data[name],
     set(name, value) { data = { ...data, [name]: value }; write(); },
     // forgetting a home also forgets the corrections: street names would give the place away
-    forgetHome() { const { home, corrections, ...rest } = data; data = rest; write(); },
+    forgetHome() { const { home, corrections, deal, ...rest } = data; data = rest; write(); },
   };
 }
 
