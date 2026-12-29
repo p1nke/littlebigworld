@@ -37,8 +37,18 @@ main > .ask, main > .home, main > .answer { margin-top: 0; }
 .map-tag strong { font-size: 1.75rem; color: var(--go); }
 .brand { display: flex; align-items: center; gap: 7px; margin-bottom: 14px; font-weight: 700; }
 
+/* three buttons instead of a long page */
+main > .tabbed { margin-top: 28px; }
+.tabs-top { scroll-margin-top: calc(clamp(236px, 44svh, 460px) + 1px); }
+.tabs { position: sticky; top: clamp(236px, 44svh, 460px); z-index: 1; display: flex; margin: 0 -20px; padding: 8px 20px 0; background: var(--page); border-bottom: 2px solid var(--ink); }
+.tabs button { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 60px; padding: 6px 4px; border: 2px solid transparent; border-bottom: 0; border-radius: 12px 12px 0 0; background: none; color: var(--ink-2); line-height: 1.2; font-size: 1rem; }
+.tabs [aria-selected='true'] { position: relative; bottom: -2px; border-color: var(--ink); background: var(--page); color: var(--ink); font-weight: 700; }
+[role='tabpanel'] > section { margin-top: 40px; scroll-margin-top: calc(clamp(236px, 44svh, 460px) + 84px); } [role='tabpanel'] > section:first-child, [role='tabpanel'] > section[hidden]:first-child + section { margin-top: 22px; }
+
 /* the question */
-.ask { display: grid; gap: 14px; }
+.ask-more { display: flex; flex-wrap: wrap; column-gap: 26px; } .ask-more .examples[open] { flex-basis: 100%; }
+.ask-private { display: none; } .ask.is-typing .ask-private { display: block; }
+.ask { display: grid; gap: 8px; justify-items: start; } .ask > * { max-width: 100%; } .ask-form { width: 100%; }
 .ask:not(.is-asking) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); visibility: hidden; }
 .lead { color: var(--ink-2); }
 .ask-form label { display: block; margin-bottom: 4px; font-weight: 700; }
@@ -52,7 +62,7 @@ select { appearance: auto; min-height: 48px; }
 .examples ul { display: flex; flex-wrap: wrap; column-gap: 20px; }
 .examples a { display: inline-flex; align-items: center; min-height: 44px; }
 .examples [aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
-.examples p { color: var(--ink-2); }
+.examples summary { min-height: 44px; display: flex; align-items: center; color: var(--act); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 /* buttons, after the signs along a road: blue with a white line inside for the main thing, a white plate for the rest */
 .sign, .plate { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 8px 22px; border: 0; border-radius: 11px; font-weight: 700; text-decoration: none; text-align: center; }
@@ -261,7 +271,8 @@ input[type='time'] { min-height: 52px; padding: 8px 14px; border: 2px solid var(
   .brand { margin-bottom: 28px; }
   .panel { inset: auto 24px 48px auto; width: 25rem; border: 2px solid var(--ink); border-radius: 12px; padding-bottom: 18px; }
   .stripes { margin-inline: 0; border-radius: 4px; }
-  .desk { scroll-margin-top: 24px; }
+  .desk { scroll-margin-top: 90px; }
+  .tabs { top: 0; margin: 0; padding-inline: 0; } .tabs-top { scroll-margin-top: 0; } [role='tabpanel'] > section { scroll-margin-top: 84px; }
 }
 @media (min-width: 900px) { h1 { font-size: 2.875rem; } }
 @media (max-height: 420px) and (max-width: 899px) and (min-width: 640px) { .panel { max-height: 80svh; } }

@@ -30,6 +30,7 @@ async function scene(name, { map = osm, status = 200, places = 1, slow = 0, befo
   if (pictures) await page.screenshot({ path: `${pictures}/state-${name.replace(/\W+/g, '-')}.png` });
   await ctx.close();
 }
+const tab = (page, id) => page.locator('#tab-' + id).click();
 const says = (page, sel, words, timeout = 15000) => page.locator(sel).filter({ hasText: words }).first().waitFor({ timeout });
 
 await scene('home found, kept, forgotten', {}, async (page, { asked, ctx }) => {
@@ -48,9 +49,9 @@ await scene('blocked', { status: 'cut' }, async (page) => says(page, '.ask-note'
 await scene('offline', { find: false }, async (page, { ctx }) => { await ctx.setOffline(true); await page.fill('#ask-text', 'Musterweg 1'); await page.keyboard.press('Enter'); await says(page, '.ask-note', 'offline'); });
 await scene('no street near', { map: farStreet }, async (page) => { await says(page, '.wait', 'No street near'); await page.locator('.wait button', { hasText: 'example' }).click(); await page.locator('.lock').waitFor(); });
 await scene('nothing on the map', { map: { elements: [] } }, async (page) => says(page, '.wait', /empty|No street/));
-await scene('countryside, one road', { map: oneRoad }, async (page) => { await says(page, '.answer', 'football pitch'); await says(page, '.places', 'no kindergarten'); await says(page, '#crossing', 'Not here'); await says(page, '.take', 'no letter'); });
-await scene('location refused', { find: false }, async (page) => { await page.click('.ask .plate'); await says(page, '.ask-note', 'did not share'); });
-await scene('location given', { find: false, context: { permissions: ['geolocation'], geolocation: { longitude: HOME[0], latitude: HOME[1] } } }, async (page) => { await page.click('.ask .plate'); await says(page, '.home', 'Mitte, Testdorf'); await says(page, '.answer', "Your child's"); });
+await scene('countryside, one road', { map: oneRoad }, async (page) => { await says(page, '.answer', 'football pitch'); await says(page, '.places', 'no kindergarten'); await says(page, '#crossing', 'Not here'); await tab(page, 'share'); await says(page, '.take', 'no letter'); });
+await scene('location refused', { find: false }, async (page) => { await page.click('.ask-more > .quiet'); await says(page, '.ask-note', 'did not share'); });
+await scene('location given', { find: false, context: { permissions: ['geolocation'], geolocation: { longitude: HOME[0], latitude: HOME[1] } } }, async (page) => { await page.click('.ask-more > .quiet'); await says(page, '.home', 'Mitte, Testdorf'); await says(page, '.answer', "Your child's"); });
 await scene('storage blocked', { before: (p) => p.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); }) }, async (page) => { await says(page, '.home', 'does not let the page remember'); await page.locator('.wait').waitFor({ state: 'hidden' }); });
 await scene('preview', { find: false, before: (p) => p.addInitScript(() => { window.MLW_PREVIEW = true; }) }, async (page, { asked }) => {
   await says(page, '.ask', 'only these example places'); assert.equal(await page.locator('#ask-text').count(), 0); assert.equal(await page.locator('main a:not([href^="#"])').count(), 0, 'dead links');
@@ -58,19 +59,18 @@ await scene('preview', { find: false, before: (p) => p.addInitScript(() => { win
 });
 await scene('rules by keyboard', { find: false }, async (page) => {
   const size = async () => +(await page.locator('.num .unseen').innerText()); const was = await size();
-  await page.focus('#rule-far'); for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft'); await says(page, '.rule-says', '400 m'); assert.ok((await size()) < was);
+  await tab(page, 'rules'); await page.focus('#rule-far'); for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft'); await says(page, '.rule-says', '400 m'); assert.ok((await size()) < was);
   await page.focus('input[name=rule-cross][value=signals]'); await page.keyboard.press('ArrowRight'); assert.ok(await page.isChecked('input[value=marked]'));
   await page.locator('.rules summary').click(); await page.locator('.choices-fast .choice').last().click(); await page.waitForTimeout(1500); assert.ok(await page.isChecked('input[name=rule-fast][value="60"]'));
 });
-await scene('a longer walk fetches more map', {}, async (page, { asked }) => { await says(page, '.home', 'Musterweg 1'); await page.locator('.lock').waitFor(); await page.focus('#rule-far'); await page.keyboard.press('End'); await says(page, '.rule-says', '1,500 m'); await page.locator('.lock').waitFor(); assert.equal(asked.length, 3); });
+await scene('a longer walk fetches more map', {}, async (page, { asked }) => { await says(page, '.home', 'Musterweg 1'); await page.locator('.lock').waitFor(); await tab(page, 'rules'); await page.focus('#rule-far'); await page.keyboard.press('End'); await says(page, '.rule-says', '1,500 m'); await page.locator('.lock').waitFor(); assert.equal(asked.length, 3); });
 await scene('picture and letter', { find: false }, async (page) => {
-  await page.locator('#crossing .cross-adds .road').first().waitFor(); const road = await page.locator('#crossing .cross-adds .road').first().innerText(), button = page.locator('.take button', { hasText: 'Make a picture' }); await page.waitForTimeout(1500);
-  if (!(await button.isVisible())) { console.log('      (the share part is not here yet, so nothing is offered)'); return; }
+  await page.locator('#crossing .cross-adds .road').first().waitFor(); const road = await page.locator('#crossing .cross-adds .road').first().innerText(), button = page.locator('.take button', { hasText: 'Make a picture' }); await tab(page, 'share'); await button.waitFor();
   await button.click(); await page.locator('.desk img').waitFor(); assert.ok(await page.locator('.desk img').evaluate((i) => i.naturalWidth > 300));
   await page.locator('.take button', { hasText: 'council' }).click(); await page.locator('#letter-body').waitFor(); assert.match(await page.inputValue('#letter-body'), new RegExp(road));
   await page.fill('#letter-body', 'my own words'); await page.fill('#letter-name', 'Kim'); assert.equal(await page.inputValue('#letter-body'), 'my own words');
 });
-await scene('lights that are there but not allowed', { find: false }, async (page) => { await page.locator('.examples a', { hasText: 'Heidelberg' }).click(); await says(page, '.home', 'Heidelberg'); await page.locator('.lock').waitFor(); await page.locator('.choices-cross .choice').first().click(); await says(page, '#crossing', 'There are traffic lights on'); assert.equal(await page.locator('[data-key=exists]').count(), 0); });
+await scene('lights that are there but not allowed', { find: false }, async (page) => { await page.click('.examples summary'); await page.locator('.examples a', { hasText: 'Heidelberg' }).click(); await says(page, '.home', 'Heidelberg'); await page.locator('.lock').waitFor(); await tab(page, 'rules'); await page.locator('.choices-cross .choice').first().click(); await tab(page, 'places'); await says(page, '#crossing', 'There are traffic lights on'); assert.equal(await page.locator('[data-key=exists]').count(), 0); });
 await scene('tapping the map', { find: false }, async (page) => {
   const box = await page.locator('.rugmap-canvas').boundingBox(); let seen = '';
   for (let y = 60; y < box.height - 30 && !/km\/h|minute|no speed/.test(seen); y += 22) { await page.touchscreen.tap(195, box.y + y); await page.waitForTimeout(450); seen = await page.locator('.panel').innerText().catch(() => ''); }

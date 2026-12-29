@@ -19,7 +19,7 @@ export function takeView({ env, getMap, getOsm }) {
   function way(mark, title, hint, onclick) { return h('button', { class: 'take-way', id: 'take-' + title.split('.').pop(), type: 'button', onclick }, icon(mark), h('span', {}, h('strong', {}, t(title)), h('span', {}, t(hint)))); }
   // Buttons appear once what they need is known to be there, so none of them can turn out to be dead.
   async function lookForParts() {
-    asked = true; ready = await parts().then(() => true, () => false); if (state) show();
+    asked = true; ready = await parts().then(() => true, () => false); if (state?.base) show();      // another place may be loading by now
   }
   function show() {
     const can = state.base.crossings.some(canAsk);

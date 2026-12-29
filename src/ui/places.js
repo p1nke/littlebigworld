@@ -7,6 +7,8 @@ import { howFar, metresText, roadSigns, num } from './words.js';
 import { straightWay } from './explorer.js';
 import { walkText } from './walk.js';
 
+const FIRST = 4;      // lines before "show more"
+
 export function placesView({ onPlace, onFixCrossing, routeOf }) {
   const all = { inside: false, 'cut-off': false };     // which list is unfolded
   const el = h('section', { class: 'places' }); let last;
@@ -23,7 +25,7 @@ export function placesView({ onPlace, onFixCrossing, routeOf }) {
   }
 
   function list(status, rows, state) {
-    const some = shortList(rows), show = all[status] ? rows : some, hidden = rows.length - some.length;
+    const some = shortList(rows, FIRST), show = all[status] ? rows : some, hidden = rows.length - some.length;
     return [h('ul', { class: 'rows' }, show.map((r) => row(r, state))),
       hidden > 0 && h('button', { class: 'quiet', type: 'button', 'data-key': 'all-' + status, 'aria-expanded': String(all[status]), onclick: () => { all[status] = !all[status]; draw(last); } }, all[status] ? t('app.place.showLess') : t('app.place.showMore', { n: num(hidden) }))];
   }
@@ -32,7 +34,7 @@ export function placesView({ onPlace, onFixCrossing, routeOf }) {
     last = state; el.hidden = !state.world; if (!state.world) return;
     const { places } = state.world, inside = listPlaces(places, 'inside'), out = listPlaces(places, 'cut-off');
     // a place picked on the map has to be in the list, even when it was folded away
-    for (const [status, rows] of [['inside', inside], ['cut-off', out]]) if (state.selected && !shortList(rows).some((r) => r.ids.includes(state.selected)) && rows.some((r) => r.ids.includes(state.selected))) all[status] = true;
+    for (const [status, rows] of [['inside', inside], ['cut-off', out]]) if (state.selected && !shortList(rows, FIRST).some((r) => r.ids.includes(state.selected)) && rows.some((r) => r.ids.includes(state.selected))) all[status] = true;
     swap(el, h('h2', {}, t('app.in.title')), inside.length ? list('inside', inside, state) : h('p', {}, t('app.in.none')),
       h('h2', {}, t('app.out.title')), out.length ? list('cut-off', out, state) : h('p', {}, t('app.out.none')),
       missing(state));

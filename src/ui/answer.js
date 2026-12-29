@@ -22,7 +22,7 @@ export function answerView({ onCrossing }) {
   }
 
   function legendOf(now, extra, all, tried) {
-    swap(legend, h('li', { class: 'key-now' }, t('app.field.now', { n: num(now) })),
+    swap(legend,
       extra > 0 && !tried && h('li', { class: 'key-extra' }, h('a', { href: '#crossing', onclick: onCrossing }, t('app.field.extra', { n: num(extra) }))),
       all > now && h('li', { class: 'key-all' }, t('app.field.all', { n: num(all) })));
   }

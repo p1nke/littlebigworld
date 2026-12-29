@@ -19,7 +19,7 @@ export default {
   'ask.locating': 'Asking your device where you are',
   'ask.refused': 'Your browser did not share your location. Type your address instead.',
   'ask.lost': 'Your device could not tell where it is. Type your address instead.',
-  'ask.examples': 'Or look at an example',
+  'ask.examples': 'Look at an example',
   'ask.examplesOnly': 'This preview has only these example places. The real page takes any address.',
   'ask.back': 'Back',
 
@@ -54,6 +54,11 @@ export default {
   'field.now': '{n} now',
   'field.extra': '{n} more with one new crossing',
   'field.all': '{n} if every road were easy to cross',
+
+  'tab.label': 'More about this world',
+  'tab.places': 'Places',
+  'tab.rules': 'Rules',
+  'tab.share': 'Do together',
 
   // the child view: for somebody who may not read yet, so short enough to be read aloud
   'kid.open': 'Show it to your child',
