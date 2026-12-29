@@ -1,4 +1,4 @@
-# NOT SWITCHED ON. See docs/COUNTRY-FILES.md.
+# Switched on by the owner on 29 December 2026. How it all fits: docs/COUNTRY-FILES.md.
 # Makes the map and address files of each country, builds the website, and puts both on the branch `site`. That branch only ever
 # has one commit, so the repository does not grow. It writes to that branch and to nothing else.
 name: Make the country files
@@ -20,13 +20,14 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22, package-manager-cache: false }
-      - run: sudo apt-get install -y osmium-tool && pip install osmium==4.4.0 shapely==2.2.0 numpy && npm ci
+      - run: sudo apt-get update -q && sudo apt-get install -yq osmium-tool && python3 -m venv /tmp/py && /tmp/py/bin/pip install -q osmium==4.4.0 shapely==2.2.0 numpy && npm ci
       - run: npm run check && npm test
       - run: |
+          set -e
           for c in $COUNTRIES; do
             path=$(node -e "import('./src/data/countries.js').then((m) => console.log(m.COUNTRIES['$c'].extract))")
             curl -fsSL "https://download.geofabrik.de/$path-latest.osm.pbf" -o "/tmp/$c.pbf"; curl -fsSL "https://download.geofabrik.de/$path.poly" -o "/tmp/$c.poly"
-            python3 -I tools/country.py "$c" "/tmp/$c.pbf" --poly "/tmp/$c.poly" --out maps; rm "/tmp/$c.pbf"; cat "maps/$c/about.json"
+            /tmp/py/bin/python -I tools/country.py "$c" "/tmp/$c.pbf" --poly "/tmp/$c.poly" --out maps; rm "/tmp/$c.pbf"; cat "maps/$c/about.json"
           done
       - run: npm run build && cp vercel.json dist/site/ && du -sh dist/site && find dist/site -type f | wc -l
       - env: { TOKEN: '${{ github.token }}' }
