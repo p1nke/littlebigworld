@@ -67,6 +67,8 @@ await scene('a longer walk fetches more map', {}, async (page, { asked }) => { a
 await scene('drawing', { find: false }, async (page) => {
   const button = page.locator('.take button', { hasText: 'colour in' }); await tab(page, 'share'); await button.waitFor();
   await button.click(); await page.locator('.desk img').waitFor(); assert.ok(await page.locator('.desk img').evaluate((i) => i.naturalWidth > 1600)); assert.ok(await page.locator('.desk .sign').evaluate((b) => { const r = b.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; }), 'Print is out of sight');
+  // another home: a drawing of the old one must not stay
+  await page.click('.examples summary'); await page.locator('.examples a', { hasText: 'Heidelberg' }).click(); await says(page, '.home', 'Heidelberg'); await page.locator('.lock').waitFor(); assert.equal(await page.locator('.desk img').count(), 0, 'the old drawing is still there');
 });
 await scene('lights that are there but not allowed', { find: false }, async (page) => { await page.click('.examples summary'); await page.locator('.examples a', { hasText: 'Heidelberg' }).click(); await says(page, '.home', 'Heidelberg'); await page.locator('.lock').waitFor(); await tab(page, 'rules'); await page.locator('.choices-cross .choice').first().click(); await tab(page, 'places'); await says(page, '#crossing', 'There are traffic lights on'); assert.equal(await page.locator('[data-key=exists]').count(), 0); });
 await scene('tapping the map', { find: false }, async (page) => {
