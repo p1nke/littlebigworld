@@ -75,3 +75,11 @@ Made by Claude while you were away. Each one says why, and how to undo it. **Nee
 
 - Photon refused every connection, so nobody outside Finland and Croatia could search. **Nominatim now answers when Photon does not.** The owner read its limits (one question a second for all visitors together, no search while typing, it can be withdrawn) and said yes. Details and the switch: [DATA.md](DATA.md).
 - The real Nominatim turned our test browser away, so our own tests used made-up answers. The owner tried addresses abroad on the live site on 30 December, and they work.
+
+## Construction sites (30 December 2026)
+
+- **A parent can mark one** by tapping a street or path. Nothing within 12 m of the mark can be walked, on either side of the road, until the parent opens it again. Kept on the device with the other corrections.
+- **Published roadworks are signs, not walls** (Helsinki, Finnish national roads, Zagreb): no source says whether one can walk past. Details: [DATA.md](DATA.md).
+- **A separate small file instead of publishing the site again.** The free Vercel plan keeps 10 GB of old versions and the site is about 530 MB, so publishing every few days would fill it in about two months.
+- **Shared reports by visitors, with counts,** were put off (the owner's choice): they need a server and enough visitors to mean something.
+- GitHub may pause timed jobs in a repository where nothing happens for 60 days. After three weeks without a new file the app shows no published roadworks at all, rather than old ones.

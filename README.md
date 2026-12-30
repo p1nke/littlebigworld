@@ -40,6 +40,7 @@ Close to a border, or when an address is not found, the free services help out i
 - No account, no cookies, no adverts, and nobody counts visitors.
 - Your home, your rules and your corrections stay on your device. "Forget this home" deletes them.
 - Outside Finland and Croatia, Photon gets the address you type, or Nominatim when Photon does not answer. A map service gets a square of about 300 metres that your home is in, never the address.
+- Roadworks come from our own list, not from the offices that publish them. Construction sites you mark stay on your device.
 - As with every website, the host and these services see the internet address of your device.
 
 ## Run it yourself

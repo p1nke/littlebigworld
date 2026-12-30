@@ -58,3 +58,5 @@ test('Leipzig: trying the best crossing gives exactly the gain it promised, and 
   const goal = big.places.find((p) => p.id === c.opens[0].id); assert.equal(goal.status, 'inside');
   assert.ok(ex.route(big, goal, c).crosses.some((x) => x.x === c.x && x.y === c.y));
 });
+import { howMany } from '../../src/ui/sites.js';
+test('a long work with several signs is one work', () => { const w = { source: 'A', name: 'Long Street', until: '2027-01-01' }; assert.equal(howMany([w, { ...w }, { ...w, name: 'Other' }]), 2); });

@@ -140,13 +140,14 @@ export function createMap(element, on = {}) {
     if (aim && document.activeElement === canvas) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.translate(W / 2, H / 2); const p = new Path2D('M-13 0H-4M4 0H13M0 -13V-4M0 4V13'); ctx.lineCap = 'round'; ctx.strokeStyle = colours.homeRing; ctx.lineWidth = 5; ctx.stroke(p); ctx.strokeStyle = colours.home; ctx.lineWidth = 2.2; ctx.stroke(p); }
     drawScale();
   }
-  // Hard hats: the parent's own always, published ones where there is room.
+  // Hard hats: the parent's own always, published ones only where they hide no place. Coming closer makes room for more.
   function drawHats() {
     hats = []; if (!sites.length || !scene) return; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const hx = (world.home.x - cam.x) * cam.s + W / 2, hy = (-world.home.y - cam.y) * cam.s + H / 2;
+    const k = cam.s / layoutAt, taken = (layout?.marks || []).filter((o) => o.size).map((o) => [o.x * k + W / 2 - cam.x * cam.s, o.y * k + H / 2 - cam.y * cam.s, o.size / 2 + 8]);
     for (const q of sites) {
       const x = (q.x - cam.x) * cam.s + W / 2, y = (-q.y - cam.y) * cam.s + H / 2; if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
-      if (!q.mine && (!wantSigns || Math.hypot(x - hx, y - hy) < 26 || hats.some((o) => Math.hypot(o.px - x, o.py - y) < 32))) continue;
+      if (!q.mine && (!wantSigns || Math.hypot(x - hx, y - hy) < 26 || hats.some((o) => Math.hypot(o.px - x, o.py - y) < 36) || taken.some(([a, b, r]) => Math.hypot(a - x, b - y) < r))) continue;
       hats.push({ ...q, px: x, py: y });
     }
     for (const q of [...hats].reverse()) drawHat(ctx, q.px, q.py, q.mine, colours);
