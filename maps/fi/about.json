@@ -1,0 +1,18 @@
+{
+ "country": "fi",
+ "date": "2026-12-29",
+ "tiles": {
+  "files": 3911,
+  "bytes": 414668927,
+  "biggest": 395806
+ },
+ "addresses": {
+  "streets": 237854,
+  "numbers": 847310,
+  "places": 16085,
+  "files": 3658,
+  "bytes": 14831791,
+  "biggest": 49054
+ },
+ "index": 30765
+}
