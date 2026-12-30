@@ -19,7 +19,7 @@ export function shareWord(share) {
 }
 
 export function answerOf(world) {
-  return { now: pitches(world.hectares), all: Math.max(pitches(world.possible), pitches(world.hectares)), hectares: tidyHectares(world.hectares), share: shareWord(world.share) };
+  return { now: pitches(world.hectares), all: Math.max(pitches(world.possible), pitches(world.hectares)), hectares: tidyHectares(world.hectares), share: shareWord(world.share), noPavement: world.noPavement || null };
 }
 
 // Kindergartens and primary schools first (the owner asked for them by name), then playgrounds, then the rest.

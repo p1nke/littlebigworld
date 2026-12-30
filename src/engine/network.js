@@ -79,13 +79,21 @@ export function buildNetwork(osm, origin, options = {}) {
   });
   const closed = roads.map((r) => r.cutOff || false); for (const p of wall) if (roadOf.has(p)) closed[roadOf.get(p)] = true;
   const grid = segmentGrid(barriers), strip = middles(roads, barriers, ways, grid, X, Y), chain = new Map(), facing = new Map();
+  // A road tunnel drawn exactly under a street leaves its mouth in the same direction as the street. There is no strip of ground between
+  // the two: the pavement of the street goes on over the tunnel, and nobody slips down into it from there.
+  const under = (r, k) => ways[r.arms[k].way].level.kind === 'tunnel', sunk = new Set(), shut = [];
+  roads.forEach((r, i) => r.arms.forEach((arm, k) => {
+    const l = (k + 1) % r.arms.length, next = r.arms[l]; if (l === k || Math.abs(Math.sin((next.angle - arm.angle) / 2)) > 0.005 || under(r, k) === under(r, l)) return;
+    const t = under(r, k) ? k : l, m = r.arms.length, a = first[i] + ((t - 1 + m) % m), b = first[i] + t;
+    sunk.add(i + ':' + r.arms[t].to); sunk.add(r.arms[t].to + ':' + i); if (a !== b) link(a, b, 0.1, r.arms[l === t ? k : l].way, PATH);
+  }));
   const chainTo = (...piece) => { for (const p of piece.slice(0, 2)) { const l = chain.get(p); if (l) l.push(piece); else chain.set(p, [piece]); } };
   roads.forEach((r, i) => r.arms.forEach((arm, k) => {
-    if (arm.to < i || closed[i] || closed[arm.to]) return;
+    if (arm.to < i || closed[i] || closed[arm.to] || sunk.has(i + ':' + arm.to)) return;
     const o = roads[arm.to], back = o.arms.findIndex((m) => m.to === i), n = r.arms.length, m = o.arms.length, d = Math.hypot(o.x - r.x, o.y - r.y);
     for (const [side, a, b, open] of [[1, first[i] + k, first[arm.to] + ((back - 1 + m) % m), arm.left], [-1, first[i] + ((k - 1 + n) % n), first[arm.to] + back, arm.right]]) {
       const over = strip(i, arm, side);
-      if (over) { chainTo(a, b, d, arm.way, side); for (const c of [a, b]) facing.set(c, [...(facing.get(c) || []), ...over]); } else if (open) link(a, b, d, arm.way, PAVEMENT, side);
+      if (over) { chainTo(a, b, d, arm.way, side); for (const c of [a, b]) facing.set(c, [...(facing.get(c) || []), ...over]); } else if (open) link(a, b, d, arm.way, PAVEMENT, side); else if (ways[arm.way].cls === 'fast') shut.push([a, b, d, arm.way]);
     }
   }));
 
@@ -97,7 +105,7 @@ export function buildNetwork(osm, origin, options = {}) {
   const fill = head.slice();
   for (let i = 0; i < m; i++) { let s = fill[ea[i]]++; to[s] = eb[i]; len[s] = el[i]; s = fill[eb[i]]++; to[s] = ea[i]; len[s] = el[i]; }
   return {
-    proj, opts, n, island: islands(n, ea, eb, el, roads, first), x: Float64Array.from(px), y: Float64Array.from(py), kind: Uint8Array.from(kind), roadAt: Int32Array.from(roadAt), outdoors: Uint8Array.from(outdoors),
+    proj, opts, n, shut, island: islands(n, ea, eb, el, roads, first), x: Float64Array.from(px), y: Float64Array.from(py), kind: Uint8Array.from(kind), roadAt: Int32Array.from(roadAt), outdoors: Uint8Array.from(outdoors),
     head, to, len, first, roads, barriers, cornerFacing, repaired: drawing.repaired, _barriers: grid,
     segments: { a: Int32Array.from(ea), b: Int32Array.from(eb), way: Int32Array.from(ew), kind: Uint8Array.from(ek), side: Int8Array.from(es) },   // side: 1 = left of a→b, -1 = right, 0 = not a pavement
     ways: ways.map((w) => ({ id: w.id, name: w.name, highway: w.highway, cls: w.cls, speed: w.speed, speedKnown: w.speedKnown, unsure: w.unsure, path: !!w.path, line: w.runs.flat().map((p) => [X[p], Y[p]]) })),

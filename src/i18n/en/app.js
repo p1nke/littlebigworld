@@ -54,7 +54,7 @@ export default {
   'share.quarter': 'That is about a quarter of what it would be if every road were easy to cross.',
   'share.fifth': 'That is about a fifth of what it would be if every road were easy to cross.',
   'share.tenth': 'That is about a tenth of what it would be if every road were easy to cross.',
-  'share.tiny': 'That is only a small corner of what it would be if every road were easy to cross.',
+  'share.tiny': 'That is only a small corner of what it would be if every road were easy to cross.', 'share.noPavement': 'The walk stops where {road} has no pavement on the map.', 'share.noPavementHere': 'The walk stops where the road has no pavement on the map.',
   'field.now': '{n} now',
   'field.extra': '{n} more with one new crossing',
   'field.all': '{n} if every road were easy to cross',
