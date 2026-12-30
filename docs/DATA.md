@@ -15,6 +15,16 @@ Their rules were read on 29 December 2026.
 | [Photon](https://photon.komoot.io) by komoot | addresses | Fine for projects with "very occasional searches". No promise that it stays up. | only when somebody presses search |
 | [Nominatim](https://nominatim.openstreetmap.org) by OpenStreetMap | addresses, only when Photon gives no answer | [Its rules](https://operations.osmfoundation.org/policies/nominatim/): one request a second for **all visitors of a site together**, never while somebody types, answers kept instead of asked again, credit to OpenStreetMap, and off at once when they ask. | one request per press of the button, kept for the visit; switch: `NOMINATIM = null` in `src/data/geocode.js` |
 
+**Roadworks** come from the offices that publish them, every second night, into two small files on the branch `works` (`tools/works.mjs`, `.github/workflows/works.yml`). Vercel passes them on under our own address, so nothing is published again and none of the offices sees a visitor.
+
+| Source | What it holds | Licence |
+|---|---|---|
+| [City of Helsinki](https://hri.fi/data/en/dataset/3fe3e476-0f14-48e5-aa1e-e0d7b70d58b3) | permits to dig, with the area and the day the street has to be fit for use again | CC BY 4.0 |
+| [Fintraffic](https://www.digitraffic.fi/en/road-traffic/) | works on national roads; we keep those that close the road, or narrow or close the footpath | CC BY 4.0 |
+| [City of Zagreb](https://data.zagreb.hr/dataset/prometnice) | streets closed for construction | Otvorena dozvola |
+
+None of them says for certain whether one can walk past, and some areas in Helsinki cover streets people use every day. So they are signs on the map and never change the child's world. Only the parent's own mark does. Not used: Turku (its own page speaks of limited use), Tampere (street permits are not public), Croatian state roads (need an account that the road office grants).
+
 Left out on purpose:
 
 - **overpass-api.de**, the best-known map server. It is now [for the OpenStreetMap community only](https://wiki.openstreetmap.org/wiki/Overpass_API) and discourages websites that only use the data.

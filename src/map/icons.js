@@ -60,7 +60,7 @@ export function drawHome(g, x, y, c, size = 1) {
 
 // A construction worker's hard hat on a round plate. Orange when the parent has marked it: no way through. Grey when it is only a notice.
 export function drawHat(g, x, y, mine, c) {
-  g.save(); g.translate(x, y); const z = mine ? 1.15 : 0.85; g.scale(z, z); g.lineJoin = g.lineCap = 'round';
+  g.save(); g.translate(x, y); const z = mine ? 1.15 : 0.66; g.scale(z, z); g.lineJoin = g.lineCap = 'round';
   g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 4; g.shadowOffsetY = 1.5; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(0, 0, 15, 0, 7); g.fill(); g.shadowColor = 'transparent';
   g.strokeStyle = mine ? '#d4500c' : '#5c6673'; g.lineWidth = mine ? 3.4 : 2; g.beginPath(); g.arc(0, 0, 13, 0, 7); g.stroke();
   g.fillStyle = '#ffc21a'; g.strokeStyle = '#1c222b'; g.lineWidth = 1.3; const dome = new Path2D('M-7.6 3.4C-7.6 -8 7.6 -8 7.6 3.4z'), brim = new Path2D('M-9.4 3.4H9.4V5.8H-9.4z'), ridge = new Path2D('M-2 -5.6C-2 -7.4 2 -7.4 2 -5.6V0.4H-2z');
