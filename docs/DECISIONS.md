@@ -74,4 +74,4 @@ Made by Claude while you were away. Each one says why, and how to undo it. **Nee
 ## Address search abroad (30 December 2026)
 
 - Photon refused every connection, so nobody outside Finland and Croatia could search. **Nominatim now answers when Photon does not.** The owner read its limits (one question a second for all visitors together, no search while typing, it can be withdrawn) and said yes. Details and the switch: [DATA.md](DATA.md).
-- Tested with made-up answers only. The real Nominatim turned our test browser away, so the first real test is on the owner's phone.
+- The real Nominatim turned our test browser away, so our own tests used made-up answers. The owner tried addresses abroad on the live site on 30 December, and they work.
