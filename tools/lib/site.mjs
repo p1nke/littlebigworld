@@ -4,7 +4,7 @@ import { cpSync, existsSync, realpathSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const SITE = ['index.html', 'guard.html', 'manifest.webmanifest', 'sw.js', 'src', 'styles', 'assets', 'demo', 'THIRD-PARTY.md'];
+export const SITE = ['index.html', 'manifest.webmanifest', 'sw.js', 'src', 'styles', 'assets', 'demo', 'THIRD-PARTY.md'];
 export function copySite(root, out) {
   rmSync(out, { recursive: true, force: true });
   for (const f of SITE) if (existsSync(join(root, f))) cpSync(join(root, f), join(out, f), { recursive: true });
