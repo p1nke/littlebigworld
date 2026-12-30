@@ -37,7 +37,7 @@ export function takeView({ env, getMap, getOsm }) {
     el,
     update(next) {
       if (state && next.world !== state.world) close();          // a picture of another world would be wrong
-      state = next; el.hidden = !state.world; if (!state.world) return;
+      state = { ...next }; el.hidden = !state.world;          // a copy: the page keeps changing the original if (!state.world) return;
       show(); if (!asked) lookForParts();
     },
   };
