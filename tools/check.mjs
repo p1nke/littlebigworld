@@ -46,7 +46,7 @@ const DENIED = /(?:\b(?:not|never|cannot|nobody|nor|\w+n['’]t|nicht|kein\w*|ni
 
 // ---------------------------------------------------------------------------------------------------------- small helpers
 
-const APP = /^(?:(?:index|guard)\.html|sw\.js|manifest\.webmanifest|src\/|styles\/)/;     // what visitors get
+const APP = /^(?:index\.html|sw\.js|manifest\.webmanifest|src\/|styles\/)/;     // what visitors get
 const slash = (p) => p.split('\\').join('/');
 
 function listFiles(root) {

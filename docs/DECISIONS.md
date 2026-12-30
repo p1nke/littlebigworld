@@ -5,9 +5,9 @@ Made by Claude while you were away. Each one says why, and how to undo it. **Nee
 ## Needs you
 
 1. **The name is Little Big World** (the owner's choice, 29 December 2026), `littlebigworld` in addresses and file names. Before that it was How Big Is Their World and then My Little World. The child's own sheet says "My little big world". A quick web search found no other map or children's app with exactly this name. Sony's game series LittleBigPlanet is close in sound. No trademark register was checked.
-2. **Going public.** Nothing is public. GitHub Pages needs a public repo or a paid plan. Cloudflare Pages hosts from a private repo for free, so that is the suggested route. Before any publicity, the free map and address services should be asked: they allow light use only.
+2. **Going public.** On Vercel, from the branch `site`, with the owner's own domain. The free address search and map services allow light use only, which is why Finland and Croatia have their own files.
 3. **The old name was given up** because an app, a brand and a children's book already use "My Little World" (see [RESEARCH.md](RESEARCH.md)).
-4. **The parent alarm.** Dropped by the owner on 29 December 2026 and removed from the app. The tests stay in the repo as a record. In simulation the message came about 4 minutes (middle case) after the child crossed, some 230 m further on, and never within 10 seconds. Our shape is far better than the circles other apps use (93% of crossings noticed against 20%), so a slower "has been outside for a while" message is possible. It would need an Android app, and following a child is a family choice. See GUARD-LAB.md and GUARDIAN.md.
+4. **The parent alarm is gone** (the owner's decision, 29 December 2026; the code followed a day later). In simulation the message came about 4 minutes (middle case) after the child had crossed and never within 10 seconds. The code and the measurements are in the Git history, last in commit `0266d06`, and so is the report on Leipzig and Utrecht (`city/`), which the website never used.
 5. **A licence.** None chosen. Until then nobody else may reuse the code.
 
 ## The idea

@@ -94,7 +94,7 @@ async function useIt(seen) {
   if (other) await step('another language', async () => { const words = await page.innerText('h1'); await page.selectOption(ui.language, other); await page.waitForFunction((l) => document.documentElement.lang === l, other); must((await page.innerText('h1')) !== words, 'the title stays the same'); await size(); return other; });
   else console.log('  - another language: not tested, there is only one');
   await step('no text is missing, nothing sticks out sideways', async () => {
-    const raw = (await page.innerText('body')).match(/\b(?:app|map|places|share|letter|guard|data)\.[a-z]\w*(?:\.\w+)*\b/g); must(!raw, `text keys on the page: ${raw}`);
+    const raw = (await page.innerText('body')).match(/\b(?:app|map|places|share|data)\.[a-z]\w*(?:\.\w+)*\b/g); must(!raw, `text keys on the page: ${raw}`);
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); must(wide <= 1, `the page is ${wide} px too wide`); });
   await step('nothing went wrong, nothing was asked from outside, the home is in no link', async () => {
     must(!seen.outside.length, `asked outside: ${[...new Set(seen.outside)].join(' ')}`); must(!seen.errors.length, `errors: ${seen.errors.join(' | ')}`);

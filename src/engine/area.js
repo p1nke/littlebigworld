@@ -1,5 +1,5 @@
 // The child's world as a shape on the ground: every spot within `pad` metres of a street they can reach, on their own side of the fast roads,
-// and the parks, playgrounds and school grounds they can walk to. Used for the alarm area, for export and for the soft shape on the map.
+// and the parks, playgrounds and school grounds they can walk to. The tests use it to check the walk against its outline.
 import { segmentsCross, pointInRing } from './geo.js';
 import { barriersOf } from './network.js';
 

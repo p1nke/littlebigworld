@@ -21,7 +21,6 @@ Everyone builds against this page. Adding to it is fine. Breaking it is not: if 
 | `src/map/*` | drawing the map |
 | `index.html`, `src/app.js`, `src/ui/*`, `styles/*` | the app |
 | `src/share/*` | the two sheets to print |
-| `src/guard/*`, `tools/guard-lab/*` | parent alarm |
 | `src/i18n/*` | words |
 | `tools/*`, `docs/*`, `tests/<part>/*.test.mjs` | tools, notes, tests (`npm test`) |
 
@@ -102,23 +101,20 @@ map.setWorld(world, { osm, animate: true })   // draws it; resolves when the gro
 map.setSelection({ place, route, crossing } | null)
 map.setTheme('light' | 'dark')
 map.fit('world' | 'possible'), map.resize(), map.destroy()
-map.toCanvas({ width, height, labels, home, theme })  // a still picture for sharing
+map.toCanvas({ width, height, labels, home, theme })  // a still picture, for the sheets to print
 ```
 Colours come from CSS variables in `styles/tokens.css`.
 
 ## Share (`src/share`)
 
 ```js
-await makeCard(world, { map, lang, showStreets: false, showHome: false }) // → canvas/Blob, private by default
+await makePlayMap(…)      // the map to colour in
+await makeDealSheet(…)    // our deal; both are only made in the page
 ```
-
-## Parent alarm (`src/guard`)
-
-`createMonitor(area, options)` → `monitor.feed({ x, y, accuracy, time })` → `{ state:'inside'|'edge'|'outside'|'lost', event?:'left'|'back'|'lost'|'found', since }`. Pure logic, no phone features, so it can be tested with made-up walks.
 
 ## Languages (`src/i18n`)
 
-`t(key, vars)`, `setLang(code)`, `langs`. One file per language, `en/` is the source, the others are one file each (`fi.js`). Keys are grouped by part: `app.*`, `map.*`, `places.*`, `share.*`, . Put your part's English words in `src/i18n/en/<part>.js`; they are merged in `src/i18n/index.js`.
+`t(key, vars)`, `setLang(code)`, `langs`. One file per language, `en/` is the source, the others are one file each (`fi.js`). Keys are grouped by part: `app.*`, `map.*`, `places.*`, `share.*`. Put your part's English words in `src/i18n/en/<part>.js`; they are merged in `src/i18n/index.js`.
 
 ## Look
 
