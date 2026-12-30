@@ -3,11 +3,11 @@ import { t } from '../i18n/index.js';
 import { h, rich, swap } from './dom.js';
 import { icon, placeMark } from './icons.js';
 import { listPlaces, shortList, roadsInTheWay, missingKinds } from './model.js';
-import { howFar, metresText, roadSigns, num } from './words.js';
+import { howFar, minutesText, metresText, roadSigns, num } from './words.js';
 import { straightWay } from './explorer.js';
 import { walkText } from './walk.js';
 
-const FIRST = 4;      // lines before "show more"
+const FIRST = 3;      // lines before "show more"
 
 export function placesView({ onPlace, onFixCrossing, routeOf }) {
   const all = { inside: false, 'cut-off': false };     // which list is unfolded
@@ -15,13 +15,13 @@ export function placesView({ onPlace, onFixCrossing, routeOf }) {
 
   function row(r, state) {
     const p = r.place, open = r.ids.includes(state.selected), inside = p.status === 'inside', kind = t(`places.one.${p.kind}`);
-    const title = p.name || (r.n > 1 ? t(`places.count.${p.kind}`, { n: r.n }) : kind), how = howFar(p.metres);
+    const title = p.name || (r.n > 1 ? t(`places.count.${p.kind}`, { n: r.n }) : kind), how = minutesText(p.metres);
     const roads = inside ? [] : roadsInTheWay(straightWay(state.world, p), state.options.cross, state.world.walls);
     return h('li', { class: open ? 'row is-open' : 'row' },
       h('button', { type: 'button', class: 'row-head', 'data-key': 'place-' + p.id, 'aria-expanded': String(open), onclick: () => onPlace(open ? null : p.id) },
         placeMark(p.kind, inside), h('span', { class: 'row-text' }, h('strong', {}, title), h('span', { class: 'row-how' }, p.name ? t('app.place.kindHow', { kind, how }) : how),
           roads.length > 0 && h('span', { class: 'row-block' }, rich(t('app.place.roads', { n: roads.length }), { roads: () => roadSigns(roads) }))), icon('open', { class: 'icon row-arrow' })),
-      open && h('div', { class: 'row-more' }, walkText(p, routeOf(p), state, onFixCrossing)));
+      open && h('div', { class: 'row-more' }, h('p', {}, howFar(p.metres)), walkText(p, routeOf(p), state, onFixCrossing)));
   }
 
   function list(status, rows, state) {

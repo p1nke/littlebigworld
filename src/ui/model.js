@@ -70,7 +70,8 @@ export function opensList(places) {
 }
 
 // A crossing is worth a button when it adds at least one pitch or opens a place.
-export const worthTrying = (c) => !!c && (pitches(c.gain) >= 1 || c.opens.length > 0);
+// In a big world one pitch more is no news: a crossing is worth showing when it adds 3 in 100, or opens up a place.
+export const worthTrying = (c, hectares = 0) => !!c && ((pitches(c.gain) >= 1 && c.gain >= hectares * 0.03) || c.opens.length > 0);
 
 // How many metres of map are needed around the home for a walk this long.
 export const radiusFor = (limitM) => Math.max(1100, limitM + 200);

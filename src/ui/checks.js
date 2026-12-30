@@ -4,11 +4,11 @@ import { h, swap } from './dom.js';
 import { icon } from './icons.js';
 import { metresText, num, roadName } from './words.js';
 
-const ICON = { water: 'water', rail: 'rail', tram: 'tram', 'map-gap': 'gap' }, NAMES = 3;
+const ICON = { water: 'water', rail: 'rail', tram: 'tram', 'map-gap': 'gap' }, NAMES = 3, FIRST = 3;
 const where = (m) => (m < 15 ? t('app.check.atHome') : t('app.check.near', { metres: metresText(m) }));
 
 export function checksView() {
-  const el = h('section', { class: 'checks', id: 'checks', 'aria-labelledby': 'checks-title' });
+  const el = h('section', { class: 'checks', id: 'checks', 'aria-labelledby': 'checks-title' }); let all = false, last = null;
 
   // Twenty streets without a speed are one thing to look at, not twenty. Water and tracks stay on their own.
   function lines(checks) {
@@ -21,12 +21,12 @@ export function checksView() {
     }
     return out;
   }
-  return {
-    el,
-    update({ world }) {
-      el.hidden = !world; if (!world) return;
-      const list = lines(world.checks);
-      swap(el, h('h2', { id: 'checks-title' }, t('app.check.title')), h('p', { class: 'promise' }, t('app.check.lead')), list.length ? h('ul', { class: 'check-list' }, list) : h('p', {}, t('app.check.none')));
-    },
-  };
+  return { el, update: draw };
+  function draw(state) {
+    const { world, mode } = state; if (world !== last?.world) all = false; last = { ...state };
+    el.hidden = !world; if (!world) return;
+    const list = lines(world.checks), more = list.length - FIRST;
+    swap(el, h('h2', { id: 'checks-title' }, t('app.check.title')), mode !== 'home' && h('p', { class: 'promise' }, t('app.check.lead')), list.length ? h('ul', { class: 'check-list' }, more > 1 && !all ? list.slice(0, FIRST) : list) : h('p', {}, t('app.check.none')),
+      more > 1 && h('button', { class: 'quiet', type: 'button', 'data-key': 'all-checks', 'aria-expanded': String(all), onclick: () => { all = !all; draw(last); } }, all ? t('app.place.showLess') : t('app.place.showMore', { n: num(more) })));
+  }
 }

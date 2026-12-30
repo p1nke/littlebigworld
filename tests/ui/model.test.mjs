@@ -34,6 +34,7 @@ test('only roads this child may not cross are in the way', () => {
 });
 test('a crossing is offered only when it changes something', () => {
   assert.equal(worthTrying({ gain: 0.25, opens: [] }), false); assert.equal(worthTrying({ gain: 0.25, opens: [{}] }), true); assert.equal(worthTrying(undefined), false);
+  assert.equal(worthTrying({ gain: 1, opens: [] }, 102), false, 'one pitch more in a world of 142'); assert.equal(worthTrying({ gain: 4, opens: [] }, 102), true);
   assert.deepEqual(opensList([place('pitch', 1), place('pitch', 2), place('library', 3, { name: 'L' })]).map((o) => [o.kind, o.name, o.n]), [['library', 'L', 1], ['pitch', '', 2]]);
   assert.deepEqual(missingKinds([place('kindergarten', 1, { status: 'cut-off' }), place('primary', 1, { status: 'far' })]), ['primary', 'playground']);
 });

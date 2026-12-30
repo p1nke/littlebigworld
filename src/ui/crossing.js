@@ -29,7 +29,7 @@ export function crossingView({ onTry, onExists }) {
     el,
     update({ world, base, tried, looking }) {
       el.hidden = !world; if (!world) return;
-      const good = base.crossings.filter(worthTrying), main = tried || good[0], rest = good.filter((c) => c !== main);
+      const good = base.crossings.filter((c) => worthTrying(c, base.hectares)), main = tried || good[0], rest = good.filter((c) => c !== main);
       if (!main) {
         el.classList.remove('is-painted');
         swap(el, h('h2', { id: 'crossing-title' }, t('app.cross.titleNo')), h('p', { class: looking ? 'is-busy' : '' }, t(looking ? 'app.cross.looking' : 'app.cross.none')));

@@ -13,7 +13,7 @@ export function homeView({ onChange, onForget }) {
         return;
       }
       swap(el, h('p', { class: 'home-name' }, h('span', {}, h('strong', {}, spot.label), spot.detail && h('span', { class: 'home-detail' }, spot.detail))),
-        h('p', { class: 'home-do' }, !asking && h('button', { class: 'quiet', type: 'button', 'data-key': 'change', onclick: onChange }, t('app.home.change')), h('button', { class: 'quiet', type: 'button', 'data-key': 'forget', onclick: onForget }, t('app.home.forget'))),
+        h('p', { class: 'home-do' }, !asking ? h('button', { class: 'quiet', type: 'button', 'data-key': 'change', onclick: onChange }, t('app.home.change')) : h('button', { class: 'quiet', type: 'button', 'data-key': 'forget', onclick: onForget }, t('app.home.forget'))),
         !remembers && h('p', { class: 'fine' }, t('app.home.notKept')));
     },
   };
