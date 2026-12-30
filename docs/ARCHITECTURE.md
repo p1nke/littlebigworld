@@ -1,20 +1,20 @@
 # How it is put together
 
-Plain web files: no build step, no server of ours, no packages while running. The parts talk to each other the way [CONTRACT.md](CONTRACT.md) says.
+Plain web files: no server of ours, no packages while running. The source runs as it is; `npm run build` only packs it into fewer files. The parts talk to each other the way [CONTRACT.md](CONTRACT.md) says.
 
 ```mermaid
 flowchart LR
   person([Parent]) --> app[src/app.js and src/ui<br>the page]
   app --> data[src/data<br>gets the map]
-  data -->|address, only when asked| photon[(Photon)]
-  data -->|a square around the home| overpass[(Overpass)]
+  data --> own[(maps/<br>our files for Finland and Croatia)]
+  data -->|address, elsewhere| photon[(Photon)]
+  data -->|a square around the home, elsewhere| overpass[(Overpass)]
   data --> demo[(demo/<br>sample places)]
   app --> engine[src/engine<br>works out the world]
   engine --> map[src/map<br>draws it]
   engine --> share[src/share<br>sheets to print]
   words[src/i18n<br>all words] --> app
   offline[src/offline.js, sw.js<br>opens without internet] -.-> app
-  guard[src/guard<br>parent alarm, experiment] -.-> engine
 ```
 
 **What happens.** The data part delivers raw map data. The engine turns it into a walking network that knows which side of a fast road you are on, walks outward from the door, and stops where the child may not cross. The map draws the result, and the page puts it into words.
