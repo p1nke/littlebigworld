@@ -50,7 +50,7 @@ export function askView({ env, demos, onHome, onBack, near }) {
     found.scrollIntoView({ block: 'nearest' });
   }
   function choose(p) { clear(); field.blur(); onHome({ lat: p.lat, lon: p.lon, label: p.label, detail: p.detail || '' }); }
-  function fail(e) { const code = ['offline', 'busy', 'timeout', 'blocked'].includes(e.code) ? e.code : 'other'; if (env.boxed && code !== 'busy') { say(t('app.ask.boxed')); return; } say(t(`app.wrong.${code}`) + '. ' + t(`app.wrong.${code}Help`)); }
+  function fail(e) { const code = e.code === 'offline' ? 'offline' : 'other'; if (env.boxed && e.code !== 'busy') { say(t('app.ask.boxed')); return; } say(code === 'offline' ? t('app.wrong.offline') + '. ' + t('app.wrong.offlineHelp') : t('app.ask.failed')); }
 
   function locate() {
     clear(); const mine = turn; say(t('app.ask.locating'), true);
