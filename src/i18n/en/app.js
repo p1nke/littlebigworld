@@ -270,7 +270,7 @@ export default {
   'about.careful': 'The map can be wrong or out of date. Walk the way together before your child goes alone.',
   'privacy.title': 'Privacy',
   'privacy.device': 'Your home, your rules and your corrections are kept only on this device. You can delete them at any time with “Forget this home”.',
-  'privacy.none': 'No account, no cookies, no advertising.', 'privacy.count': 'We count how many people visit each day and from which country, and keep nothing else. So that nobody is counted twice, your internet address and browser are turned into a code, which is deleted at midnight. We never get your home address or your child’s world.',
+  'privacy.none': 'No account, no cookies, no advertising.', 'privacy.count': 'We count visits with Vercel Web Analytics, to see whether anybody uses this website. It notes the time, the page, the website you came from, your country and town, your browser and the kind of device. It never gets your address or your child’s world.',
   'privacy.own': 'For {countries}, the map and the address search are part of this website. Your device fetches the streets of a larger area and lists of street names, and looks up your address by itself.',
   'privacy.others': 'What this website does not have, free services provide. Photon gets the address you type. If Photon does not answer, Nominatim by OpenStreetMap is asked instead. Private.coffee or dresel.systems gets a square of about 300 metres in which your home lies, never the address.',
   'privacy.here': 'Your location is used only when you press “Use my location” and your browser has asked you.',

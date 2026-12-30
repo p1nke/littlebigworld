@@ -86,10 +86,7 @@ Made by Claude while you were away. Each one says why, and how to undo it. **Nee
 
 ## Counting visits (30 December 2026)
 
-- The owner wants to know whether anybody uses the website. Until then the page promised that nobody counts visitors; that promise was taken out in all languages and in the README.
-- **Only visitors per day and country** (the owner's choice). Vercel Web Analytics was built in first and taken out again the same day, before it was ever published: it also stores town, referring website, browser and device, and that cannot be switched off.
-- Instead a small counter of our own, `api/count.mjs`, runs in Frankfurt on the same free Vercel plan. The numbers lie in a free Upstash Redis store (500,000 commands a month; one visit takes up to 6). It has to be connected once in Vercel under Storage. Without it nothing is counted and nothing breaks.
-- To count a person once a day, internet address and browser name become a code with a random key of that day. Key and codes are deleted at midnight UTC. The counts themselves are kept for 13 months.
-- Vercel, as the host, sees internet addresses in any case, as every host does.
-- The numbers at `/visits` are open to anybody who knows the address. There is nothing about a person in them.
-- Upstash archives a free store after at least 14 days in which nobody used it, after warning emails.
+- The owner wants to know whether anybody uses the website, so **Vercel Web Analytics** is on. Until then the page promised that nobody counts visitors; that promise was taken out in all languages and in the README in the same step.
+- The page's address never holds a home, and what follows `#` is cut off before it is sent (`src/ui/count.js`).
+- Free up to 50,000 visits a month, one month back. Vercel's free plan cannot count single actions, such as "searched an address".
+- A counter of our own that keeps only visitors and country was built and taken out again the same day, before it was published. The owner preferred Vercel's full default numbers and no extra store to look after. It is still in the history (merge `own-count`).
