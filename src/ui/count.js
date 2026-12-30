@@ -1,8 +1,8 @@
 // Counts visits, so the owner can see whether anybody uses this at all (his choice, 30 December 2026). Vercel Web Analytics, from this
-// website's own address, without cookies. What it stores: the page, the time, where the visitor came from, town, browser and kind of device.
+// website's own address, without cookies. What it stores: the page, the time, where the visitor came from, country and town, browser and kind of device.
 //
-// Homes are never part of an address on this website (tools/check.mjs watches over that). Everything after ? and # is cut off all the same.
-const plain = (event) => ({ ...event, url: event.url.replace(/[?#].*$/, '') });
+// Homes are never part of an address on this website (tools/check.mjs watches over that). What follows # (the name of an example) is cut off.
+const plain = (event) => ({ ...event, url: event.url.replace(/#.*$/, '') });
 
 export function countVisit(w = globalThis) {
   const { document: d, location: l } = w;

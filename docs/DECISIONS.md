@@ -87,5 +87,6 @@ Made by Claude while you were away. Each one says why, and how to undo it. **Nee
 ## Counting visits (30 December 2026)
 
 - The owner wants to know whether anybody uses the website, so **Vercel Web Analytics** is on. Until then the page promised that nobody counts visitors; that promise was taken out in all languages and in the README in the same step.
-- The page's address never holds a home, and everything after `?` and `#` is cut off before it is sent (`src/ui/count.js`).
+- The page's address never holds a home, and what follows `#` is cut off before it is sent (`src/ui/count.js`).
 - Free up to 50,000 visits a month, one month back. Vercel's free plan cannot count single actions, such as "searched an address".
+- A counter of our own that keeps only visitors and country was built and taken out again the same day, before it was published. The owner preferred Vercel's full default numbers and no extra store to look after. It is still in the history (merge `own-count`).
