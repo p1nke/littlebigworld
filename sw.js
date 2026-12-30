@@ -139,7 +139,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(opened.then((o) => o.page)); event.waitUntil(opened.then((o) => o.look).catch(() => {}));
     return;
   }
-  if (/^(maps|works|_vercel)\//.test(path)) return;                                                        // src/data keeps the maps it needs itself
+  if (/^(maps|works)\//.test(path)) return;                                                        // src/data keeps the maps it needs itself
   if (isPlace(path)) samplePlace(event); else event.respondWith(appFile(event));
 });
 self.addEventListener('message', (event) => {
