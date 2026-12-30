@@ -22,6 +22,8 @@ export async function build({ root, out, esbuild }) {
   if (html.includes('src/')) throw new Error('index.html still points into src/.');
   writeFileSync(join(out, 'index.html'), html);
   for (const f of AS_THEY_ARE) if (existsSync(join(root, f))) cpSync(join(root, f), join(out, f), { recursive: true });
+  // For Vercel: what lies in dist/site is the finished website. Nothing to install or build, whatever the project's settings say. The branch `main` is never put online.
+  if (existsSync(join(root, 'vercel.json'))) { const { git, ...rules } = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8')); writeFileSync(join(out, 'vercel.json'), JSON.stringify({ ...rules, framework: null, installCommand: '', buildCommand: '', outputDirectory: '.' }, null, 1)); }
   return { scripts: Object.keys(js.metafile.outputs).length, app, style };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
