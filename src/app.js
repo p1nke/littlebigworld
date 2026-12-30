@@ -23,6 +23,7 @@ import { fixView, roadPanel, crossingPanel } from './ui/fix.js';
 import { checksView } from './ui/checks.js';
 import { takeView } from './ui/take.js';
 import { footView } from './ui/foot.js';
+import { languageView } from './ui/language.js';
 import { waitView, WRONG } from './ui/wait.js';
 import { createPanel } from './ui/panel.js';
 import { tabsView } from './ui/tabs.js';
@@ -63,9 +64,9 @@ const deal = dealView({ env, getMap: () => map, getOsm: () => explorer.osm, onOp
 const entry = kidEntry(() => { if (map && state.world) kid.open(state.base); }), rulesPart = rulesView({ onChange: changeRules }), fix = fixView({ onRoad: tapWay, onUndo: undo }), checks = checksView();
 const tabs = tabsView([{ id: 'places', icon: 'place', parts: [places, crossing, checks] }, { id: 'rules', icon: 'rules', parts: [rulesPart, fix] }, { id: 'share', icon: 'pencil', parts: [deal, take] }]);
 const careful = { el: h('p', { class: 'careful' }, h('span', {}, t('app.about.careful'))), update: (s) => { careful.el.hidden = s.mode !== 'home'; } };
-const page = [ask, home, answer, entry, careful, tabs, footView({ env, onLanguage: (l) => { memory.set('lang', l); location.reload(); } })], parts = [...page, places, crossing, checks, rulesPart, fix, deal, take];
+const page = [ask, home, answer, entry, careful, tabs, footView({ env, onForget: forget })], parts = [...page, places, crossing, checks, rulesPart, fix, deal, take];
 document.body.prepend(h('a', { class: 'skip', href: '#answer-title', onclick: (e) => { e.preventDefault(); answer.big.tabIndex = -1; answer.big.focus(); } }, t('app.skip')),
-  h('main', { id: 'story' }, h('p', { class: 'brand' }, icon('house'), t('app.name')), page.map((p) => p.el)), stage, panel.el, kid.el, deal.over);
+  h('main', { id: 'story' }, h('div', { class: 'top' }, h('p', { class: 'brand' }, icon('house'), t('app.name')), langs.length > 1 && languageView({ onLanguage: (l) => { memory.set('lang', l); location.reload(); } }).el), page.map((p) => p.el)), stage, panel.el, kid.el, deal.over);
 function update() { document.body.classList.toggle('is-home', state.mode === 'home' && !state.asking); parts.forEach((p) => p.update(state)); }
 
 // the map keeps a small copy of the number, for as long as the big one is out of sight

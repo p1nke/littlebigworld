@@ -62,3 +62,11 @@ Made by Claude while you were away. Each one says why, and how to undo it. **Nee
 - Panning is not smooth on slow phones in our slowed-down test (33–50 ms a frame).
 - In Utrecht some traffic lights are drawn so that they do not join their street, which makes worlds too small.
 - Nothing was checked on the street.
+
+## A calmer page (30 December 2026)
+
+- **Language menu with flags** in the top corner, in the style of Soonhome, the owner's other app. The flags are our own small drawings. The name of the language always stands beside the flag, because a flag is a country.
+- **"Forget this home"** moved behind "Other address" and into the privacy text, which already named it. It is rarely needed and used to stand beside the most used link.
+- **Minutes in the list, metres when a place is opened.** Three lines to begin with instead of four, and three things to check instead of all.
+- **A new crossing is only shown when it matters:** 3 in 100 more ground, or a place that opens up. One pitch more in a world of 142 was noise.
+- The page for Hämeenkatu 5 in Tampere went from 3,357 to 2,473 px on a phone.
