@@ -274,6 +274,7 @@ export default {
   'privacy.others': 'What this website does not have, free services provide. Photon gets the address you type. Private.coffee or dresel.systems gets a square of about 300 metres in which your home lies, never the address.',
   'privacy.here': 'Your location is used only when you press “Use my location” and your browser has asked you.',
   'privacy.host': 'As with every website, this website’s host and these services see the internet address of your device when it fetches something from them.',
+  'about.source': 'Source code',
   'about.language': 'Language',
   'map.label': 'Map',
   'map.words': 'Everything on this map is also written on the page.',

@@ -29,7 +29,7 @@ jobs:
             bash tools/fetch-country.sh "$path" "/tmp/$c"
             /tmp/py/bin/python -I tools/country.py "$c" "/tmp/$c.pbf" --poly "/tmp/$c.poly" --out maps; rm "/tmp/$c.pbf"; cat "maps/$c/about.json"
           done
-      - run: npm run build && cp vercel.json dist/site/ && du -sh dist/site && find dist/site -type f | wc -l
+      - run: npm run build && du -sh dist/site && find dist/site -type f | wc -l
       - env: { TOKEN: '${{ github.token }}' }
         run: |
           cd dist/site; git init -q -b site; git config user.name "country files"; git config user.email country-files@users.noreply.github.com

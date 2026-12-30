@@ -55,3 +55,9 @@ Limits to keep in mind: Vercel's free plan keeps 10 GB of all versions together,
 - An address is only as good as OpenStreetMap. Without a house number the street is offered, and the home can be moved on the map.
 - A typo in the very first letter goes to Photon.
 - Where a street name crosses a border of towns, the town may be the neighbour.
+
+## On Vercel
+
+- Production branch: `site`. `npm run build` writes a `vercel.json` into the finished website that says there is nothing to build. `main` is never put online.
+- The repository has to be public: on Vercel's free plan a private one only deploys commits by the owner, and the job writes the branch `site`.
+- After a change to the app, run the workflow again. Nothing reaches the website before that.

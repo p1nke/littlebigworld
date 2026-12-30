@@ -11,6 +11,7 @@ export function footView({ env, onLanguage }) {
   led(1500); window.addEventListener('hashchange', () => led(0));
   const el = h('footer', { class: 'foot' }, how, privacy,
     h('p', {}, env.links ? h('a', { href: 'https://www.openstreetmap.org/copyright' }, t('app.about.credit')) : t('app.about.credit')),
+    env.links && h('p', {}, h('a', { href: 'https://github.com/p1nke/littlebigworld' }, t('app.about.source'))),
     langs.length > 1 && h('p', { class: 'line' }, h('label', { for: 'language' }, t('app.about.language')),
       h('select', { id: 'language', onchange: (e) => onLanguage(e.target.value) }, langs.map((l) => h('option', { value: l, selected: l === lang() }, new Intl.DisplayNames([l], { type: 'language' }).of(l))))));
   let drawn = null;
