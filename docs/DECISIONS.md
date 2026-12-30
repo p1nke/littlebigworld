@@ -70,3 +70,8 @@ Made by Claude while you were away. Each one says why, and how to undo it. **Nee
 - **Minutes in the list, metres when a place is opened.** Three lines to begin with instead of four, and three things to check instead of all.
 - **A new crossing is only shown when it matters:** 3 in 100 more ground, or a place that opens up. One pitch more in a world of 142 was noise.
 - The page for Hämeenkatu 5 in Tampere went from 3,357 to 2,473 px on a phone.
+
+## Address search abroad (30 December 2026)
+
+- Photon refused every connection, so nobody outside Finland and Croatia could search. **Nominatim now answers when Photon does not.** The owner read its limits (one question a second for all visitors together, no search while typing, it can be withdrawn) and said yes. Details and the switch: [DATA.md](DATA.md).
+- Tested with made-up answers only. The real Nominatim turned our test browser away, so the first real test is on the owner's phone.
