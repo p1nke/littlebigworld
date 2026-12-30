@@ -9,6 +9,7 @@ import { distance } from './spot.js';
 
 const PATIENCE = 15000, MOST_TILES = 40, KEPT = 24;
 let elsewhere = null; const base = () => elsewhere || new URL('../../maps/', import.meta.url);
+export const ownPlace = () => base();
 export const filesAt = (url) => { elsewhere = url && new URL(url); forgetOwn(); };                // for tests
 // The build writes into the page which countries it brought along (tools/build.mjs), so nobody asks for files that are not there.
 const brought = () => (elsewhere ? Object.keys(COUNTRIES) : (globalThis.document?.querySelector('meta[name="lbw-maps"]')?.content || '').split(' ').filter((c) => COUNTRIES[c]));

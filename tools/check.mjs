@@ -20,6 +20,7 @@ export const HOSTS = {
   'overpass.private.coffee': 'src/data/', 'ovp.dresel.systems': 'src/data/',      // maps
   'photon.komoot.io': 'src/data/', 'nominatim.openstreetmap.org': 'src/data/',   // address search
   'github.com': 'src/ui/foot.js',                                                // the link to our own source
+  'raw.githubusercontent.com': 'vercel.json',                                    // our own list of roadworks, passed on under our own address
   'www.openstreetmap.org': '', 'openstreetmap.org': '',
   'www.w3.org': '',          // the name of the SVG format; nothing is ever fetched from there
 };

@@ -2,12 +2,16 @@
 //   { kind: 'way', name, ids: [wayId], says: 'slow' | 'fast', was: 'slow' | 'fast' }
 //   { kind: 'crossing', name, ids: [nodeId], says: 'signals' | 'marked' | 'none', was }
 
+//   { kind: 'site', name, ids: ['lat,lon'], says: 'closed', was: 'open', since: '2026-12-30' }   a construction site, no way through
+
 // The shape the engine wants.
 export function overridesFrom(list) {
-  const out = { ways: {}, crossings: {} };
-  for (const c of list) for (const id of c.ids) (c.kind === 'way' ? out.ways : out.crossings)[id] = c.says;
+  const out = { ways: {}, crossings: {}, sites: list.filter((c) => c.kind === 'site').map(spotOf) };
+  for (const c of list) if (c.kind !== 'site') for (const id of c.ids) (c.kind === 'way' ? out.ways : out.crossings)[id] = c.says;
   return out;
 }
+
+export const spotOf = (site) => site.ids[0].split(',').map(Number);
 
 const share = (a, b) => a.kind === b.kind && a.ids.some((id) => b.ids.includes(id));
 export const findCorrection = (list, kind, id) => list.find((c) => c.kind === kind && c.ids.includes(id)) || null;
@@ -48,3 +52,14 @@ export function crossingSpotNear(net, x, y, within = 60) {
   net.roads.forEach((r, i) => { if (r.id <= 0 || r.arms.length < 2) return; const e = Math.hypot(r.x - x, r.y - y); if (e < d) { d = e; best = i; } });
   return best;
 }
+
+// The nearest spot on a street or path to where the finger came down, so the sign stands on the street.
+export function spotOn(way, x, y) {
+  let best = null, d = Infinity;
+  for (let i = 1; i < way.line.length; i++) {
+    const [ax, ay] = way.line[i - 1], [bx, by] = way.line[i], dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    const e = Math.hypot(ax + t * dx - x, ay + t * dy - y); if (e < d) { d = e; best = [ax + t * dx, ay + t * dy]; }
+  }
+  return best || [x, y];
+}
+export const siteAt = (lat, lon, name = '', since = '') => ({ kind: 'site', name, ids: [`${lat.toFixed(5)},${lon.toFixed(5)}`], says: 'closed', was: 'open', since });

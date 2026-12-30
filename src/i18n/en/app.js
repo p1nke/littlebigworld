@@ -208,7 +208,8 @@ export default {
   'fix.said.signals': 'Traffic lights on {road}',
   'fix.said.marked': 'Zebra crossing on {road}',
   'fix.said.none': 'No crossing on {road}',
-  'fix.startHere': 'Start from this spot instead?',
+  'site.mark': 'Construction site here, no way through', 'site.title': 'Construction site', 'site.yours': 'You marked this on {date}. The walk stops here.', 'site.yoursPlain': 'You marked this. The walk stops here.', 'site.gone': 'It is gone, open the way again',
+  'site.from': '{source} says there are works here until {date}.', 'site.ask': 'We do not know whether you can walk past. Go and look.', 'site.found': { one: '{n} construction site on this ground', other: '{n} construction sites on this ground' }, 'site.onlyWay': 'This would shut the only way out of your door, so it is not marked.', 'site.credit': 'Construction sites: City of Helsinki and Fintraffic (CC BY 4.0), City of Zagreb (Otvorena dozvola)', 'fix.said.closed': 'Construction site on {road}', 'fix.startHere': 'Start from this spot instead?',
   'fix.startHereYes': 'Yes, start here',
   'fix.spot': 'A spot on the map',
 

@@ -9,7 +9,7 @@ import { sceneOf, dressOf, paintSketch, paintRug, paintRoads, paintNames, fontOf
 import { readPalette, rgb } from './palette.js';
 import { texturesOf } from './textures.js';
 import { layoutOf, labelFor, createRoom } from './names.js';
-import { placeSprite, drawHome, drawSign, drawZebra, tintOf } from './icons.js';
+import { placeSprite, drawHome, drawSign, drawHat, drawZebra, tintOf } from './icons.js';
 import { drawMarks } from './marks.js';
 import { drawWalker } from './walker.js';
 import { widthOf } from './roads.js';
@@ -37,7 +37,7 @@ export function createMap(element, on = {}) {
   const calm = () => on.reducedMotion ?? wantsCalm.matches;
   let W = 0, H = 0, dpr = 1, family = 'sans-serif', theme = '', chosen = 'auto', colours, textures;
   let world = null, scene = null, dress = null, shape = null, layout = null, layoutAt = 0;
-  let cam = { x: 0, y: 0, s: 0.5 }, fitted = 'world', padding = {}, flight = null, slide = null, selection = null, picking = false, aim = false, walker = null, wantSigns = true, marked = null;
+  let cam = { x: 0, y: 0, s: 0.5 }, fitted = 'world', padding = {}, flight = null, slide = null, selection = null, picking = false, aim = false, walker = null, wantSigns = true, marked = null, sites = [], hats = [];
   let sheet = null, job = null, overview = null, growth = null, frame = 0, busy = 0, dirty = true, gone = false;
 
   // ---- colours and size
@@ -135,10 +135,23 @@ export function createMap(element, on = {}) {
     if (growth) drawGrowth(now); else { if (overview && !sheetCovers()) lay(ctx, overview, cam, W, H, dpr); if (sheet) lay(ctx, sheet, cam, W, H, dpr); }
     if (marked) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.translate(W / 2 - cam.x * cam.s, H / 2 - cam.y * cam.s); drawMarks(ctx, marked, cam.s, besideAt(cam.s)); }
     const plan = layout; if (plan) drawTop(ctx, plan, { cam, w: W, h: H, ratio: dpr, c: colours, k: cam.s / layoutAt, front: growth?.front ?? Infinity, chosen: selection, home: true, signs: true, texts: growth ? growth.names : 1 });
+    drawHats();
     if (walker) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawWalker(ctx, (walker.x - cam.x) * cam.s + W / 2, (-walker.y - cam.y) * cam.s + H / 2, colours, walker, 1.5); }
     if (aim && document.activeElement === canvas) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.translate(W / 2, H / 2); const p = new Path2D('M-13 0H-4M4 0H13M0 -13V-4M0 4V13'); ctx.lineCap = 'round'; ctx.strokeStyle = colours.homeRing; ctx.lineWidth = 5; ctx.stroke(p); ctx.strokeStyle = colours.home; ctx.lineWidth = 2.2; ctx.stroke(p); }
     drawScale();
   }
+  // Hard hats: the parent's own always, published ones where there is room.
+  function drawHats() {
+    hats = []; if (!sites.length || !scene) return; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const hx = (world.home.x - cam.x) * cam.s + W / 2, hy = (-world.home.y - cam.y) * cam.s + H / 2;
+    for (const q of sites) {
+      const x = (q.x - cam.x) * cam.s + W / 2, y = (-q.y - cam.y) * cam.s + H / 2; if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
+      if (!q.mine && (!wantSigns || Math.hypot(x - hx, y - hy) < 26 || hats.some((o) => Math.hypot(o.px - x, o.py - y) < 32))) continue;
+      hats.push({ ...q, px: x, py: y });
+    }
+    for (const q of [...hats].reverse()) drawHat(ctx, q.px, q.py, q.mine, colours);
+  }
+  const hatAt = (x, y) => hats.find((q) => Math.hypot(q.px - x, q.py - y) < (q.mine ? 24 : 20));
   const sheetCovers = () => sheet && cam.x - W / 2 / cam.s >= sheet.x && cam.y - H / 2 / cam.s >= sheet.y && cam.x + W / 2 / cam.s <= sheet.x + sheet.w / sheet.dpr / sheet.s && cam.y + H / 2 / cam.s <= sheet.y + sheet.h / sheet.dpr / sheet.s;
 
   // Everything that keeps its size: the walk, crossings, places, names of places, home. `k` = zoom since the layout was made.
@@ -231,12 +244,13 @@ export function createMap(element, on = {}) {
   function touched(x, y, kind, quick) {
     if (!world) return false;
     if (picking) { if (quick) pickAt(x, y); return true; }
+    const hit = hatAt(x, y); if (hit) { on.onTapSite?.(hit); return true; }
     const [px, py] = fromDoor(x, y), k = cam.s / layoutAt, now = (layout?.marks || []).map((m) => ({ ...m, x: m.x * k, y: m.y * k })), signs = (layout?.signs || []).map((m) => ({ ...m, sx: m.x * k + m.sx - m.x, sy: m.y * k + m.sy - m.y, x: m.x * k, y: m.y * k }));
     const sign = signAt(signs, px, py), mark = markAt(now, px, py);
     if (sign && !(mark && mark.size && Math.hypot(mark.x - px, mark.y - py) < Math.hypot(sign.sx - px, sign.sy - py))) { on.onTapCrossing?.(sign.crossing); return true; }
     if (mark) { on.onTapPlace?.(mark.place); return true; }
     if (quick) return false;
-    const way = wayAt(world.net.ways, px, py, cam.s, kind === 'mouse' ? 12 : undefined); if (way) on.onTapWay?.(way);
+    const way = wayAt(world.net.ways, px, py, cam.s, kind === 'mouse' ? 12 : undefined); if (way) on.onTapWay?.(way, [px / cam.s, -py / cam.s]);
     return !!way;
   }
   let hinted = 0;
@@ -248,7 +262,7 @@ export function createMap(element, on = {}) {
     tap: touched,
     twice: (x, y) => { leave(); fly(zoomAt(2, x, y)); },
     hold: (x, y) => { if (world) pickAt(x, y); },
-    hover: (x, y) => { if (!layout || !world) return; const [px, py] = fromDoor(x, y), k = cam.s / layoutAt; canvas.style.cursor = picking ? 'crosshair' : signAt(layout.signs, px / k, py / k) || markAt(layout.marks, px / k, py / k) ? 'pointer' : ''; },
+    hover: (x, y) => { if (!layout || !world) return; const [px, py] = fromDoor(x, y), k = cam.s / layoutAt; canvas.style.cursor = picking ? 'crosshair' : hatAt(x, y) || signAt(layout.signs, px / k, py / k) || markAt(layout.marks, px / k, py / k) ? 'pointer' : ''; },
     step: (dx, dy) => { if (growth) endGrowth(); aim = true; leave(); fly({ s: cam.s, x: cam.x - dx / cam.s, y: cam.y - dy / cam.s }, 160); },
     closer: (f) => { if (growth) endGrowth(); leave(); fly(zoomAt(f, W / 2, H / 2), 200); },
     home: () => map.fit('world'),
@@ -286,6 +300,8 @@ export function createMap(element, on = {}) {
     get beside() { return besideAt(cam.s); },
     // The streets of a deal, from markLines(), or null.
     setMarks(list) { marked = list; dirty = true; wake(); },
+    // Construction sites: [{ x, y, mine }], the important ones first.
+    setSites(list) { sites = list; dirty = true; wake(); },
     showSigns(yes) { if (wantSigns === !!yes) return; wantSigns = !!yes; if (growth) endGrowth(); repaint(true); },
     setTheme(name) { chosen = name === 'dark' || name === 'light' ? name : 'auto'; if (growth) endGrowth(); dressUp(); },
     // 'world' = what they can reach, 'possible' = what they could reach if every road were easy to cross. `padding` = pixels covered by the page.
