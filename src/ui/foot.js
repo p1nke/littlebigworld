@@ -5,7 +5,7 @@ import { ownCountries } from '../data/own.js';
 
 export function footView({ env, onForget }) {
   const how = h('details', { class: 'more' }), own = h('p', { hidden: true }), forget = h('button', { class: 'quiet', type: 'button', id: 'forget-home', hidden: true, onclick: onForget }, t('app.home.forget'));
-  const privacy = h('details', { class: 'more', id: 'privacy' }, h('summary', {}, t('app.privacy.title')), h('p', {}, t('app.privacy.device')), forget, h('p', {}, t('app.privacy.none')), own, h('p', {}, t('app.privacy.others')), h('p', {}, t('app.privacy.here')), h('p', {}, t('app.privacy.host')));
+  const privacy = h('details', { class: 'more', id: 'privacy' }, h('summary', {}, t('app.privacy.title')), h('p', {}, t('app.privacy.device')), forget, h('p', {}, t('app.privacy.none')), h('p', {}, t('app.privacy.count')), own, h('p', {}, t('app.privacy.others')), h('p', {}, t('app.privacy.here')), h('p', {}, t('app.privacy.host')));
   if (!env.preview) ownCountries().then((c) => { if (!c.length) return; own.hidden = false; own.textContent = t('app.privacy.own', { countries: new Intl.ListFormat(lang()).format(c) }); }).catch(() => {});
   const led = (ms) => { if (location.hash === '#privacy') { privacy.open = true; setTimeout(() => privacy.scrollIntoView({ block: 'center' }), ms); } };      // a link can lead straight here
   led(1500); window.addEventListener('hashchange', () => led(0));

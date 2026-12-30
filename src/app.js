@@ -26,6 +26,7 @@ import { checksView } from './ui/checks.js';
 import { takeView } from './ui/take.js';
 import { footView } from './ui/foot.js';
 import { languageView } from './ui/language.js';
+import { countVisit } from './ui/count.js';
 import { waitView, WRONG } from './ui/wait.js';
 import { createPanel } from './ui/panel.js';
 import { tabsView } from './ui/tabs.js';
@@ -235,3 +236,4 @@ window.addEventListener('hashchange', () => { const d = named(); if (d) { openDe
 
 const known = !env.preview && !named() && cleanHome(memory.get('home'));
 if (known) openHome(known); else openDemo((named() || demos[0]).id);
+countVisit();

@@ -83,3 +83,9 @@ Made by Claude while you were away. Each one says why, and how to undo it. **Nee
 - **A separate small file instead of publishing the site again.** The free Vercel plan keeps 10 GB of old versions and the site is about 530 MB, so publishing every few days would fill it in about two months.
 - **Shared reports by visitors, with counts,** were put off (the owner's choice): they need a server and enough visitors to mean something.
 - GitHub may pause timed jobs in a repository where nothing happens for 60 days. After three weeks without a new file the app shows no published roadworks at all, rather than old ones.
+
+## Counting visits (30 December 2026)
+
+- The owner wants to know whether anybody uses the website, so **Vercel Web Analytics** is on. Until then the page promised that nobody counts visitors; that promise was taken out in all languages and in the README in the same step.
+- The page's address never holds a home, and everything after `?` and `#` is cut off before it is sent (`src/ui/count.js`).
+- Free up to 50,000 visits a month, one month back. Vercel's free plan cannot count single actions, such as "searched an address".
