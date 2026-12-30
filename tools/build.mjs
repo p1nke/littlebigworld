@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { needed } from './lib/dev.mjs';
 import { ownAddress } from './bundle.mjs';
 
-const AS_THEY_ARE = ['manifest.webmanifest', 'sw.js', 'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-apple-180.png', 'assets/icon-maskable-192.png', 'assets/icon-maskable-512.png', 'demo', 'privacy', 'maps', 'THIRD-PARTY.md'];
+const AS_THEY_ARE = ['manifest.webmanifest', 'sw.js', 'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-apple-180.png', 'assets/icon-maskable-192.png', 'assets/icon-maskable-512.png', 'demo', 'privacy', 'maps', 'THIRD-PARTY.md', 'LICENSE'];
 
 export async function build({ root, out, esbuild }) {
   rmSync(out, { recursive: true, force: true }); mkdirSync(join(out, 'a'), { recursive: true });

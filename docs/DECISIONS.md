@@ -8,7 +8,7 @@ Made by Claude while you were away. Each one says why, and how to undo it. **Nee
 2. **Going public.** On Vercel, from the branch `site`, with the owner's own domain. The free address search and map services allow light use only, which is why Finland and Croatia have their own files.
 3. **The old name was given up** because an app, a brand and a children's book already use "My Little World" (see [RESEARCH.md](RESEARCH.md)).
 4. **The parent alarm is gone** (the owner's decision, 29 December 2026; the code followed a day later). In simulation the message came about 4 minutes (middle case) after the child had crossed and never within 10 seconds. The code and the measurements are in the Git history, last in commit `0266d06`, and so is the report on Leipzig and Utrecht (`city/`), which the website never used.
-5. **A licence.** None chosen. Until then nobody else may reuse the code.
+5. **The licence is AGPL, version 3 or later** (the owner's choice, 30 December 2026). Whoever runs a changed version on a website has to share its source.
 
 ## The idea
 

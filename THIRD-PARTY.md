@@ -1,5 +1,7 @@
 # What others made
 
+The code of Little Big World itself is under the [AGPL](LICENSE). The things below keep their own licences.
+
 ## Map data
 
 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). This covers the sample maps in `demo/` and every map the app fetches. Whoever passes the sample maps on, also in changed form, has to name the source and keep this licence.

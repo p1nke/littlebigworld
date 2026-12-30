@@ -67,8 +67,12 @@ npm run test:browser       uses the app in Chrome on your computer
 
 [How it is put together](docs/ARCHITECTURE.md) · [How it is worked out](docs/METHOD.md) · [Where the maps come from](docs/DATA.md) · [Country files](docs/COUNTRY-FILES.md) · [Decisions, with reasons](docs/DECISIONS.md)
 
+## Licence
+
+Copyright © 2026 p1nke. The code is free software under the [GNU Affero General Public License](LICENSE), version 3 or later. You may use, change and share it. If you pass on a changed version, or let people use one on a website, you have to offer them its source under the same licence. It comes without any warranty.
+
+The map data and the lettering have their own licences, see below.
+
 ## Credits
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the ODbL. The examples in the app use old maps from 2014 to 2022. Everything else that was borrowed is in [THIRD-PARTY.md](THIRD-PARTY.md).
-
-The code has no licence yet, so all rights stay with the owner.
