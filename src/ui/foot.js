@@ -19,7 +19,7 @@ export function footView({ env, onForget }) {
       forget.hidden = mode !== 'home';
       if (drawn === options.fastFrom) return;
       drawn = options.fastFrom;
-      swap(how, h('summary', {}, t('app.about.title')), h('p', {}, t('app.about.walk')), h('p', {}, t('app.about.size')), h('p', {}, t('app.about.fast', { main: options.fastFrom, small: options.fastFrom + 10 })));
+      swap(how, h('summary', {}, t('app.about.title')), h('p', {}, t('app.about.walk')), h('p', {}, t('app.about.size')), h('p', {}, t('app.about.fast', { main: options.fastFrom, small: options.fastFrom + 10 })), !env.preview && h('p', {}, t('app.site.credit')));
     },
   };
 }

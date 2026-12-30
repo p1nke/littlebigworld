@@ -9,7 +9,9 @@ import { h, announce, calm } from './ui/dom.js';
 import { lookAround } from './ui/env.js';
 import { createMemory, cleanOptions, cleanHome, cleanCorrections } from './ui/memory.js';
 import { createExplorer } from './ui/explorer.js';
-import { addCorrection, undoCorrection, overridesFrom, piecesOf, crossingSpotNear, roadPointAt } from './ui/corrections.js';
+import { addCorrection, undoCorrection, overridesFrom, piecesOf, crossingSpotNear, roadPointAt, spotOn, siteAt } from './ui/corrections.js';
+import { worksNear } from './data/works.js';
+import { worksHere, mySites, siteButton, minePanel, publicPanel } from './ui/sites.js';
 import { answerOf, radiusFor } from './ui/model.js';
 import { placeMark, icon, freshColours } from './ui/icons.js';
 import { pitchText, num, roadName, howFar } from './ui/words.js';
@@ -43,6 +45,7 @@ const state = {
   world: null, base: null, tried: null, looking: false,// world is what is shown; base is the same without the crossing being tried
   options: cleanOptions(memory.get('options'), { limitM: DEFAULTS.limitM, cross: DEFAULTS.cross, fastFrom: DEFAULTS.fastFrom }),
   corrections: cleanCorrections(memory.get('corrections')), selected: null, remembers: memory.lasts, deal: emptyDeal(),
+  works: [], worksShown: [],                           // published roadworks around this home, and those on the child's ground
 };
 let explorer = null, map = null, turn = 0, stop = null, reach = Infinity, later = 0, tapped = null, lastDemo = demos[0].id;
 
@@ -89,7 +92,7 @@ function openHome(spot) {
 
 async function open(spot, mode, load, homeOf, radiusOf) {
   const mine = ++turn; stop?.abort(); stop = new AbortController(); clearTimeout(later); panel.close({ quietly: true }); ask.clear();
-  Object.assign(state, { spot, mode, asking: false, world: null, base: null, tried: null, selected: null }); places.fold(); explorer = null; tag.hidden = true;
+  Object.assign(state, { spot, mode, asking: false, world: null, base: null, tried: null, selected: null, works: [], worksShown: [] }); places.fold(); explorer = null; tag.hidden = true;
   update(); wait.waiting(mode === 'example'); if (mode === 'home') window.scrollTo(0, 0);
   try {
     const osm = await load(stop.signal); if (mine !== turn) return;
@@ -99,6 +102,7 @@ async function open(spot, mode, load, homeOf, radiusOf) {
     if (!explorer.world(rules()).ok) { explorer = null; wait.wrong('nowhere'); return; }
     if (mode === 'home') memory.set('home', cleanHome(spot));
     wait.done(); draw({ grow: true });
+    if (mode === 'home') worksNear(spot, state.options.limitM + 100).then((works) => { if (mine !== turn || !works.length) return; state.works = works; showSites(); update(); });
   } catch (e) {
     if (mine !== turn || e.name === 'AbortError') return;
     if (!e.code) console.error(e);
@@ -122,11 +126,16 @@ function draw({ grow = false, still = false } = {}) {
   if (grow) { map.fit('world', { animate: false }); const grown = Promise.resolve(map.setWorld(state.world, { osm: explorer.osm, animate: true })); answer.grow(state.world, state.tried ? before : null, state.tried ? MORE_MS : GROW_MS, show); finishSoon(grown); }
   else { map.setWorld(state.world, { osm: explorer.osm, animate: false }); answer.grow(state.world, null, 0, show); if (!still) finishSoon(null, 250); }
   if (state.tried) map.setSelection({ crossing: state.tried });
-  update(); if (!still) announce(pitchText(now));
+  showSites(); update(); if (!still) announce(pitchText(now));
+}
+
+function showSites() {
+  if (!map || !state.world) return; state.worksShown = worksHere(state.works, state.world, state.corrections.filter((c) => c.kind === 'site'));
+  map.setSites([...mySites(state.corrections, explorer.net), ...state.worksShown]);
 }
 
 function startMap() {
-  map = createMap(mapBox, { onTapWay: (w) => (deal.isOpen ? deal.street(w) : kid.isOpen ? w.cls !== 'slow' && kid.road() : tapWay(w)), onTapPlace: (p) => (deal.isOpen ? deal.place(p) : kid.isOpen ? kid.go(p) : tapPlace(p.id)), onTapCrossing: (c) => kid.isOpen || deal.isOpen || tapCrossing(c), onPick: (s) => kid.isOpen || deal.isOpen || tapGround(s), reducedMotion: calm() });
+  map = createMap(mapBox, { onTapWay: (w, at) => (deal.isOpen ? deal.street(w) : kid.isOpen ? w.cls !== 'slow' && kid.road() : tapWay(w, at)), onTapSite: (s) => kid.isOpen || deal.isOpen || tapSite(s), onTapPlace: (p) => (deal.isOpen ? deal.place(p) : kid.isOpen ? kid.go(p) : tapPlace(p.id)), onTapCrossing: (c) => kid.isOpen || deal.isOpen || tapCrossing(c), onPick: (s) => kid.isOpen || deal.isOpen || tapGround(s), reducedMotion: calm() });
   if (!env.links) for (const a of mapBox.querySelectorAll('a')) a.removeAttribute('href');
   frameMap(); window.addEventListener('resize', frameMap);
 }
@@ -172,7 +181,16 @@ function tapPlace(id) {
   if (p.status === 'far') { panel.show(p.name || t(`places.one.${p.kind}`), h('p', {}, t('places.status.far'))); return; }
   panel.show([placeMark(p.kind, p.status === 'inside'), ' ', p.name || t(`places.one.${p.kind}`)], [h('p', {}, howFar(p.metres)), walkText(p, explorer.route(state.world, p, state.tried), state, fixCrossingAt)]);
 }
-function tapWay(way) { tapped = { way }; showTapped(); }
+function tapWay(way, at = null) { tapped = { way, at: at && way.cls !== 'motorway' && way.cls !== 'rail' ? spotOn(way, ...at) : null }; showTapped(); }
+function tapSite(s) {
+  tapped = null; if (s.mine) { tapped = { site: s.item }; showTapped(); return; }
+  panel.show(t('app.site.title'), [s.name && h('p', {}, h('strong', {}, s.name)), ...publicPanel(s, () => markSite(s.x, s.y, s.name))]);
+}
+async function markSite(x, y, name) {
+  const { lat, lon } = explorer.net.proj.toLatLon(x, y), item = siteAt(lat, lon, name, new Date().toISOString().slice(0, 10));
+  const list = addCorrection(state.corrections, item), mine = turn; if (!(await leavesAWayOut(list))) { if (mine === turn) panel.show(t('app.site.title'), h('p', {}, t('app.site.onlyWay'))); return; }
+  if (mine === turn) { tapped = { site: list.at(-1) }; keep(list); }
+}
 function tapCrossing(c) {
   const best = state.base.crossings.find((b) => b === c || (Math.abs(b.x - c.x) < 1 && Math.abs(b.y - c.y) < 1));
   if (best && best !== state.tried) { tabs.show(crossing); tryOut(best); } else fixCrossingAt(c);
@@ -182,15 +200,20 @@ function fixCrossingAt(c) {
   const r = net.roads[i]; tapped = { spot: { id: r.id, control: r.control, name: [...r.names][0] || '' } }; showTapped();
 }
 function showTapped(again = false) {
-  if (!tapped) return; const { way, spot } = tapped, acts = { onUndo: undo };
+  if (!tapped) return; const { way, spot, site, at } = tapped, acts = { onUndo: undo };
+  if (site) { if (state.corrections.includes(site)) panel.show(t('app.site.title'), [site.name && h('p', {}, h('strong', {}, site.name)), ...minePanel(site, undo)], { again }); else panel.close({ quietly: true }); return; }
   if (spot) panel.show(t('app.fix.crossingOn', { road: roadName(spot.name) }), crossingPanel(spot, state.corrections, { ...acts, onSay: (says) => correct({ kind: 'crossing', name: spot.name, ids: [spot.id], says, was: spot.control }) }), { again });
-  else panel.show(way.name || t('app.fix.noName'), roadPanel(way, state.corrections, { ...acts, onSay: (says) => correct({ kind: 'way', name: way.name, ids: piecesOf(explorer.net, way).map((w) => w.id), says, was: way.cls }, !way.speedKnown) }), { again });
+  else panel.show(way.name || t('app.fix.noName'), [...roadPanel(way, state.corrections, { ...acts, onSay: (says) => correct({ kind: 'way', name: way.name, ids: piecesOf(explorer.net, way).map((w) => w.id), says, was: way.cls }, !way.speedKnown) }), at && siteButton(() => markSite(...at, way.name))], { again });
 }
 function correct(item, guessed) { return keep(addCorrection(state.corrections, item, { guessed })); }
 function undo(item) { return keep(undoCorrection(state.corrections, item)); }
 async function keep(list) {
   state.corrections = list; memory.set('corrections', list); state.tried = null; showTapped(true);
   await rebuild(); showTapped(true);
+}
+// A site right outside the only door would leave nothing to show, so it is not kept.
+async function leavesAWayOut(list) {
+  const o = { ...rules(), overrides: overridesFrom(list) }, trial = createExplorer(explorer.osm, explorer.home); await trial.build(o); return trial.world(o).ok;
 }
 
 // A tap on open ground: the walk can start there instead, as far as the loaded map goes.

@@ -1,0 +1,26 @@
+# Asked for by the owner on 30 December 2026. Fetches the roadworks that cities and road offices publish (tools/works.mjs) and puts
+# two small files on the branch `works`. The website passes them on under its own address (see "rewrites" in vercel.json), so nothing
+# has to be published again. It writes to that branch and to nothing else, and the branch only ever has one commit.
+name: Fetch the roadworks
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 2 */2 * *'      # every second night
+concurrency: { group: works }
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, package-manager-cache: false }
+      - run: node tools/works.mjs --out works
+      - env: { TOKEN: '${{ github.token }}' }
+        run: |
+          cd works; echo '{ "git": { "deploymentEnabled": false } }' > vercel.json      # this branch is not a website
+          git init -q -b works; git config user.name "roadworks"; git config user.email roadworks@users.noreply.github.com
+          git add -A; git commit -qm "Roadworks, $(date +%F)"; git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" works

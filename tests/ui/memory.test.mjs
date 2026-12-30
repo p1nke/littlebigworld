@@ -36,3 +36,7 @@ test('in the preview nothing is offered that cannot work there', () => {
   assert.equal(lookAround({ isSecureContext: true, navigator: { geolocation: {} }, document: { featurePolicy: { allowsFeature: () => false } } }).locate, false);
 });
 test('one football pitch is one football pitch', () => { for (const k of ['app.answer.yours', 'app.answer.example', 'app.answer.said', 'app.answer.tag', 'app.cross.adds']) assert.doesNotMatch(en[k].one, /pitches/, k); });
+test('construction sites are kept, nonsense is not', () => {
+  const site = { kind: 'site', name: 'Koekatu', ids: ['60.18000,24.94000'], says: 'closed', was: 'open', since: '2026-12-30' };
+  assert.deepEqual(cleanCorrections([site, { ...site, ids: ['here'] }, { ...site, says: 'slow' }]), [site]);
+});

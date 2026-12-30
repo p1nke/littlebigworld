@@ -16,7 +16,7 @@ export const DEFAULTS = {
   cross: 'signals',   // none | signals | marked | anywhere
   fastFrom: 40,       // km/h: this limit and above counts as fast
   unsureIs: 'auto',   // roads the map is unsure about: auto (slow in town, fast outside) | fast | slow
-  overrides: null,    // what the parent says: { ways: { [wayId]: 'slow' | 'fast' }, crossings: { [nodeId]: 'signals' | 'marked' | 'none' } }
+  overrides: null,    // what the parent says: { ways: { [wayId]: 'slow' | 'fast' }, crossings: { [nodeId]: 'signals' | 'marked' | 'none' }, sites: [[lat, lon]] = construction sites nobody can walk past }
 };
 export const LOCAL_EXTRA = 10;
 

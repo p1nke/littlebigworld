@@ -20,3 +20,8 @@ test('from the pavement of a street nobody gets into the tunnel under it, and th
   const w = walk(osm, [-100, -20], { cross: 'none' }), at = (x, y) => w.order.some((p) => Math.hypot(w.net.x[p] - x, w.net.y[p] - y) < 1);
   assert.ok(at(200, 0), 'the pavement goes on'); assert.ok(!at(60, 50), 'the tunnel stays shut');
 });
+test('nobody walks past a construction site, and taking it away opens the way again', () => {
+  const osm = town({ a: [0, 0], b: [200, 0], c: [400, 0], p: [0, 6], q: [400, 6], r: [0, 60], s: [400, 60] }, [['a b c', lane], ['a p r', lane], ['p q', { highway: 'footway' }], ['r s', lane]], { radius: 1100 }), site = spot(200, 0);
+  const got = (sites, x, y) => { const w = worldAt(buildNetwork(osm, ORIGIN, { overrides: { ways: {}, crossings: {}, sites } }), spot(0, 0), {}); return w.order.some((i) => Math.hypot(w.net.x[i] - x, w.net.y[i] - y) < 1); };
+  assert.ok(got([], 400, 0)); assert.ok(!got([[site.lat, site.lon]], 400, 0), 'the street'); assert.ok(!got([[site.lat, site.lon]], 400, 6), 'the path right beside it'); assert.ok(got([[site.lat, site.lon]], 400, 60), 'the next street is still open');
+});

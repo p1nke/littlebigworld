@@ -30,4 +30,4 @@ export function cleanOptions(o, defaults) {
   return out;
 }
 export const cleanHome = (h) => (h && Number.isFinite(h.lat) && Number.isFinite(h.lon) && Math.abs(h.lat) <= 90 && Math.abs(h.lon) <= 180 ? { lat: h.lat, lon: h.lon, label: String(h.label || ''), detail: String(h.detail || '') } : null);
-export const cleanCorrections = (list) => (Array.isArray(list) ? list.filter((c) => c && Array.isArray(c.ids) && c.ids.length && (c.kind === 'way' ? ['slow', 'fast'] : c.kind === 'crossing' ? ['signals', 'marked', 'none'] : []).includes(c.says)) : []);
+export const cleanCorrections = (list) => (Array.isArray(list) ? list.filter((c) => c && Array.isArray(c.ids) && c.ids.length && (c.kind === 'way' ? ['slow', 'fast'] : c.kind === 'crossing' ? ['signals', 'marked', 'none'] : c.kind === 'site' && /^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(c.ids[0]) ? ['closed'] : []).includes(c.says)) : []);

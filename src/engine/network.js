@@ -12,6 +12,7 @@ import { readDrawing, controlsOf } from './drawing.js';
 const STEP = 25;            // no stretch between two points is longer than this, in metres
 const MIDDLE = 40, RING = 100;  // two carriageways of one road, or the sides of a roundabout, lie at most this far apart
 const REFUGE = 30;          // how far a child may go along the strip in the middle, from one crossing to the next
+const SITE = 12;            // a construction site shuts everything this near to it
 export const PATH = 0, PAVEMENT = 1, ISLAND = 2;
 
 export function buildNetwork(osm, origin, options = {}) {
@@ -99,6 +100,7 @@ export function buildNetwork(osm, origin, options = {}) {
 
   // 5. compact neighbour lists, and the net itself
   refuges({ roads, roadAt, first, cornerFacing, chain, facing, joined, link, grid });
+  shutSites((opts.overrides?.sites || []).map(([lat, lon]) => proj.toXY(lat, lon)), px, py, [ea, eb, el, ew, ek, es], shut);
   const n = px.length, m = ea.length, head = new Int32Array(n + 1), to = new Int32Array(2 * m), len = new Float32Array(2 * m);
   for (let i = 0; i < m; i++) { head[ea[i] + 1]++; head[eb[i] + 1]++; }
   for (let i = 0; i < n; i++) head[i + 1] += head[i];
@@ -110,6 +112,16 @@ export function buildNetwork(osm, origin, options = {}) {
     segments: { a: Int32Array.from(ea), b: Int32Array.from(eb), way: Int32Array.from(ew), kind: Uint8Array.from(ek), side: Int8Array.from(es) },   // side: 1 = left of a→b, -1 = right, 0 = not a pavement
     ways: ways.map((w) => ({ id: w.id, name: w.name, highway: w.highway, cls: w.cls, speed: w.speed, speedKnown: w.speedKnown, unsure: w.unsure, path: !!w.path, line: w.runs.flat().map((p) => [X[p], Y[p]]) })),
   };
+}
+
+// Takes out every stretch that passes a construction site, on both sides of the road and on the paths beside it.
+function shutSites(sites, px, py, lists, shut) {
+  if (!sites.length) return;
+  const near = (a, b) => sites.some(([x, y]) => { const dx = px[b] - px[a], dy = py[b] - py[a], t = Math.max(0, Math.min(1, ((x - px[a]) * dx + (y - py[a]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(px[a] + t * dx - x, py[a] + t * dy - y) < SITE; });
+  const [ea, eb] = lists; let k = 0;
+  for (let i = 0; i < ea.length; i++) if (!near(ea[i], eb[i])) { for (const l of lists) l[k] = l[i]; k++; }
+  for (const l of lists) l.length = k;
+  for (let i = shut.length - 1; i >= 0; i--) if (near(shut[i][0], shut[i][1])) shut.splice(i, 1);
 }
 
 // Cuts long stretches into steps. Two roads drawn along the same two points must get the same steps, or a gap would open between them.

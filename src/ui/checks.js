@@ -23,9 +23,12 @@ export function checksView() {
   }
   return { el, update: draw };
   function draw(state) {
-    const { world, mode } = state; if (world !== last?.world) all = false; last = { ...state };
+    const { world, mode, worksShown } = state; if (world !== last?.world) all = false; last = { ...state };
     el.hidden = !world; if (!world) return;
-    const list = lines(world.checks), more = list.length - FIRST;
+    const list = lines(world.checks), names = [...new Set(worksShown.map((w) => w.name).filter(Boolean))];
+    // roadworks first: they are the newest thing on the map, and the one most likely to have changed
+    if (worksShown.length) list.unshift(h('li', {}, icon('site'), h('span', {}, h('strong', {}, t('app.site.found', { n: num(worksShown.length) })), h('span', {}, [names.length && (names.length > NAMES ? t('app.check.andMore', { names: names.slice(0, NAMES).join(', '), n: num(names.length - NAMES) }) : names.join(', ')) + '. ', t('app.site.ask')].filter(Boolean).join('')))));
+    const more = list.length - FIRST;
     swap(el, h('h2', { id: 'checks-title' }, t('app.check.title')), mode !== 'home' && h('p', { class: 'promise' }, t('app.check.lead')), list.length ? h('ul', { class: 'check-list' }, more > 1 && !all ? list.slice(0, FIRST) : list) : h('p', {}, t('app.check.none')),
       more > 1 && h('button', { class: 'quiet', type: 'button', 'data-key': 'all-checks', 'aria-expanded': String(all), onclick: () => { all = !all; draw(last); } }, all ? t('app.place.showLess') : t('app.place.showMore', { n: num(more) })));
   }
