@@ -130,7 +130,7 @@ export default {
   'in.none': 'The map shows no kindergarten, school, playground or other place for them within this walk.',
   'out.title': 'Just out of reach',
   'out.none': 'No place nearby is cut off by a fast road.',
-  'place.how': { one: '{metres} m, about {n} minute', other: '{metres} m, about {n} minutes' },
+  'place.how': { one: '{metres} m, about {n} minute', other: '{metres} m, about {n} minutes' }, 'place.minutes': { one: 'about {n} minute', other: 'about {n} minutes' },
   'place.kindHow': '{kind}, {how}',
   'place.roads': { one: '<roads/> is in the way', other: '<roads/> are in the way' },
   'place.moreRoads': { one: '{n} more road', other: '{n} more roads' },

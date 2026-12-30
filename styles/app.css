@@ -35,7 +35,19 @@ main > .ask, main > .home, main > .answer { margin-top: 0; }
 .map-tag { position: absolute; left: 10px; top: 10px; padding: 2px 12px 4px; border-radius: 8px; background: var(--card); border: 2px solid var(--ink); line-height: 1.2; pointer-events: none; opacity: 0; transition: opacity .2s; }
 .map-tag.is-shown { opacity: 1; }
 .map-tag strong { font-size: 1.75rem; color: var(--go); }
-.brand { display: flex; align-items: center; gap: 7px; margin-bottom: 14px; font-weight: 700; }
+.top { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; margin: -6px -8px 8px 0; }
+.brand { display: flex; align-items: center; gap: 7px; font-weight: 700; }
+
+/* the language menu, as in Soonhome */
+.lang { position: relative; }
+.lang summary, .lang button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: none; white-space: nowrap; cursor: pointer; list-style: none; }
+.lang summary { padding: 0 10px; } .lang summary::-webkit-details-marker { display: none; }
+.lang summary::after { content: ''; width: 7px; height: 7px; margin: -4px 2px 0 0; border: solid; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.lang[open] summary, .lang button[aria-current] { background: var(--picked); }
+@media (hover: hover) { .lang summary:hover, .lang button:hover { background: var(--picked); } }
+.flag { flex: none; width: 27px; height: 18px; border-radius: 3px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 25%, transparent); }
+.lang div { position: absolute; right: 0; top: calc(100% + 4px); min-width: 180px; padding: 8px; border-radius: 24px; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 8px 32px rgba(0, 0, 0, .25); }
+.lang button { width: 100%; text-align: left; }
 
 /* three buttons instead of a long page */
 main > .tabbed { margin-top: 28px; }
@@ -83,7 +95,8 @@ select { appearance: auto; min-height: 48px; }
 .road-nameless { font-style: normal; }
 
 /* whose world */
-.home { margin-bottom: 18px; }
+.home { margin-bottom: 14px; }
+.is-home .home { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 20px; } .is-home .home-name { flex: 1 1 9rem; } .is-home .home > .fine { flex-basis: 100%; }
 .home-name { display: flex; gap: 8px; }
 .home-detail { display: block; color: var(--ink-2); }
 .home-do { display: flex; flex-wrap: wrap; column-gap: 24px; }
@@ -118,7 +131,8 @@ body:not(.is-home) .home-name { font-weight: 700; }
 .legend a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* the child view: their map on the whole screen, big pictures to tap */
-main > .kid-entry { margin-top: 20px; }
+main > .kid-entry { margin-top: 20px; } .kid-entry .plate { width: 100%; }
+.careful { margin-top: 12px; color: var(--ink-2); font-size: 1rem; }
 .is-kid { overflow: hidden; }
 .is-kid main, .is-kid .panel, .is-kid .map-tag, .is-kid .skip { display: none; }
 .is-kid .map { position: fixed; inset: 0; height: auto; z-index: 7; }
@@ -238,7 +252,7 @@ input[type='time'] { min-height: 52px; padding: 8px 14px; border: 2px solid var(
 .foot { padding-top: 14px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 1rem; }
 .foot p { margin-top: 10px; }
 .foot p > a { display: inline-flex; align-items: center; min-height: 44px; }
-.foot .more { margin-top: 0; }
+.foot .more { margin-top: 0; } .foot-links { display: flex; flex-wrap: wrap; column-gap: 24px; } .foot p.foot-links { margin-top: 0; }
 
 /* for what was tapped on the map: at the thumb on a phone, beside the map's corner on a wide screen */
 .panel { position: fixed; inset: auto 0 0; z-index: 5; max-height: 54svh; overflow: auto; padding: 14px 20px calc(18px + env(safe-area-inset-bottom)); background: var(--card); border-top: 3px solid var(--ink); }
@@ -268,7 +282,7 @@ input[type='time'] { min-height: 52px; padding: 8px 14px; border: 2px solid var(
   body { flex-direction: row; align-items: flex-start; }
   main { flex: none; width: clamp(20rem, 38vw, 31rem); padding: 32px 36px 64px; margin: 0; }
   .map { order: 0; flex: 1; min-width: 0; height: 100svh; }
-  .brand { margin-bottom: 28px; }
+  .top { margin-bottom: 22px; }
   .panel { inset: auto 24px 48px auto; width: 25rem; border: 2px solid var(--ink); border-radius: 12px; padding-bottom: 18px; }
   .stripes { margin-inline: 0; border-radius: 4px; }
   .desk { scroll-margin-top: 90px; }

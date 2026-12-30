@@ -39,7 +39,7 @@ await scene('home found, kept, forgotten', {}, async (page, { asked, ctx }) => {
   assert.ok(asked.length === 2, 'one search, one map: ' + asked.length); assert.doesNotMatch(asked[1], /51\.27937|12\.36377/);
   assert.doesNotMatch(page.url(), /51|Muster/);
   await page.reload(); await says(page, '.home', 'Musterweg 1'); await says(page, '.answer', "Your child's world"); assert.equal(asked.length, 2, 'the second visit asks nobody');
-  await page.click('[data-key=forget]'); await says(page, '.home', 'Example'); await says(page, '[role=status]', 'Forgotten');
+  await page.click('[data-key=change]'); await page.click('[data-key=forget]'); await says(page, '.home', 'Example'); await says(page, '[role=status]', 'Forgotten');
   assert.doesNotMatch(await page.evaluate(() => JSON.stringify(localStorage)), /Muster/); await page.reload(); await says(page, '.home', 'Example');
 });
 await scene('several places', { places: 4 }, async (page) => { await says(page, '.ask-found', 'Which one'); await page.locator('.ask-found button').nth(1).click(); await says(page, '.home', 'Musterweg 2'); });

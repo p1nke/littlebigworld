@@ -6,6 +6,7 @@ import { minutes, tidyMetres } from './model.js';
 export const num = (n) => new Intl.NumberFormat(lang()).format(n);
 export const metresText = (m) => num(tidyMetres(m));
 export const howFar = (m) => t('app.place.how', { metres: metresText(m), n: minutes(m) });
+export const minutesText = (m) => t('app.place.minutes', { n: minutes(m) });
 export const pitchText = (n) => t('app.answer.said', { n: num(n) });
 
 export const roadName = (name) => name || t('app.walk.noName');

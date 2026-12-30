@@ -90,8 +90,8 @@ async function useIt(seen) {
     await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(700); must((await colour()) !== day, 'the page keeps its colour'); must((await picture()) !== map, 'the map keeps its colours');
     await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; }); await page.waitForTimeout(300); must((await colour()) === day, 'data-theme="light" does not win from a dark phone');
     await page.evaluate(() => { delete document.documentElement.dataset.theme; }); await page.emulateMedia({ colorScheme: 'light' }); });
-  const other = await page.evaluate((q) => [...(document.querySelector(q)?.options || [])].map((o) => o.value).find((v) => v !== document.documentElement.lang), ui.language);
-  if (other) await step('another language', async () => { const words = await page.innerText('h1'); await page.selectOption(ui.language, other); await page.waitForFunction((l) => document.documentElement.lang === l, other); must((await page.innerText('h1')) !== words, 'the title stays the same'); await size(); return other; });
+  const other = await page.evaluate((q) => [...document.querySelectorAll(q + ' button')].map((o) => o.value).find((v) => v !== document.documentElement.lang), ui.language);
+  if (other) await step('another language', async () => { const words = await page.innerText('h1'); await click(ui.language + ' summary'); await click(`${ui.language} button[value="${other}"]`); await page.waitForFunction((l) => document.documentElement.lang === l, other); must((await page.innerText('h1')) !== words, 'the title stays the same'); await size(); return other; });
   else console.log('  - another language: not tested, there is only one');
   await step('no text is missing, nothing sticks out sideways', async () => {
     const raw = (await page.innerText('body')).match(/\b(?:app|map|places|share|data)\.[a-z]\w*(?:\.\w+)*\b/g); must(!raw, `text keys on the page: ${raw}`);
