@@ -2,6 +2,7 @@
   "name": "littlebigworld",
   "version": "0.1.0",
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "description": "How far can your child roam from home without crossing a fast road?",
   "type": "module",
   "engines": { "node": ">=20" },
