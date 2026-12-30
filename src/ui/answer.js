@@ -32,7 +32,7 @@ export function answerView({ onCrossing }) {
     update({ world, base, tried, mode }) {
       el.hidden = !world; if (!world) return;
       const a = answerOf(world), best = base.crossings[0], extra = !tried && worthTrying(best, base.hectares) ? pitches(best.gain) : 0;
-      write(a.now, a.hectares, mode); share.textContent = t(`app.share.${a.share}`);
+      write(a.now, a.hectares, mode); share.textContent = a.noPavement ? t(a.noPavement.name ? 'app.share.noPavement' : 'app.share.noPavementHere', { road: a.noPavement.name }) : t(`app.share.${a.share}`);
       legendOf(a.now, extra, a.all, tried);
       if (!run) big.set(Math.max(1, a.now));
       field.set({ ...(run ? {} : { now: a.now }), extra, all: a.all }, [t('app.field.now', { n: num(a.now) }), t('app.field.all', { n: num(a.all) })].join(', '));

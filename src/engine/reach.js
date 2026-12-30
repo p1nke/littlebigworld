@@ -2,7 +2,7 @@
 import { mayCross } from './rules.js';
 const ROAD_WIDTH = 12;      // metres added when crossing
 
-export function reach(net, start, { limitM = net.opts.limitM, cross = net.opts.cross, extra = null } = {}) {
+export function reach(net, start, { limitM = net.opts.limitM, cross = net.opts.cross, extra = null, along = null } = {}) {      // along: more stretches to walk, as point → [[point, metres], …]
   const dist = new Float32Array(net.n).fill(Infinity), order = [];
   // a new crossing on one half of a wide road is built across both halves
   const open = extra && new Set([...extra].flatMap((r) => (net.roads[r]?.across >= 0 ? [r, net.roads[r].across] : [r])));
@@ -18,6 +18,7 @@ export function reach(net, start, { limitM = net.opts.limitM, cross = net.opts.c
     done[p] = 1; order.push(p);
     const go = (q, w) => { const nd = d + w; if (nd <= limitM && nd < dist[q]) { dist[q] = nd; push(nd, q); } };
     for (let e = net.head[p]; e < net.head[p + 1]; e++) go(net.to[e], net.len[e]);
+    if (along?.has(p)) for (const [q, m] of along.get(p)) go(q, m);
     const r = net.roadAt[p];
     if (r >= 0 && (mayCross(cross, net.roads[r].control) || (open && open.has(r)))) {
       const f = net.first[r], k = net.roads[r].arms.length;

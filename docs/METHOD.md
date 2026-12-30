@@ -57,6 +57,10 @@ Maps are drawn by people. A wrong "you can get there" is worse than a wrong "you
 
 **Middle strips.** The app recognises the two halves of a wide road by their shape and name. Compared with maps that also say which way traffic runs, that finds 97% of the strips. About 2% of what it finds is something else.
 
+**Every step, 600 random homes.** On 30 December 2026 a separate checker, written from this page, went through every step of the walk for 300 random addresses in Finland and 300 in Croatia. 531 gave an answer. Of 500,248 steps, one home had a wrong spot: a child in Pula could slip from a pavement into a road tunnel drawn exactly under the street. That is closed now. The checker caught 1,438 of 1,440 mistakes planted on purpose. It uses the same map, so it cannot see mistakes in the map.
+
+**Why does the walk end?** The same test found 33 homes, mostly in the Finnish countryside, where the page said that fast roads take little or nothing away, although the only way on was a fast road without a pavement. The page now says that the walk stops there. It does so when walking along such roads would give at least a third more ground.
+
 ## What it cannot know
 
 - Whether the map is right or up to date. Some of the sample maps are about ten years old.

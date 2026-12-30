@@ -22,6 +22,7 @@ export function worldAt(net, home, options = {}) {
     own = { dist, order: Array.from(dist.keys()).filter((p) => dist[p] < Infinity).sort((a, b) => dist[a] - dist[b]) };
   }
   const cells = squaresOf(net, own.order, own.dist), hectares = cells.size * HA_PER_SQUARE, possible = squaresOf(net, all.order, all.dist).size * HA_PER_SQUARE;
+  const noPavement = possible && hectares / possible > 0.85 ? stoppedByNoPavement(net, door.point, own.dist, possible, opts) : null;
   const s = net.segments, streets = [], walls = new Map();
   const pairs = new Map();   // the two pavements of each stretch of fast road
   for (let i = 0; i < s.a.length; i++) {
@@ -42,10 +43,20 @@ export function worldAt(net, home, options = {}) {
     ok: true, home: { ...home, x: hx, y: hy }, options: opts, net,
     door: { x: net.x[door.point], y: net.y[door.point], point: door.point, metres: door.metres, scrap: door.scrap, onFastRoad: net.roadAt[door.point] >= 0 },
     dist: own.dist, order: own.order, distIfSafe: all.dist, orderIfSafe: all.order,
-    hectares, possible, share: possible ? hectares / possible : 0,
+    hectares, possible, noPavement, share: possible ? hectares / possible : 0,
     squares: [...cells].map(([k, d]) => [...k.split(',').map(Number), d]),
     streets, walls: [...walls.values()].sort((a, b) => b.metres - a.metres),
   };
+}
+
+// Not every edge is a road to cross. In the countryside the walk often ends because the only way on is a fast road without a pavement.
+// Is there clearly more ground along such roads? → { name } of the nearest one, or null
+function stoppedByNoPavement(net, start, dist, possible, opts) {
+  let nearest = null; const along = new Map(), add = (a, b, m) => { const l = along.get(a); if (l) l.push([b, m]); else along.set(a, [[b, m]]); };
+  for (const [a, b, m, way] of net.shut) { add(a, b, m); add(b, a, m); const d = Math.min(dist[a], dist[b]); if (d < (nearest?.d ?? Infinity)) nearest = { d, name: net.ways[way].name || '' }; }
+  if (!nearest) return null;
+  const more = reach(net, start, { ...opts, cross: 'anywhere', extra: null, along });
+  return possible < squaresOf(net, more.order, more.dist).size * HA_PER_SQUARE * 0.75 ? { name: nearest.name } : null;
 }
 
 // Is it this road that stops them here? Not if they get to the far side of it some other way, or are at the end of their walk.
