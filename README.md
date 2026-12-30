@@ -1,60 +1,74 @@
 # Little Big World
 
-How far can your child walk from home without crossing a fast road? This web page draws the answer as a play rug: everything they can reach is in colour, everything beyond the fast roads is only a pale sketch. It also shows what is in that world, which road holds them in, and which one new crossing would open the most.
+How far can your child walk from home without crossing a fast road? Type an address, and this web page draws the answer like a play rug. Everything your child can reach is in colour. Everything beyond the fast roads is only a pale sketch.
 
-![A child's world in colour, held in by fast roads](docs/img/hero.png)
+![A child's world in Jyväskylä in colour, held in by fast roads](docs/img/hero.png)
 
-The map can be old or wrong, and it knows nothing about drivers, weather or your child. Use it to talk about limits, then walk the way together first.
+The map can be wrong or out of date, and it knows nothing about drivers, weather or your child. Walk the way together before your child goes alone.
 
-## Try it
+## What it does
 
-**On a computer.** You need [Node](https://nodejs.org) 20 or newer.
+- **Shows the size of the world** in football pitches, and which roads hold it in.
+- **Shows what is in it:** kindergartens, primary schools, playgrounds, parks, libraries, ice cream and more. Also what is just out of reach, and which road is in the way.
+- **Follows your rules:** how far your child may walk, where a fast road may be crossed, and what counts as fast.
+- **Lets you correct the map** when you know a road or a crossing better.
+- **Tries out one new crossing** and shows how much bigger the world would get.
 
-```
-npm run serve
-```
+And for doing together:
 
-Open http://localhost:8080. There is nothing to install.
+- **A view for your child:** tap a place, and a small figure walks there and stops at the roads.
+- **Our deal:** mark together which streets are fine alone, with a friend, or only with you. Print it for the fridge.
+- **A map to colour in,** with boxes to tick for places you have visited.
 
-**On a phone in the same Wi-Fi.** Run `npm run serve -- --phone` and type the address it prints into the phone.
+| The child's view | The map to colour in |
+|---|---|
+| <img src="docs/img/child.png" width="280" alt="A small figure walks to a kindergarten on the map"> | <img src="docs/img/sheet.png" width="380" alt="The same world as a line drawing to print"> |
 
-**As one file.** Run `npm install` once, then `npm run bundle`. Send `dist/littlebigworld.html` (about 3 MB) to an Android phone and open it with Chrome. It works on a computer too. iPhones usually only preview such files, so use the Wi-Fi way there.
+It speaks English, Finnish, Croatian, Danish, German, Swedish, French and Spanish. A machine wrote all but the English, and no native speaker has checked them yet. Corrections are welcome.
 
-**As an app on the home screen, also without internet.** That needs a real web address. The app is ready for it, but it is not published.
+## Where it works
 
-## What works, and what does not yet
+| | Map and address search |
+|---|---|
+| **Finland and Croatia** | Part of the website itself. Quick, and your address is sent to nobody. Made again every month. |
+| **Everywhere else** | Free public services: Photon for addresses, Private.coffee and dresel.systems for maps. They can be slow or busy. |
 
-Works: the sample places, your own rules for distance and crossings, schools, kindergartens and playgrounds, trying out a new crossing, correcting a road the map has wrong, and opening without internet after the first visit.
-
-Not yet, or not certain:
-
-- **Your own address** uses free map services. They can be slow or busy, and one of the two covers only Europe.
-- **Real phones.** Tested in Chrome on a computer that pretends to be a phone, not on a real Android phone or iPhone.
-- **Parent alarm.** Tested by simulation and dropped: it could not tell in time. The record is in [docs/GUARD-LAB.md](docs/GUARD-LAB.md).
-
-## Where the maps come from
-
-All map data is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the ODbL. For your own address the page fetches today's map. The sample places are old: Leipzig from about November 2014, Utrecht from October 2015, Heidelberg from about July 2017, Helsinki from March 2022. Details are in [THIRD-PARTY.md](THIRD-PARTY.md).
+Close to a border, or when an address is not found, the free services help out in Finland and Croatia too. Adding a country is described in [docs/COUNTRY-FILES.md](docs/COUNTRY-FILES.md).
 
 ## Privacy
 
-1. No account, no tracking, no adverts, no server of ours.
-2. Your home and your rules stay on your device. "Forget this home" removes the home and its map.
-3. In the countries this website has its own files for, your address is looked up on your device and sent to nobody. Elsewhere, or when it is not found, the search service Photon (photon.komoot.io) receives what you typed.
-4. In the same countries the streets come from this website too. Elsewhere a map service (overpass.private.coffee or ovp.dresel.systems) is asked for a wide area around your home. It learns which 300 m square the home is in, never the address or the exact spot.
-5. The sheets to print show your home and go nowhere by themselves. Sample places ask nobody anything.
+- No account, no cookies, no adverts, and nobody counts visitors.
+- Your home, your rules and your corrections stay on your device. "Forget this home" deletes them.
+- Outside Finland and Croatia, Photon gets the address you type. A map service gets a square of about 300 metres that your home is in, never the address.
+- As with every website, the host and these services see the internet address of your device.
 
-## Tests
+## Run it yourself
+
+You need [Node](https://nodejs.org) 20 or newer.
 
 ```
-npm run check           words, hosts and links that should not be there
-npm test                everything except the browser
-npm install             once, for the next line
-npm run test:browser    uses the app in the Chrome on your computer
+npm run serve              open http://localhost:8080, nothing to install
+npm run serve -- --phone   the same, for a phone in your Wi-Fi
+
+npm install                once, for the lines below
+npm run build              the website as a few small files, in dist/site
+npm run bundle             the whole app as one file, dist/littlebigworld.html
+```
+
+These use the free services for every country. The files for Finland and Croatia are too big for this branch. A job on GitHub makes them once a month and puts the finished website on the branch `site`.
+
+```
+npm run check              words, links and translations
+npm test                   everything except the browser
+npm run test:browser       uses the app in Chrome on your computer
 ```
 
 ## More
 
-[How it is put together](docs/ARCHITECTURE.md) · [Decisions, with reasons](docs/DECISIONS.md) · [Contract between the parts](docs/CONTRACT.md) · [Parent alarm](docs/GUARDIAN.md)
+[How it is put together](docs/ARCHITECTURE.md) · [How it is worked out](docs/METHOD.md) · [Where the maps come from](docs/DATA.md) · [Country files](docs/COUNTRY-FILES.md) · [Decisions, with reasons](docs/DECISIONS.md)
 
-There is no licence for the code yet. The owner decides; until then, all rights stay with the owner.
+## Credits
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the ODbL. The examples in the app use old maps from 2014 to 2022. Everything else that was borrowed is in [THIRD-PARTY.md](THIRD-PARTY.md).
+
+The code has no licence yet, so all rights stay with the owner.
