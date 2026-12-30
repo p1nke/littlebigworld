@@ -38,7 +38,7 @@ Close to a border, or when an address is not found, the free services help out i
 ## Privacy
 
 - No account, no cookies, no adverts.
-- It counts visitors per day and country, and keeps nothing else about them ([how](api/count.mjs)). The numbers are open to all at [/visits](https://littlebigworld.vercel.app/visits).
+- Visits are counted with Vercel Web Analytics: time, page, where the visitor came from, town, browser and kind of device. It never gets an address or a child's world.
 - Your home, your rules and your corrections stay on your device. "Forget this home" deletes them.
 - Outside Finland and Croatia, Photon gets the address you type, or Nominatim when Photon does not answer. A map service gets a square of about 300 metres that your home is in, never the address.
 - Roadworks come from our own list, not from the offices that publish them. Construction sites you mark stay on your device.
