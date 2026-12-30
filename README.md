@@ -31,7 +31,7 @@ It speaks English, Finnish, Croatian, Danish, German, Swedish, French and Spanis
 | | Map and address search |
 |---|---|
 | **Finland and Croatia** | Part of the website itself. Quick, and your address is sent to nobody. Made again every month. |
-| **Everywhere else** | Free public services: Photon for addresses, Private.coffee and dresel.systems for maps. They can be slow or busy. |
+| **Everywhere else** | Free public services: Photon for addresses (Nominatim when it is down), Private.coffee and dresel.systems for maps. They can be slow or busy. |
 
 Close to a border, or when an address is not found, the free services help out in Finland and Croatia too. Adding a country is described in [docs/COUNTRY-FILES.md](docs/COUNTRY-FILES.md).
 
@@ -39,7 +39,7 @@ Close to a border, or when an address is not found, the free services help out i
 
 - No account, no cookies, no adverts, and nobody counts visitors.
 - Your home, your rules and your corrections stay on your device. "Forget this home" deletes them.
-- Outside Finland and Croatia, Photon gets the address you type. A map service gets a square of about 300 metres that your home is in, never the address.
+- Outside Finland and Croatia, Photon gets the address you type, or Nominatim when Photon does not answer. A map service gets a square of about 300 metres that your home is in, never the address.
 - As with every website, the host and these services see the internet address of your device.
 
 ## Run it yourself

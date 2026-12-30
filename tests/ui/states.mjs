@@ -10,13 +10,14 @@ const farStreet = { elements: oneRoad.elements.map((e) => (e.lat ? { ...e, lat: 
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--disable-component-update', '--disable-background-networking'] });
 let bad = 0; const only = process.env.ONLY;
 
-async function scene(name, { map = osm, status = 200, places = 1, slow = 0, before, context = {}, find = true }, check) {
+async function scene(name, { map = osm, status = 200, places = 1, slow = 0, before, context = {}, find = true, photonDown = false }, check) {
   if (only && !name.includes(only)) return;
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block', reducedMotion: 'reduce', ...context }), page = await ctx.newPage(), errors = [], asked = [];
   page.on('pageerror', (e) => errors.push(e.stack.split('\n').slice(0, 4).join(' ')));
   await ctx.route((u) => u.hostname !== 'localhost', async (r) => {
     const u = r.request().url(); asked.push(u + ' ' + (r.request().postData() || ''));
-    if (status === 'cut') return r.abort('failed');
+    if (status === 'cut' || (photonDown && u.includes('photon'))) return r.abort('failed');
+    if (u.includes('nominatim')) return r.fulfill({ json: [{ lat: String(HOME[1]), lon: String(HOME[0]), addresstype: 'building', name: '', address: { house_number: '1', road: 'Musterweg', city: 'Testdorf', country: 'Germany', country_code: 'de' } }], headers: { 'access-control-allow-origin': '*' } });
     if (u.includes('photon')) return r.fulfill({ json: u.includes('/reverse') ? { features: [{ geometry: { coordinates: HOME }, properties: { district: 'Mitte', city: 'Testdorf' } }] } : photon(places), headers: { 'access-control-allow-origin': '*' } });
     if (slow) await new Promise((ok) => setTimeout(ok, slow));
     await r.fulfill({ status, json: map, headers: { 'access-control-allow-origin': '*' } }).catch(() => {});
@@ -42,10 +43,11 @@ await scene('home found, kept, forgotten', {}, async (page, { asked, ctx }) => {
   assert.doesNotMatch(await page.evaluate(() => JSON.stringify(localStorage)), /Muster/); await page.reload(); await says(page, '.home', 'Example');
 });
 await scene('several places', { places: 4 }, async (page) => { await says(page, '.ask-found', 'Which one'); await page.locator('.ask-found button').nth(1).click(); await says(page, '.home', 'Musterweg 2'); });
+await scene('Photon is down, Nominatim answers', { photonDown: true }, async (page, { asked }) => { await says(page, '.home', 'Musterweg 1'); assert.equal(asked.filter((u) => u.includes('nominatim')).length, 1); });
 await scene('nothing found', { places: 0 }, async (page) => says(page, '.ask-note', 'Nothing found'));
 await scene('slow map, then stop', { slow: 30000 }, async (page) => { await says(page, '.wait', 'your streets'); await says(page, '.wait', 'up to 20 seconds'); await page.click('.wait button'); await says(page, '.home', 'Example'); await page.locator('.lock').waitFor(); });
 await scene('service busy, then again', { status: 429 }, async (page) => { await says(page, '.wait', 'busy', 25000); await page.locator('.wait button', { hasText: 'example' }).click(); await says(page, '.answer', 'who lives here'); });
-await scene('blocked', { status: 'cut' }, async (page) => says(page, '.ask-note', /reached|went wrong|busy/, 25000));
+await scene('blocked', { status: 'cut' }, async (page) => says(page, '.ask-note', 'does not answer', 25000));
 await scene('offline', { find: false }, async (page, { ctx }) => { await ctx.setOffline(true); await page.fill('#ask-text', 'Musterweg 1'); await page.keyboard.press('Enter'); await says(page, '.ask-note', 'offline'); });
 await scene('no street near', { map: farStreet }, async (page) => { await says(page, '.wait', 'No street near'); await page.locator('.wait button', { hasText: 'example' }).click(); await page.locator('.lock').waitFor(); });
 await scene('nothing on the map', { map: { elements: [] } }, async (page) => says(page, '.wait', /empty|No street/));

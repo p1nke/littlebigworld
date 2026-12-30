@@ -18,7 +18,7 @@ import { readJs, lineFinder } from './lib/read-js.mjs';
 // Adding one is a decision about people's privacy: write it into README.md under "Privacy" as well.
 export const HOSTS = {
   'overpass.private.coffee': 'src/data/', 'ovp.dresel.systems': 'src/data/',      // maps
-  'photon.komoot.io': 'src/data/',                                               // address search
+  'photon.komoot.io': 'src/data/', 'nominatim.openstreetmap.org': 'src/data/',   // address search
   'github.com': 'src/ui/foot.js',                                                // the link to our own source
   'www.openstreetmap.org': '', 'openstreetmap.org': '',
   'www.w3.org': '',          // the name of the SVG format; nothing is ever fetched from there

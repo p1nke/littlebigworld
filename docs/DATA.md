@@ -13,11 +13,11 @@ Their rules were read on 29 December 2026.
 | [Private.coffee](https://overpass.private.coffee/) (association in Austria) | map, first choice | Any project, also commercial. No fixed limit. Tell them before going over 10 requests a second. Prefers POST. | one request per search |
 | [dresel.systems](https://ovp.dresel.systems/) (one private person) | map, second choice, Europe only | No key. At most 4 at once per visitor. Sends 429 when overloaded. | only when the first fails, one request |
 | [Photon](https://photon.komoot.io) by komoot | addresses | Fine for projects with "very occasional searches". No promise that it stays up. | only when somebody presses search |
+| [Nominatim](https://nominatim.openstreetmap.org) by OpenStreetMap | addresses, only when Photon gives no answer | [Its rules](https://operations.osmfoundation.org/policies/nominatim/): one request a second for **all visitors of a site together**, never while somebody types, answers kept instead of asked again, credit to OpenStreetMap, and off at once when they ask. | one request per press of the button, kept for the visit; switch: `NOMINATIM = null` in `src/data/geocode.js` |
 
 Left out on purpose:
 
 - **overpass-api.de**, the best-known map server. It is now [for the OpenStreetMap community only](https://wiki.openstreetmap.org/wiki/Overpass_API) and discourages websites that only use the data.
-- **Nominatim**, the best-known address search. [Its rules](https://operations.osmfoundation.org/policies/nominatim/) allow one request a second for all visitors of a site together, forbid search-as-you-type, and want the developer to choose it knowingly and answer for it, above all when code is written by an AI. Nobody could do that while the owner was away.
 - **VK Maps** (free, Russia): we did not want to send visitors' neighbourhoods there. Others need a secret key, which a page without a server cannot keep.
 
 **If the page gets popular:** write to support@private.coffee first, and replace Photon with an own or paid server. Both addresses are in one line each: `SERVERS` in `src/data/overpass.js`, `PHOTON` in `src/data/geocode.js`. New hosts also go into `tools/check.mjs`.
